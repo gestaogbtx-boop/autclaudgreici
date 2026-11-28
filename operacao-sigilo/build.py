@@ -1440,7 +1440,7 @@ def sc_cta2(im, d, lt, gt, fx):  # registrada em SCENE_FN logo abaixo
         bb = bk((lt - t2 - i * .6) / .35)
         if bb > 0: rr(d, (30 + i * 250 - (1 - bb) * 300 * (1 if i == 0 else -1), 20 + i * 70, 30 + i * 250 + 210 - (1 - bb) * 300 * (1 if i == 0 else -1), 70 + i * 70), 8, (14, 17, 28), BLUE2, 3); txt(d, (135 + i * 250 - (1 - bb) * 300 * (1 if i == 0 else -1), 45 + i * 70), lab, 17 if i else 20, CREAM, mono=True)
     sk = bk((lt - t3 - .5) / .3)
-    if sk > 0: stamp(im, "CONFIDENCIAL", 44, 430, 560, sk, rot=-9, col=RED, w=380, h=84)
+    if sk > 0: stamp(im, "CONFIDENCIAL", 36, 440, 566, sk, rot=-8, col=RED, w=330, h=62)
 
 SCENE_FN["cta2"] = sc_cta2
 
