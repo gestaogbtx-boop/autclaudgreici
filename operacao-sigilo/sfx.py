@@ -93,10 +93,18 @@ with wave.open(wp, "wb") as w:
 
 voice = os.environ.get("VOICE", os.path.join(OUT, "audio", "narracao-v5.mp3"))
 vid = os.path.join(OUT, B.PREFIX + "-COM-AUDIO.mp4")
-final = os.path.join(OUT, B.PREFIX + "-FINAL.mp4")
+OUTRO = os.environ.get("OUTRO")
+final = os.path.join(OUT, B.PREFIX + ("-MAIN.mp4" if OUTRO else "-FINAL.mp4"))
 subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", vid, "-i", voice, "-i", wp, "-filter_complex",
     "[1:a]loudnorm=I=-16:TP=-1.5:LRA=7,aformat=sample_rates=44100:channel_layouts=stereo,asplit=2[v1][v2];"
     "[2:a]volume=0.55[m];[m][v2]sidechaincompress=threshold=0.015:ratio=8:attack=15:release=350:makeup=1[md];"
     "[v1]volume=1.0[vv];[vv][md]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]",
     "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", final], check=True)
+if OUTRO:  # anexa o final padrão da marca (pasta Fixos)
+    out = os.path.join(OUT, B.PREFIX + "-FINAL.mp4")
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", final, "-i", OUTRO, "-filter_complex",
+        "[0:v]fps=30,format=yuv420p,setsar=1[mv];[1:v]scale=720:1280,fps=30,format=yuv420p,setsar=1[ov];"
+        "[0:a]aformat=sample_rates=44100:channel_layouts=stereo[ma];[1:a]aformat=sample_rates=44100:channel_layouts=stereo[oa];"
+        "[mv][ma][ov][oa]concat=n=2:v=1:a=1[v][a]", "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out], check=True)
+    os.remove(final); final = out
 print("ok", final)

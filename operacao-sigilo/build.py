@@ -15,6 +15,8 @@ NAVY, NAVY2 = (4, 9, 28), (8, 20, 60)
 BLUE, BLUE2 = (30, 90, 255), (90, 150, 255)
 YEL, RED, WHITE = (255, 210, 31), (255, 52, 72), (255, 255, 255)
 DARK, SKIN = (10, 14, 34), (205, 222, 255)
+if "ataque" in os.environ.get("CENAS", ""):  # identidade da marca (do final padrão): preto, vermelho, azul, creme
+    RED = (229, 19, 24); BLUE = (50, 80, 220); BLUE2 = (105, 135, 240); YEL = (236, 230, 216); DARK = (14, 17, 28); NAVY, NAVY2 = (10, 10, 10), (16, 16, 22)
 FB = "/usr/share/fonts/opentype/inter/InterDisplay-Black.otf"
 if not os.path.exists(FB): FB = "/usr/share/fonts/opentype/inter/InterDisplay-Bold.otf"
 FM = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
@@ -1242,7 +1244,208 @@ if "ataque" in CENAS:
     STYLE = dict(contador5="red", calnov="blue", mapabr="yellow", mira="red", videos="blue", padrao="yellow", tesouro="blue", pix="red", caixa="blue",
                  petrobras="red", enem="yellow", porto="blue", cinco="yellow", investig="blue", porta="red", trio="yellow", pastas="blue", cta="blue")
 
+# ================================================================ V3 – identidade da marca (preto / vermelho / azul / creme), estilos e transições
+V3 = "ataque" in os.environ.get("CENAS", "")
+CREAM = (232, 226, 214); BLACK = (10, 10, 10)
+def logo_pil(d, cx, cy, r):
+    d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(14, 17, 28), outline=RED, width=max(2, int(r * .14)))
+    d.ellipse((cx - r * .22, cy - r * .5, cx + r * .22, cy - r * .06), fill=WHITE)
+    d.polygon([(cx - r * .3, cy + r * .6), (cx - r * .14, cy - r * .02), (cx + r * .14, cy - r * .02), (cx + r * .3, cy + r * .6)], fill=WHITE)
+
+def _grain_layers():
+    rng = np.random.default_rng(5); out = []
+    for _ in range(4):
+        n = (rng.random((H // 2, W // 2)) * 255).astype(np.uint8); im = Image.fromarray(n, "L").resize((W, H), Image.NEAREST)
+        l = Image.new("RGBA", (W, H), (255, 255, 255, 0)); l.putalpha(im.point(lambda v: 16 if v > 225 else 0)); out.append(l)
+    return out
+GRAIN = _grain_layers() if V3 else []
+
+def _mk_v3_bgs():
+    out = {}
+    g = Image.new("L", (W, H), 0); ImageDraw.Draw(g).ellipse((-150, 250, W + 150, 1050), fill=255); g = g.filter(ImageFilter.GaussianBlur(130))
+    n = Image.composite(Image.new("RGB", (W, H), (30, 34, 54)), Image.new("RGB", (W, H), BLACK), g.point(lambda v: int(v * .55)))
+    r = Image.new("L", (W, H), 0); ImageDraw.Draw(r).ellipse((-200, 900, W + 200, 1500), fill=255); r = r.filter(ImageFilter.GaussianBlur(140))
+    out["noir"] = Image.composite(Image.new("RGB", (W, H), (150, 10, 20)), n, r.point(lambda v: int(v * .55))).convert("RGBA")
+    rb = _grad((218, 20, 30), (146, 8, 18)).convert("RGBA"); d = ImageDraw.Draw(rb)
+    for gx in range(0, 14):
+        for gy in range(0, 20):
+            rad = max(0, 9 - (gx + gy) * .3); 
+            if rad > 1: d.ellipse((W - 30 - gx * 26 - rad, H - 30 - gy * 26 - rad, W - 30 - gx * 26 + rad, H - 30 - gy * 26 + rad), fill=(0, 0, 0, 70))
+    out["redbold"] = rb
+    bp = _grad((26, 70, 210), (8, 30, 125)).convert("RGBA"); d = ImageDraw.Draw(bp)
+    for x in range(0, W, 40): d.line([(x, 0), (x, H)], fill=(255, 255, 255, 34 if x % 200 else 80), width=1)
+    for y in range(0, H, 40): d.line([(0, y), (W, y)], fill=(255, 255, 255, 34 if y % 200 else 80), width=1)
+    for (cx, cy) in ((30, 30), (W - 30, 30), (30, H - 30), (W - 30, H - 30)): d.line([(cx - 14, cy), (cx + 14, cy)], fill=WHITE + (200,), width=2); d.line([(cx, cy - 14), (cx, cy + 14)], fill=WHITE + (200,), width=2)
+    out["blueprint"] = bp
+    sp = Image.new("RGBA", (W, H), BLACK + (255,)); d = ImageDraw.Draw(sp)
+    d.polygon([(0, int(H * .64)), (W, int(H * .34)), (W, H), (0, H)], fill=(229, 19, 24, 255)); d.line([(0, int(H * .64)), (W, int(H * .34))], fill=CREAM + (255,), width=5)
+    out["split"] = sp
+    out["datarain"] = Image.new("RGBA", (W, H), (5, 8, 20, 255))
+    rd = Image.new("RGBA", (W, H), (7, 9, 15, 255)); d = ImageDraw.Draw(rd)
+    for rad in range(120, 900, 130): d.ellipse((W / 2 - rad, 760 - rad, W / 2 + rad, 760 + rad), outline=BLUE + (80,), width=2)
+    d.line([(W / 2, 0), (W / 2, H)], fill=BLUE + (50,), width=1); d.line([(0, 760), (W, 760)], fill=BLUE + (50,), width=1)
+    out["radar"] = rd
+    return out
+BGV3 = _mk_v3_bgs() if V3 else {}
+_rain = [(random.Random(i).random() * W, random.Random(i + 50).random(), random.Random(i + 90).uniform(60, 170)) for i in range(26)]
+
+def bg_v3(kind, t):
+    fr = BGV3[kind].copy()
+    if kind == "datarain":
+        l = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(l); f = mf(18)
+        for i, (x, off, sp) in enumerate(_rain):
+            y0 = (off * H + t * sp) % (H + 300) - 300
+            for j in range(16): d.text((x, y0 + j * 22), random.Random(i * 31 + j + int(t * 3)).choice("01"), font=f, fill=(BLUE2 if j < 15 else WHITE) + (int(160 * (j / 16)),))
+        fr.alpha_composite(l)
+    elif kind == "radar":
+        l = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(l); a0 = (t * 70) % 360
+        for i in range(26): d.pieslice((W / 2 - 900, 760 - 900, W / 2 + 900, 760 + 900), a0 - i * 2.4 - 2.4, a0 - i * 2.4, fill=BLUE + (int(max(0, 90 - i * 3.5)),))
+        fr.alpha_composite(l)
+    elif kind in ("redbold", "split"):
+        fr.alpha_composite(stripes(t, BLACK, 38 if kind == "redbold" else 0))
+    elif kind == "blueprint":
+        l = Image.new("RGBA", (W, H), (0, 0, 0, 0)); y = int((t * 160) % (H + 200)) - 100; ImageDraw.Draw(l).rectangle((0, y, W, y + 6), fill=WHITE + (46,)); fr.alpha_composite(l)
+    fr.alpha_composite(GRAIN[int(t * 12) % 4])
+    return fr
+
+# --- configuração por cena: (fundo, transição, câmera, posição do texto, animação do texto)
+CFG = {}
+if V3:
+    _order = [("contador5", "redbold", "glitch", "push", "top", "slam"), ("calnov", "noir", "whip", "pan", "top", "pop"), ("mapabr", "split", "wipe", "pull", "bottom", "slide"),
+              ("mira", "datarain", "zoom", "push", "top", "drop"), ("videos", "radar", "spin", "rot", "bottom", "pop"), ("padrao", "blueprint", "whip", "push", "top", "slam"),
+              ("tesouro", "noir", "glitch", "pan", "bottom", "slide"), ("pix", "split", "wipe", "pull", "top", "pop"), ("caixa", "datarain", "zoom", "rot", "bottom", "drop"),
+              ("petrobras", "redbold", "spin", "push", "top", "slam"), ("enem", "radar", "glitch", "pan", "bottom", "pop"), ("porto", "noir", "whip", "pull", "top", "slide"),
+              ("cinco", "redbold", "zoom", "push", "bottom", "slam"), ("investig", "split", "wipe", "rot", "top", "drop"), ("porta", "redbold", "glitch", "push", "bottom", "slam"),
+              ("trio", "blueprint", "whip", "pan", "top", "slide"), ("pastas", "datarain", "spin", "pull", "bottom", "pop"), ("cta2", "noir", "wipe", "push", "top", "pop")]
+    CFG = {k: v[1:] for v in _order for k in [v[0]]}
+# pílulas de destaque por fundo: (cor p/ *x*, cor p/ _x_, cor do texto sobre a pílula)
+PILL = dict(noir=((50, 80, 220), (229, 19, 24)), redbold=(BLACK, BLACK), blueprint=(BLACK, (229, 19, 24)), split=((50, 80, 220), (255, 255, 255)), datarain=((50, 80, 220), (229, 19, 24)), radar=((50, 80, 220), (229, 19, 24)))
+_pw = {}
+def pill_img(w, kind_hl, bgk):
+    key = (w, kind_hl, bgk)
+    if key not in _pw:
+        wl = int(FT.getlength(w)); padw = 26; im = Image.new("RGBA", (wl + padw + 16, 100), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+        pc = PILL[bgk][0 if kind_hl == "star" else 1]; tc = DARK if pc == (255, 255, 255) else WHITE
+        d.rounded_rectangle((4, 12, wl + padw + 12, 88), radius=14, fill=pc + (255,))
+        d.text((8 + padw // 2 + 4, 50), w, font=FT, fill=tc + (255,), anchor="lm"); _pw[key] = im
+    return _pw[key]
+
+def draw_text_v3(frame, sc, gt, bgk, tpos, tanim):
+    chs = sc["chunks"]; ch = [c for c in chs if c["start"] <= gt + 1e-6][-1] if gt >= chs[0]["start"] else chs[0]
+    words = [w for w in ch["words"] if w[0] != "|"]; wsy = [wsyl(w) for w, _ in words]; tsy = max(1, sum(wsy)); cum = [sum(wsy[:i]) for i in range(len(wsy))]
+    ws0 = ch.get("wstart", ch["start"]); wd = ch.get("wdur", 1.0)
+    lines, idx = [[]], 0
+    for w, c in ch["words"]:
+        if w == "|": lines.append([]); continue
+        hl = "star" if c == YEL else ("under" if c == RED else None)
+        lines[-1].append((idx, w.upper(), hl, FT.getlength(w.upper()) + (34 if hl else 0))); idx += 1
+    sp = FT.getlength(" "); widths = [sum(x[3] for x in ln) + sp * max(0, len(ln) - 1) for ln in lines]
+    fs = min(1.0, 650 / max(widths)); lh = 80 * fs; y0 = 125 if tpos == "top" else 905
+    for li, ln in enumerate(lines):
+        x = (W - widths[li] * fs) / 2
+        for (i, w, hl, wl) in ln:
+            k = (gt - (ws0 + wd * cum[i] / tsy - .04)) / (.12 if tanim == "slam" else .18)
+            if k > 0:
+                im = pill_img(w, hl, bgk) if hl else word_img(w, WHITE, True)
+                kk = cl(k); s_ = fs; ox = oy = 0
+                if tanim == "pop": s_ *= .45 + .55 * bk(kk)
+                elif tanim == "slam": s_ *= 1 + 1.6 * (1 - eo(kk)); ox = math.sin(k * 40) * 6 * (1 - kk)
+                elif tanim == "slide": ox = -150 * (1 - eo(kk))
+                elif tanim == "drop": oy = -190 * (1 - bk(kk))
+                if abs(s_ - 1) > .01: im = im.resize((max(1, int(im.width * s_)), max(1, int(im.height * s_))), Image.BILINEAR)
+                else: im = im.copy()
+                im.putalpha(im.split()[3].point(lambda v: int(v * min(1, k * 2.2))))
+                frame.alpha_composite(im, (int(x + wl * fs / 2 - im.width / 2 + ox), int(y0 + li * lh + 36 * fs - im.height / 2 + oy)))
+            x += (wl + sp) * fs
+
+def camera_v3(img, cam, lt, dur, sc_kind, slt, speed):
+    p = lt / max(.1, dur); z = 1.04; dx = dy = 0.0; th = 0.0
+    if cam == "push": z = 1.03 + .06 * p
+    elif cam == "pull": z = 1.09 - .055 * p
+    elif cam == "pan": z = 1.06; dx = (p - .5) * 36
+    elif cam == "rot": z = 1.07; th = (p - .5) * .05
+    for ti in IMPACTS.get(sc_kind, []):
+        if slt > ti:
+            a = 16 * math.exp(-(slt - ti) * 7 / speed); dx += math.sin((slt - ti) * 95) * a; dy += math.cos((slt - ti) * 83) * a
+    cx, cy = W / 2, H / 2; c_, s_ = math.cos(th), math.sin(th)
+    return img.transform((W, H), Image.AFFINE, (c_ / z, s_ / z, cx - (c_ * (cx + dx) + s_ * (cy + dy)) / z, -s_ / z, c_ / z, cy - (-s_ * (cx + dx) + c_ * (cy + dy)) / z), resample=Image.BILINEAR)
+
+def hud_v3(frame, bgk, gt):
+    d = ImageDraw.Draw(frame); col = WHITE if bgk in ("redbold", "blueprint") else CREAM
+    logo_pil(d, 38, 42, 15); d.text((62, 34), "OPERAÇÃO SIGILO", font=HF, fill=col + (255,))
+    d.ellipse((W - 112, 36, W - 100, 48), fill=(RED if (int(gt * 2) % 2 == 0) else (90, 10, 14)) + (255,) if bgk != "redbold" else (BLACK if int(gt * 2) % 2 == 0 else (80, 8, 12)) + (255,))
+    d.text((W - 92, 34), "AO VIVO", font=HF, fill=col + (255,))
+
+def transition_v3(out, trn, lt, idx):
+    D = .32
+    if lt >= D: return out
+    k = eo(lt / D)
+    if trn == "glitch": return glitch(out, lt * 1.2, lt)
+    if trn == "whip":
+        sgn = 1 if idx % 2 == 0 else -1; off = int((1 - k) * W * sgn); base = Image.new("RGB", (W, H), BLACK)
+        for b_ in range(4): base.paste(Image.blend(base, out, .5) if False else out, (off - sgn * b_ * int((1 - k) * 40), 0)) if b_ == 0 else None
+        base.paste(out, (off, 0)); a = np.asarray(base).astype(float); 
+        if (1 - k) > .05:
+            sh = np.roll(a, int(sgn * (1 - k) * 60), axis=1); a = a * .6 + sh * .4
+        return Image.fromarray(a.astype(np.uint8))
+    if trn == "zoom":
+        s = 1 + .5 * (1 - k); w2, h2 = int(W * s), int(H * s); big = out.resize((w2, h2), Image.BILINEAR); o = big.crop(((w2 - W) // 2, (h2 - H) // 2, (w2 - W) // 2 + W, (h2 - H) // 2 + H))
+        return Image.blend(o, Image.new("RGB", (W, H), WHITE), .3 * (1 - k))
+    if trn == "spin":
+        a_ = -12 * (1 - k); s = 1 + .35 * (1 - k); w2, h2 = int(W * s), int(H * s); big = out.resize((w2, h2), Image.BILINEAR).rotate(a_, resample=Image.BILINEAR)
+        return big.crop(((w2 - W) // 2, (h2 - H) // 2, (w2 - W) // 2 + W, (h2 - H) // 2 + H))
+    if trn == "wipe":
+        edge = int(-200 + (W + 400) * k); base = Image.new("RGB", (W, H), BLACK); d = ImageDraw.Draw(base)
+        if edge > 0: base.paste(out.crop((0, 0, min(W, edge), H)), (0, 0))
+        d.polygon([(edge, 0), (edge + 150, 0), (edge + 90, H), (edge - 60, H)], fill=RED); d.polygon([(edge + 150, 0), (edge + 190, 0), (edge + 130, H), (edge + 90, H)], fill=CREAM)
+        return base
+    return out
+
+SCENE_FN_PLACEHOLDER = None
+def render_v3(f):
+    gt = f / FPS; si = 0
+    while si < len(timeline) - 1 and gt >= timeline[si + 1]["start"]: si += 1
+    sc = timeline[si]; lt = gt - sc["start"]; slt = lt * sc["speed"]
+    bgk, trn, cam, tpos, tanim = CFG.get(sc["kind"], ("noir", "glitch", "push", "top", "pop"))
+    frame = bg_v3(bgk, gt)
+    fx = dict(bolts=[], flash=None, dur=sc["dur"], cs=[c["start"] - sc["start"] for c in sc["chunks"]])
+    stage = alpha_layer(); SCENE_FN[sc["kind"]](stage, ImageDraw.Draw(stage), slt, gt, fx)
+    ent = .9 + .1 * bk(lt / .35); size = int(SSZ * ent); stg = stage.resize((size, size), Image.BILINEAR)
+    sy = SY if tpos == "top" else 150
+    frame.alpha_composite(stg, (SX + (SSZ - size) // 2, sy + (SSZ - size) // 2))
+    draw_text_v3(frame, sc, gt, bgk, tpos, tanim)
+    frame = camera_v3(frame, cam, lt, sc["dur"], sc["kind"], slt, sc["speed"])
+    if bgk in ("noir", "datarain", "radar"): frame.alpha_composite(VIGL)
+    if fx["flash"] and fx["flash"][1] > 0: frame.alpha_composite(Image.new("RGBA", (W, H), fx["flash"][0] + (min(255, int(fx["flash"][1])),)))
+    hud_v3(frame, bgk, gt)
+    out = transition_v3(frame.convert("RGB"), trn, lt, si)
+    if gt > TOTAL - .4: out = Image.blend(out, Image.new("RGB", (W, H), BLACK), (gt - (TOTAL - .4)) / .4)
+    return out.tobytes()
+
+# --- cena de fechamento com a identidade da marca
+def sc_cta2(im, d, lt, gt, fx):  # registrada em SCENE_FN logo abaixo
+    t1 = cs_(fx, 1, 2.0); t2 = cs_(fx, 2, 4.0); t3 = cs_(fx, 3, 6.5)
+    b = bk((lt - .1) / .5)
+    for j in range(3):
+        r = ((gt * .5 + j / 3) % 1) * 260 + 90; circ(d, 300, 215, r, outline=RED + (int(150 * (1 - (r - 90) / 260)),), w=3)
+    circ(d, 300, 215, 118 * b, fill=(14, 17, 28), outline=RED, w=9)
+    circ(d, 300, 188, 30 * b, fill=WHITE); poly(d, [(300 - 44 * b, 300), (300 - 20 * b, 205), (300 + 20 * b, 205), (300 + 44 * b, 300)], WHITE)
+    txt(d, (300, 372), "OPERAÇÃO", 26, BLUE2); txt(d, (300, 428), "SIGILO", 74, CREAM)
+    pb = bk((lt - t1) / .4)
+    if pb > 0:
+        press = ep(lt, t1 + .7, t1 + .85) * (1 - ep(lt, t1 + .85, t1 + 1.1)); bw = 150 * pb
+        rr(d, (300 - bw, 465 + press * 4, 300 + bw, 525 + press * 4), 10, RED, WHITE, 3); txt(d, (300, 495 + press * 4), "INSCREVA-SE", int(32 * pb) + 1, WHITE)
+        cursor(d, 400 - 90 * eo(ep(lt, t1 + .2, t1 + .75)), 590 - 70 * eo(ep(lt, t1 + .2, t1 + .75)), press)
+    for i, lab in enumerate(("MISTÉRIOS", "OPERAÇÕES SECRETAS")):
+        bb = bk((lt - t2 - i * .6) / .35)
+        if bb > 0: rr(d, (30 + i * 250 - (1 - bb) * 300 * (1 if i == 0 else -1), 20 + i * 70, 30 + i * 250 + 210 - (1 - bb) * 300 * (1 if i == 0 else -1), 70 + i * 70), 8, (14, 17, 28), BLUE2, 3); txt(d, (135 + i * 250 - (1 - bb) * 300 * (1 if i == 0 else -1), 45 + i * 70), lab, 17 if i else 20, CREAM, mono=True)
+    sk = bk((lt - t3 - .5) / .3)
+    if sk > 0: stamp(im, "CONFIDENCIAL", 44, 430, 560, sk, rot=-9, col=RED, w=380, h=84)
+
+SCENE_FN["cta2"] = sc_cta2
+
 def render_frame(f):
+    if V3: return render_v3(f)
     gt = f / FPS
     si = 0
     while si < len(timeline) - 1 and gt >= timeline[si + 1]["start"]: si += 1

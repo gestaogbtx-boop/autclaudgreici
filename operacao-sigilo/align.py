@@ -47,7 +47,7 @@ ROT_ATAQUE = [  # "~" no início = o trecho começa logo depois de uma pausa rea
  ("porta",    ["Mas uma lição se repete:", "~os hackers não precisam | derrubar o país inteiro", "~Basta encontrar | uma *porta aberta*"]),
  ("trio",     ["Uma *senha fraca*", "~Um *sistema* sem atualização", "~Um *funcionário* distraído"]),
  ("pastas",   ["Esse é só um dos | muitos *arquivos*", "que abrimos por aqui"]),
- ("cta",      ["Se você gosta | desse tipo de conteúdo", "~*segue o Operação Sigilo*", "e vem ver os *mistérios*, | as *operações secretas*", "e os casos reais que | tentaram _esconder_"]),
+ ("cta2",     ["Se você gosta | desse tipo de conteúdo", "~*segue o Operação Sigilo*", "e vem ver os *mistérios*, | as *operações secretas*", "e os casos reais que | tentaram _esconder_"]),
 ]
 ROT_HACKER = [
  ("alvo",    ["Esse é o novo jeito | de um *hacker* invadir"]),
