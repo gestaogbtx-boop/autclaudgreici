@@ -63,7 +63,9 @@ def cl(x, a=0.0, b=1.0): return max(a, min(b, x))
 def ep(t, a, b): return cl((t - a) / (b - a))
 def eo(k): k = cl(k); return 1 - (1 - k) ** 3
 def bk(k):
-    k = cl(k); c = 1.70158
+    k = cl(k)
+    if k <= 0: return 0.0
+    c = 1.70158
     return 1 + (c + 1) * (k - 1) ** 3 + c * (k - 1) ** 2
 def pulse(t, f): return 0.5 + 0.5 * math.sin(t * f * 2 * math.pi)
 
@@ -125,7 +127,24 @@ def cursor(d, x, y, press=0):
     pts = [(0, 0), (0, 34), (9, 26), (16, 40), (22, 37), (15, 24), (27, 24)]
     poly(d, [(x + px * k, y + py * k) for px, py in pts], WHITE, DARK, 2)
 
-def alpha_layer(): return Image.new("RGBA", (600 * S, 600 * S), (0, 0, 0, 0))
+OFF = 110   # folga (px lógicos) em volta do palco: nada é cortado na borda do desenho
+def alpha_layer():
+    n = (600 + 2 * (OFF if V3 else 0)) * S
+    return Image.new("RGBA", (n, n), (0, 0, 0, 0))
+class OD:
+    """ImageDraw que desloca todas as coordenadas em OFF (lógico) para dentro do canvas maior."""
+    _m = ("line", "polygon", "ellipse", "rectangle", "rounded_rectangle", "arc", "pieslice", "chord", "text", "point")
+    def __init__(self, d): self.d = d; self.o = OFF * S
+    def _t(self, xy):
+        o = self.o
+        if isinstance(xy, (list, tuple)) and xy and isinstance(xy[0], (list, tuple)): return [(p[0] + o, p[1] + o) for p in xy]
+        if isinstance(xy, (list, tuple)): return [v + o for v in xy] if len(xy) != 2 else (xy[0] + o, xy[1] + o)
+        return xy
+    def __getattr__(self, name):
+        f = getattr(self.d, name)
+        if name in OD._m:
+            return lambda xy, *a, **k: f(self._t(xy), *a, **k)
+        return f
 
 # ---------------------------------------------------------------- personagens
 def hacker(im, cx, cy, sc, lt, mode="type", eyes=YEL):
@@ -596,12 +615,13 @@ def tired_face(d, cx, cy, r, gt, slump=0):
     line(d, [(cx - r * .25, cy + r * .5), (cx + r * .25, cy + r * .46)], DARK, max(3, r * .06))
     d.pieslice(P(cx - r, cy - r, cx + r, cy + r * .1), 180, 360, fill=(30, 40, 90))
 def stamp(im, text, size, cx, cy, k, rot=-10, col=RED, w=420, h=100):
-    st = alpha_layer(); sd = ImageDraw.Draw(st); sc_ = 1 + (1 - k) * 1.5
+    st = alpha_layer(); sd = OD(ImageDraw.Draw(st)) if V3 else ImageDraw.Draw(st); sc_ = 1 + (1 - k) * (.45 if V3 else 1.5)
     rr(sd, (cx - w / 2, cy - h / 2, cx + w / 2, cy + h / 2), 12, col + (240,), WHITE, 6); txt(sd, (cx, cy), text, size, WHITE)
-    st = st.rotate(rot, resample=Image.BICUBIC, center=(cx * S, cy * S))
+    o = OFF if V3 else 0
+    st = st.rotate(rot, resample=Image.BICUBIC, center=((cx + o) * S, (cy + o) * S))
     if sc_ != 1:
-        ns = int(600 * S * sc_); st2 = st.resize((ns, ns), Image.BICUBIC); o = (ns - 600 * S) // 2
-        st = st2.crop((o, o, o + 600 * S, o + 600 * S))
+        n0 = st.width; ns = int(n0 * sc_); st2 = st.resize((ns, ns), Image.BICUBIC); off = (ns - n0) // 2
+        st = st2.crop((off, off, off + n0, off + n0))
     im.alpha_composite(st)
 
 def sc_calmar(im, d, lt, gt, fx):
@@ -860,7 +880,7 @@ def sc_pastas(im, d, lt, gt, fx):
             if op > 0: rr(d, (x0 + 30 + j * 25, 230 + oy - t_ * 160, x0 + 90 + j * 25, 290 + oy - t_ * 160), 4, WHITE + (int(255 * (1 - t_)),))
         txt(d, (x0 + 90, 336 + oy), "SIGILO", 22, DARK if c == YEL else WHITE)
     sk = appear(lt, 1.8, .3)
-    if sk > 0: stamp(im, "CONFIDENCIAL", 54, 300, 140, sk, rot=-9, col=RED, w=500, h=100)
+    if sk > 0: stamp(im, "CONFIDENCIAL", 46, 300, 150, sk, rot=-8, col=RED, w=420, h=86)
     txt(d, (300, 520), "ARQUIVOS ABERTOS", 32, YEL if int(gt * 3) % 2 == 0 else WHITE)
 
 
@@ -872,8 +892,8 @@ def cs_(fx, i, default):
     c = fx.get("cs", [])
     return c[i] if i < len(c) else default
 def rotated(im, fn, ang, cx, cy):
-    lay = alpha_layer(); fn(ImageDraw.Draw(lay))
-    lay = lay.rotate(ang, resample=Image.BICUBIC, center=(cx * S, cy * S)); im.alpha_composite(lay)
+    lay = alpha_layer(); fn(OD(ImageDraw.Draw(lay)) if V3 else ImageDraw.Draw(lay)); o = OFF if V3 else 0
+    lay = lay.rotate(ang, resample=Image.BICUBIC, center=((cx + o) * S, (cy + o) * S)); im.alpha_composite(lay)
 
 def sc_contador5(im, d, lt, gt, fx):
     n = min(5, 1 + int(lt * 2.0)); u = lt - (n - 1) / 2.0
@@ -955,7 +975,7 @@ def sc_videos(im, d, lt, gt, fx):
     a = eo(ep(lt, 0, .5)); b = eo(ep(lt, .4, .9)); bob = math.sin(gt * 2) * 6
     rotated(im, lambda dd: card(dd, "O CASO DA CAIXA", BLUE, 30 - (1 - a) * 400), -7, 150, 300 + bob)
     rotated(im, lambda dd: card(dd, "O CASO DO PORTO", RED, 330 + (1 - b) * 400), 7, 450, 300 - bob)
-    d2 = ImageDraw.Draw(im); txt(d2, (300, 555), "NO CANAL", 30, YEL)
+    d2 = OD(ImageDraw.Draw(im)) if V3 else ImageDraw.Draw(im); txt(d2, (300, 555), "NO CANAL", 30, YEL)
 
 def sc_padrao(im, d, lt, gt, fx):
     pts = [(300 + 200 * math.cos(math.radians(-90 + 72 * i)), 300 + 200 * math.sin(math.radians(-90 + 72 * i))) for i in range(5)]
@@ -1311,12 +1331,12 @@ def bg_v3(kind, t):
 # --- configuração por cena: (fundo, transição, câmera, posição do texto, animação do texto)
 CFG = {}
 if V3:
-    _order = [("contador5", "redbold", "glitch", "push", "top", "slam"), ("calnov", "noir", "whip", "pan", "top", "pop"), ("mapabr", "split", "wipe", "pull", "bottom", "slide"),
-              ("mira", "datarain", "zoom", "push", "top", "drop"), ("videos", "radar", "spin", "rot", "bottom", "pop"), ("padrao", "blueprint", "whip", "push", "top", "slam"),
-              ("tesouro", "noir", "glitch", "pan", "bottom", "slide"), ("pix", "split", "wipe", "pull", "top", "pop"), ("caixa", "datarain", "zoom", "rot", "bottom", "drop"),
-              ("petrobras", "redbold", "spin", "push", "top", "slam"), ("enem", "radar", "glitch", "pan", "bottom", "pop"), ("porto", "noir", "whip", "pull", "top", "slide"),
-              ("cinco", "redbold", "zoom", "push", "bottom", "slam"), ("investig", "split", "wipe", "rot", "top", "drop"), ("porta", "redbold", "glitch", "push", "bottom", "slam"),
-              ("trio", "blueprint", "whip", "pan", "top", "slide"), ("pastas", "datarain", "spin", "pull", "bottom", "pop"), ("cta2", "noir", "wipe", "push", "top", "pop")]
+    _order = [("contador5", "redbold", "glitch", "push", "top", "slam"), ("calnov", "noir", "zoom", "pan", "top", "pop"), ("mapabr", "split", "flash", "pull", "bottom", "slide"),
+              ("mira", "datarain", "glitch", "push", "top", "drop"), ("videos", "radar", "punch", "rot", "bottom", "pop"), ("padrao", "blueprint", "zoom", "push", "top", "slam"),
+              ("tesouro", "noir", "glitch", "pan", "bottom", "slide"), ("pix", "split", "flash", "pull", "top", "pop"), ("caixa", "datarain", "punch", "rot", "bottom", "drop"),
+              ("petrobras", "redbold", "zoom", "push", "top", "slam"), ("enem", "radar", "glitch", "pan", "bottom", "pop"), ("porto", "noir", "flash", "pull", "top", "slide"),
+              ("cinco", "redbold", "punch", "push", "bottom", "slam"), ("investig", "split", "zoom", "rot", "top", "drop"), ("porta", "redbold", "glitch", "push", "bottom", "slam"),
+              ("trio", "blueprint", "flash", "pan", "top", "slide"), ("pastas", "datarain", "zoom", "pull", "bottom", "pop"), ("cta2", "noir", "punch", "push", "top", "pop")]
     CFG = {k: v[1:] for v in _order for k in [v[0]]}
 # pílulas de destaque por fundo: (cor p/ *x*, cor p/ _x_, cor do texto sobre a pílula)
 PILL = dict(noir=((50, 80, 220), (229, 19, 24)), redbold=(BLACK, BLACK), blueprint=(BLACK, (229, 19, 24)), split=((50, 80, 220), (255, 255, 255)), datarain=((50, 80, 220), (229, 19, 24)), radar=((50, 80, 220), (229, 19, 24)))
@@ -1340,7 +1360,7 @@ def draw_text_v3(frame, sc, gt, bgk, tpos, tanim):
         hl = "star" if c == YEL else ("under" if c == RED else None)
         lines[-1].append((idx, w.upper(), hl, FT.getlength(w.upper()) + (34 if hl else 0))); idx += 1
     sp = FT.getlength(" "); widths = [sum(x[3] for x in ln) + sp * max(0, len(ln) - 1) for ln in lines]
-    fs = min(1.0, 650 / max(widths)); lh = 80 * fs; y0 = 125 if tpos == "top" else 905
+    fs = min(1.0, 600 / max(widths)); lh = 80 * fs; y0 = 130 if tpos == "top" else 900
     for li, ln in enumerate(lines):
         x = (W - widths[li] * fs) / 2
         for (i, w, hl, wl) in ln:
@@ -1349,7 +1369,7 @@ def draw_text_v3(frame, sc, gt, bgk, tpos, tanim):
                 im = pill_img(w, hl, bgk) if hl else word_img(w, WHITE, True)
                 kk = cl(k); s_ = fs; ox = oy = 0
                 if tanim == "pop": s_ *= .45 + .55 * bk(kk)
-                elif tanim == "slam": s_ *= 1 + 1.6 * (1 - eo(kk)); ox = math.sin(k * 40) * 6 * (1 - kk)
+                elif tanim == "slam": s_ *= 1 + .7 * (1 - eo(kk)); ox = math.sin(k * 40) * 4 * (1 - kk)
                 elif tanim == "slide": ox = -150 * (1 - eo(kk))
                 elif tanim == "drop": oy = -190 * (1 - bk(kk))
                 if abs(s_ - 1) > .01: im = im.resize((max(1, int(im.width * s_)), max(1, int(im.height * s_))), Image.BILINEAR)
@@ -1359,49 +1379,54 @@ def draw_text_v3(frame, sc, gt, bgk, tpos, tanim):
             x += (wl + sp) * fs
 
 def camera_v3(img, cam, lt, dur, sc_kind, slt, speed):
-    p = lt / max(.1, dur); z = 1.04; dx = dy = 0.0; th = 0.0
-    if cam == "push": z = 1.03 + .06 * p
-    elif cam == "pull": z = 1.09 - .055 * p
-    elif cam == "pan": z = 1.06; dx = (p - .5) * 36
-    elif cam == "rot": z = 1.07; th = (p - .5) * .05
+    p = lt / max(.1, dur); z = 1.03; dx = dy = 0.0; th = 0.0
+    if cam == "push": z = 1.02 + .05 * p
+    elif cam == "pull": z = 1.07 - .05 * p
+    elif cam == "pan": z = 1.03; dx = (p - .5) * 24
+    elif cam == "rot": z = 1.03; th = (p - .5) * .03
     for ti in IMPACTS.get(sc_kind, []):
         if slt > ti:
-            a = 16 * math.exp(-(slt - ti) * 7 / speed); dx += math.sin((slt - ti) * 95) * a; dy += math.cos((slt - ti) * 83) * a
+            a = 9 * math.exp(-(slt - ti) * 7 / speed); dx += math.sin((slt - ti) * 95) * a; dy += math.cos((slt - ti) * 83) * a
+    z = max(z, 1.0 + 2 * (abs(dx) / W + abs(dy) / H) + abs(th) * 1.15 + .008)   # zoom mínimo: nunca aparece borda preta
     cx, cy = W / 2, H / 2; c_, s_ = math.cos(th), math.sin(th)
     return img.transform((W, H), Image.AFFINE, (c_ / z, s_ / z, cx - (c_ * (cx + dx) + s_ * (cy + dy)) / z, -s_ / z, c_ / z, cy - (-s_ * (cx + dx) + c_ * (cy + dy)) / z), resample=Image.BILINEAR)
 
+_fit = {}
+def stage_fit(sc):
+    """escala/centro do palco para que tudo caiba na área segura (margem) e fique centralizado."""
+    k = sc["kind"]
+    if k in _fit: return _fit[k]
+    boxes = []
+    for frac in (.88, .94, .99):
+        lt = sc["dur"] * frac; slt = lt * sc["speed"]; gt = sc["start"] + lt
+        st = alpha_layer(); fxx = dict(bolts=[], flash=None, dur=sc["dur"], cs=[c["start"] - sc["start"] for c in sc["chunks"]])
+        SCENE_FN[k](st, OD(ImageDraw.Draw(st)), slt, gt, fxx)
+        bb = st.getchannel("A").point(lambda v: 255 if v > 60 else 0).getbbox()
+        if bb: boxes.append(bb)
+    if not boxes: _fit[k] = (1.0, 300.0, 300.0); return _fit[k]
+    x0 = min(b_[0] for b_ in boxes) / S - OFF; y0 = min(b_[1] for b_ in boxes) / S - OFF; x1 = max(b_[2] for b_ in boxes) / S - OFF; y1 = max(b_[3] for b_ in boxes) / S - OFF
+    s = min(1.0, 540 / max(1, x1 - x0), 520 / max(1, y1 - y0)); _fit[k] = (s, (x0 + x1) / 2, (y0 + y1) / 2)
+    return _fit[k]
+
 def hud_v3(frame, bgk, gt):
     d = ImageDraw.Draw(frame); col = WHITE if bgk in ("redbold", "blueprint") else CREAM
-    logo_pil(d, 38, 42, 15); d.text((62, 34), "OPERAÇÃO SIGILO", font=HF, fill=col + (255,))
-    d.ellipse((W - 112, 36, W - 100, 48), fill=(RED if (int(gt * 2) % 2 == 0) else (90, 10, 14)) + (255,) if bgk != "redbold" else (BLACK if int(gt * 2) % 2 == 0 else (80, 8, 12)) + (255,))
-    d.text((W - 92, 34), "AO VIVO", font=HF, fill=col + (255,))
+    logo_pil(d, 75, 66, 15); d.text((99, 58), "OPERAÇÃO SIGILO", font=HF, fill=col + (255,))
+    d.ellipse((W - 150, 60, W - 138, 72), fill=(RED if (int(gt * 2) % 2 == 0) else (90, 10, 14)) + (255,) if bgk != "redbold" else (BLACK if int(gt * 2) % 2 == 0 else (80, 8, 12)) + (255,))
+    d.text((W - 128, 58), "AO VIVO", font=HF, fill=col + (255,))
 
 def transition_v3(out, trn, lt, idx):
-    D = .32
+    """só transições de quadro inteiro (sem pedaços de outras cenas e sem bordas)."""
+    D = .28
     if lt >= D: return out
     k = eo(lt / D)
     if trn == "glitch": return glitch(out, lt * 1.2, lt)
-    if trn == "whip":
-        sgn = 1 if idx % 2 == 0 else -1; off = int((1 - k) * W * sgn); base = Image.new("RGB", (W, H), BLACK)
-        for b_ in range(4): base.paste(Image.blend(base, out, .5) if False else out, (off - sgn * b_ * int((1 - k) * 40), 0)) if b_ == 0 else None
-        base.paste(out, (off, 0)); a = np.asarray(base).astype(float); 
-        if (1 - k) > .05:
-            sh = np.roll(a, int(sgn * (1 - k) * 60), axis=1); a = a * .6 + sh * .4
-        return Image.fromarray(a.astype(np.uint8))
-    if trn == "zoom":
-        s = 1 + .5 * (1 - k); w2, h2 = int(W * s), int(H * s); big = out.resize((w2, h2), Image.BILINEAR); o = big.crop(((w2 - W) // 2, (h2 - H) // 2, (w2 - W) // 2 + W, (h2 - H) // 2 + H))
-        return Image.blend(o, Image.new("RGB", (W, H), WHITE), .3 * (1 - k))
-    if trn == "spin":
-        a_ = -12 * (1 - k); s = 1 + .35 * (1 - k); w2, h2 = int(W * s), int(H * s); big = out.resize((w2, h2), Image.BILINEAR).rotate(a_, resample=Image.BILINEAR)
-        return big.crop(((w2 - W) // 2, (h2 - H) // 2, (w2 - W) // 2 + W, (h2 - H) // 2 + H))
-    if trn == "wipe":
-        edge = int(-200 + (W + 400) * k); base = Image.new("RGB", (W, H), BLACK); d = ImageDraw.Draw(base)
-        if edge > 0: base.paste(out.crop((0, 0, min(W, edge), H)), (0, 0))
-        d.polygon([(edge, 0), (edge + 150, 0), (edge + 90, H), (edge - 60, H)], fill=RED); d.polygon([(edge + 150, 0), (edge + 190, 0), (edge + 130, H), (edge + 90, H)], fill=CREAM)
-        return base
+    if trn in ("zoom", "punch"):
+        s = 1 + (.22 if trn == "punch" else .35) * (1 - k); w2, h2 = int(W * s), int(H * s); big = out.resize((w2, h2), Image.BILINEAR)
+        o = big.crop(((w2 - W) // 2, (h2 - H) // 2, (w2 - W) // 2 + W, (h2 - H) // 2 + H))
+        return Image.blend(o, Image.new("RGB", (W, H), WHITE), .22 * (1 - k)) if trn == "zoom" else o
+    if trn == "flash": return Image.blend(out, Image.new("RGB", (W, H), WHITE), .5 * (1 - k))
     return out
 
-SCENE_FN_PLACEHOLDER = None
 def render_v3(f):
     gt = f / FPS; si = 0
     while si < len(timeline) - 1 and gt >= timeline[si + 1]["start"]: si += 1
@@ -1409,14 +1434,15 @@ def render_v3(f):
     bgk, trn, cam, tpos, tanim = CFG.get(sc["kind"], ("noir", "glitch", "push", "top", "pop"))
     frame = bg_v3(bgk, gt)
     fx = dict(bolts=[], flash=None, dur=sc["dur"], cs=[c["start"] - sc["start"] for c in sc["chunks"]])
-    stage = alpha_layer(); SCENE_FN[sc["kind"]](stage, ImageDraw.Draw(stage), slt, gt, fx)
-    ent = .9 + .1 * bk(lt / .35); size = int(SSZ * ent); stg = stage.resize((size, size), Image.BILINEAR)
-    sy = SY if tpos == "top" else 150
-    frame.alpha_composite(stg, (SX + (SSZ - size) // 2, sy + (SSZ - size) // 2))
+    stage = alpha_layer(); SCENE_FN[sc["kind"]](stage, OD(ImageDraw.Draw(stage)), slt, gt, fx)
+    fs_, fcx, fcy = stage_fit(sc); ds = fs_ * (.92 + .08 * bk(lt / .35))        # escala de exibição (1 lógico = 1 px)
+    n = int(stage.width / S * ds); stg = stage.resize((n, n), Image.BILINEAR)
+    yc = 830 if tpos == "top" else 470
+    frame.paste(stg, (int(360 - (fcx + OFF) * ds), int(yc - (fcy + OFF) * ds)), stg)
     draw_text_v3(frame, sc, gt, bgk, tpos, tanim)
     frame = camera_v3(frame, cam, lt, sc["dur"], sc["kind"], slt, sc["speed"])
     if bgk in ("noir", "datarain", "radar"): frame.alpha_composite(VIGL)
-    if fx["flash"] and fx["flash"][1] > 0: frame.alpha_composite(Image.new("RGBA", (W, H), fx["flash"][0] + (min(255, int(fx["flash"][1])),)))
+    if fx["flash"] and fx["flash"][1] > 0: frame.alpha_composite(Image.new("RGBA", (W, H), fx["flash"][0] + (min(110, int(fx["flash"][1])),)))
     hud_v3(frame, bgk, gt)
     out = transition_v3(frame.convert("RGB"), trn, lt, si)
     if gt > TOTAL - .4: out = Image.blend(out, Image.new("RGB", (W, H), BLACK), (gt - (TOTAL - .4)) / .4)
@@ -1427,20 +1453,22 @@ def sc_cta2(im, d, lt, gt, fx):  # registrada em SCENE_FN logo abaixo
     t1 = cs_(fx, 1, 2.0); t2 = cs_(fx, 2, 4.0); t3 = cs_(fx, 3, 6.5)
     b = bk((lt - .1) / .5)
     for j in range(3):
-        r = ((gt * .5 + j / 3) % 1) * 260 + 90; circ(d, 300, 215, r, outline=RED + (int(150 * (1 - (r - 90) / 260)),), w=3)
-    circ(d, 300, 215, 118 * b, fill=(14, 17, 28), outline=RED, w=9)
-    circ(d, 300, 188, 30 * b, fill=WHITE); poly(d, [(300 - 44 * b, 300), (300 - 20 * b, 205), (300 + 20 * b, 205), (300 + 44 * b, 300)], WHITE)
-    txt(d, (300, 372), "OPERAÇÃO", 26, BLUE2); txt(d, (300, 428), "SIGILO", 74, CREAM)
+        r = ((gt * .5 + j / 3) % 1) * 150 + 125; circ(d, 300, 215, r, outline=RED + (int(150 * (1 - (r - 125) / 150)),), w=3)
+    circ(d, 300, 215, 105 * b, fill=(14, 17, 28), outline=RED, w=9)
+    circ(d, 300, 190, 27 * b, fill=WHITE); poly(d, [(300 - 40 * b, 288), (300 - 18 * b, 205), (300 + 18 * b, 205), (300 + 40 * b, 288)], WHITE)
+    txt(d, (300, 356), "OPERAÇÃO", 26, BLUE2); txt(d, (300, 410), "SIGILO", 72, CREAM)
     pb = bk((lt - t1) / .4)
     if pb > 0:
         press = ep(lt, t1 + .7, t1 + .85) * (1 - ep(lt, t1 + .85, t1 + 1.1)); bw = 150 * pb
-        rr(d, (300 - bw, 465 + press * 4, 300 + bw, 525 + press * 4), 10, RED, WHITE, 3); txt(d, (300, 495 + press * 4), "INSCREVA-SE", int(32 * pb) + 1, WHITE)
-        cursor(d, 400 - 90 * eo(ep(lt, t1 + .2, t1 + .75)), 590 - 70 * eo(ep(lt, t1 + .2, t1 + .75)), press)
-    for i, lab in enumerate(("MISTÉRIOS", "OPERAÇÕES SECRETAS")):
-        bb = bk((lt - t2 - i * .6) / .35)
-        if bb > 0: rr(d, (30 + i * 250 - (1 - bb) * 300 * (1 if i == 0 else -1), 20 + i * 70, 30 + i * 250 + 210 - (1 - bb) * 300 * (1 if i == 0 else -1), 70 + i * 70), 8, (14, 17, 28), BLUE2, 3); txt(d, (135 + i * 250 - (1 - bb) * 300 * (1 if i == 0 else -1), 45 + i * 70), lab, 17 if i else 20, CREAM, mono=True)
+        rr(d, (300 - bw, 455 + press * 4, 300 + bw, 515 + press * 4), 10, RED, WHITE, 3); txt(d, (300, 485 + press * 4), "INSCREVA-SE", int(32 * pb) + 1, WHITE)
+        cx_ = 380 - 60 * eo(ep(lt, t1 + .2, t1 + .75)); cy_ = 560 - 55 * eo(ep(lt, t1 + .2, t1 + .75)); cursor(d, cx_, cy_, press)
+    for i, (lab, x0, x1) in enumerate((("MISTÉRIOS", 40, 230), ("OPERAÇÕES SECRETAS", 250, 560))):
+        bb = bk((lt - t2 - i * .5) / .35)
+        if bb > 0:
+            sl = (1 - bb) * 260 * (-1 if i == 0 else 1)
+            rr(d, (x0 + sl, 20, x1 + sl, 66), 8, (14, 17, 28), BLUE2, 3); txt(d, ((x0 + x1) / 2 + sl, 43), lab, 19, CREAM, mono=True)
     sk = bk((lt - t3 - .5) / .3)
-    if sk > 0: stamp(im, "CONFIDENCIAL", 36, 440, 566, sk, rot=-8, col=RED, w=330, h=62)
+    if sk > 0: stamp(im, "CONFIDENCIAL", 36, 300, 580, sk, rot=-5, col=RED, w=340, h=60)
 
 SCENE_FN["cta2"] = sc_cta2
 
