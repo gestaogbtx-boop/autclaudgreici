@@ -1,0 +1,368 @@
+<title>Studio Sigilo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;900&family=Oswald:wght@500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: guia lateral curto + passos em sequência real (roteiro → áudio → mídias → estilo → sincronia → vídeo → publicação).
+   Tokens da marca Operação Sigilo, tirados do final padrão: preto 10/10/10, vermelho 229/19/24, azul, creme. Dark primeiro. */
+:root {
+  --bg: #0a0a0a; --bg2: #0e111c; --surface: #12151f; --surface2: #171b29; --line: #262b3d;
+  --fg: #e8e2d6; --muted: #9b9a96; --red: #e51318; --red-ink: #ffffff; --blue: #3250dc; --blue2: #6987f0;
+  --ok: #4fbf8a; --warn: #e8b64a; --focus: #6987f0;
+  --font-display: "Oswald", "Arial Narrow", Impact, sans-serif; --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) {
+  --bg: #efeae0; --bg2: #e6e0d3; --surface: #f8f4ea; --surface2: #ffffff; --line: #cfc7b6;
+  --fg: #111111; --muted: #5d5b55; --red: #c8101a; --blue: #2a43c4; --blue2: #2a43c4; --ok: #1f7a52; --warn: #8a6208; --focus: #2a43c4; color-scheme: light; } }
+:root[data-theme="light"] {
+  --bg: #efeae0; --bg2: #e6e0d3; --surface: #f8f4ea; --surface2: #ffffff; --line: #cfc7b6;
+  --fg: #111111; --muted: #5d5b55; --red: #c8101a; --blue: #2a43c4; --blue2: #2a43c4; --ok: #1f7a52; --warn: #8a6208; --focus: #2a43c4; color-scheme: light; }
+:root[data-theme="dark"] {
+  --bg: #0a0a0a; --bg2: #0e111c; --surface: #12151f; --surface2: #171b29; --line: #262b3d;
+  --fg: #e8e2d6; --muted: #9b9a96; --red: #e51318; --blue: #3250dc; --blue2: #6987f0; --ok: #4fbf8a; --warn: #e8b64a; --focus: #6987f0; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--fg); font: 400 15px/1.55 var(--font-body); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 64px; }
+.wrap { max-width: 1080px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; letter-spacing: .01em; text-transform: uppercase; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(2.3rem, 7vw, 4rem); line-height: .98; }
+h2 { font-size: clamp(1.5rem, 4vw, 2rem); line-height: 1.05; }
+h3 { font-size: 1.05rem; letter-spacing: .05em; }
+p { margin: 0; max-width: 68ch; }
+.mono { font-family: var(--font-mono); font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+a { color: var(--blue2); }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* topo */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 18px; }
+.brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; }
+.theme { background: transparent; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; cursor: pointer; font-family: var(--font-mono); font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; }
+.hero { padding-block: 28px 36px; display: grid; gap: 18px; }
+.hero p { color: var(--muted); font-size: 1.05rem; }
+.hero em { color: var(--red); font-style: normal; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* botões */
+.btn { appearance: none; border: 0; border-radius: 10px; padding: 11px 18px; font-weight: 600; cursor: pointer; background: var(--red); color: var(--red-ink); display: inline-flex; align-items: center; gap: 8px; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.ghost { background: transparent; border: 1px solid var(--line); color: var(--fg); }
+.btn.blue { background: var(--blue); color: #fff; }
+.btn.small { padding: 7px 12px; font-size: .85rem; border-radius: 8px; }
+
+/* passo a passo (visão geral) */
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; counter-reset: s; margin-block: 8px 0; padding: 0; list-style: none; }
+.steps li { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; gap: 4px; align-content: start; counter-increment: s; }
+.steps li::before { content: counter(s); font-family: var(--font-display); font-size: 1.7rem; color: var(--red); line-height: 1; }
+.steps b { font-weight: 600; } .steps span { color: var(--muted); font-size: .88rem; }
+
+/* seções */
+section.block { padding-block: 40px 0; display: grid; gap: 18px; }
+.sec-head { display: grid; gap: 6px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: grid; gap: 14px; min-width: 0; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.swatches { display: flex; flex-wrap: wrap; gap: 10px; }
+.sw { display: grid; gap: 6px; width: 120px; } .sw i { display: block; height: 54px; border-radius: 8px; border: 1px solid var(--line); } .sw b { font-size: .82rem; } .sw span { font-family: var(--font-mono); font-size: .7rem; color: var(--muted); }
+.rules { display: grid; gap: 10px; padding: 0; margin: 0; list-style: none; }
+.rules li { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; }
+.rules li::before { content: ""; width: 10px; height: 10px; margin-top: 7px; border-radius: 2px; background: var(--red); }
+.rules b { font-weight: 600; }
+.styles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.styles div { border-radius: 10px; padding: 12px; min-height: 76px; display: grid; align-content: end; font-family: var(--font-mono); font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; border: 1px solid var(--line); }
+.st-noir { background: radial-gradient(120% 90% at 50% 20%, #1e2236, #0a0a0a 70%), linear-gradient(#0a0a0a, #8a0a14); color: #e8e2d6; }
+.st-red { background: repeating-linear-gradient(135deg, #d9141e 0 22px, #b30f18 22px 34px); color: #fff; }
+.st-blue { background: linear-gradient(#1a46d2, #0a1f7a); color: #fff; }
+.st-split { background: linear-gradient(160deg, #0a0a0a 55%, #e51318 55%); color: #e8e2d6; }
+.st-rain { background: #050814; color: #6987f0; }
+.st-radar { background: radial-gradient(circle at 50% 70%, #0a0f1c 0 20%, #101a3a 21% 22%, #070911 23% 40%, #101a3a 41% 42%, #070911 43%); color: #6987f0; }
+pre.tpl { margin: 0; background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; padding: 14px; overflow-x: auto; font-family: var(--font-mono); font-size: .8rem; line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+.tag { color: var(--blue2); } .hl-red { color: var(--red); }
+
+/* studio */
+.step { display: grid; gap: 14px; }
+.step-title { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.step-title .n { font-family: var(--font-display); font-size: 2rem; color: var(--red); line-height: 1; }
+label { display: grid; gap: 6px; font-size: .85rem; color: var(--muted); }
+textarea, input[type="text"], input[type="number"], select { width: 100%; background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; color: var(--fg); min-width: 0; }
+textarea { min-height: 260px; resize: vertical; font-family: var(--font-mono); font-size: .85rem; line-height: 1.65; }
+.drop { border: 1.5px dashed var(--line); border-radius: 12px; padding: 16px; display: grid; gap: 6px; justify-items: start; background: var(--bg2); }
+.drop input[type="file"] { max-width: 100%; }
+.hint { color: var(--muted); font-size: .86rem; }
+.status { font-family: var(--font-mono); font-size: .78rem; color: var(--muted); }
+.status.ok { color: var(--ok); } .status.warn { color: var(--warn); }
+.wave { width: 100%; height: 64px; background: var(--bg2); border-radius: 10px; border: 1px solid var(--line); display: block; }
+.media-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+.media-item { background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; padding: 6px; display: grid; gap: 4px; font-size: .75rem; min-width: 0; }
+.media-item canvas, .media-item img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 6px; display: block; background: #000; }
+.media-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+table { width: 100%; border-collapse: collapse; font-size: .85rem; min-width: 900px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+th { font-family: var(--font-mono); font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); font-weight: 500; background: var(--bg2); }
+td input, td select { padding: 6px 8px; border-radius: 8px; font-size: .82rem; }
+td select { min-width: 128px; }
+td.t { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
+td .first { max-width: 250px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+.player { display: grid; grid-template-columns: minmax(220px, 340px) 1fr; gap: 18px; align-items: start; }
+@media (max-width: 760px) { .player { grid-template-columns: 1fr; } }
+.screen { background: #000; border-radius: 14px; border: 1px solid var(--line); overflow: hidden; aspect-ratio: 9/16; width: 100%; max-width: 340px; }
+.screen canvas, .screen video { width: 100%; height: 100%; display: block; }
+.ctrl { display: grid; gap: 12px; align-content: start; }
+.ctrl .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+input[type="range"] { width: 100%; accent-color: var(--red); }
+.bar { height: 8px; background: var(--bg2); border-radius: 6px; overflow: hidden; border: 1px solid var(--line); }
+.bar i { display: block; height: 100%; width: 0; background: var(--red); transition: width .15s linear; }
+.checks { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.checks label { display: flex; align-items: center; gap: 8px; color: var(--fg); }
+.checks input { accent-color: var(--red); width: 17px; height: 17px; }
+.outbox { display: grid; gap: 8px; }
+.outbox .head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.cover-grid { display: grid; grid-template-columns: minmax(200px, 280px) 1fr; gap: 18px; align-items: start; }
+@media (max-width: 760px) { .cover-grid { grid-template-columns: 1fr; } }
+#cover { width: 100%; max-width: 280px; aspect-ratio: 9/16; border-radius: 12px; border: 1px solid var(--line); display: block; background: #000; }
+.toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--surface2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 16px; font-size: .88rem; z-index: 20; box-shadow: 0 8px 30px #0006; }
+footer { padding-block: 40px 0; color: var(--muted); font-size: .85rem; }
+@media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13.2" fill="#0e111c" stroke="#e51318" stroke-width="2.4"/><circle cx="15" cy="11.5" r="3.2" fill="#fff"/><path d="M10.6 22.4l2.2-8.1h4.4l2.2 8.1z" fill="#fff"/></svg>
+      Operação Sigilo
+    </div>
+    <button class="theme" id="theme-btn" type="button">Tema</button>
+  </header>
+
+  <section class="hero">
+    <span class="mono">Estúdio de vídeo vertical 9:16</span>
+    <h1>Do roteiro ao <em>vídeo pronto</em>, no mesmo lugar</h1>
+    <p>Escreva o roteiro, coloque a voz gravada, junte imagens e vídeos, e o Studio monta cenas animadas no padrão da marca, sincronizadas com o áudio e com o final padrão no fim. Tudo roda no seu navegador: nenhum arquivo sai do seu computador.</p>
+    <div class="cta-row">
+      <button class="btn" type="button" data-goto="studio">Abrir o Studio</button>
+      <button class="btn ghost" type="button" data-goto="padrao">Ver o padrão da marca</button>
+    </div>
+    <ol class="steps">
+      <li><b>Roteiro</b><span>Frases curtas, duas linhas por tela, com palavras em destaque.</span></li>
+      <li><b>Áudio</b><span>Gere a voz no ElevenLabs a partir do roteiro e envie o arquivo.</span></li>
+      <li><b>Mídias</b><span>Imagens e vídeos opcionais para ilustrar as cenas.</span></li>
+      <li><b>Estilo</b><span>Seis fundos, transições e câmeras alternados automaticamente.</span></li>
+      <li><b>Sincronia</b><span>Os cortes seguem as pausas da voz. Você ajusta o que quiser.</span></li>
+      <li><b>Vídeo</b><span>Veja o preview, grave o MP4 e salve.</span></li>
+      <li><b>Publicação</b><span>Capa vertical, título, legenda e capítulos do YouTube.</span></li>
+    </ol>
+  </section>
+
+  <!-- ===================== PADRÃO ===================== -->
+  <section class="block" id="padrao">
+    <div class="sec-head"><span class="mono">Referência</span><h2>O padrão da marca</h2><p class="hint">Tudo o que combinamos nos vídeos, em um lugar. O Studio já aplica estas regras sozinho.</p></div>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>Cores</h3>
+        <div class="swatches">
+          <div class="sw"><i style="background:#0a0a0a"></i><b>Preto</b><span>10 · 10 · 10</span></div>
+          <div class="sw"><i style="background:#e51318"></i><b>Vermelho</b><span>229 · 19 · 24</span></div>
+          <div class="sw"><i style="background:#3250dc"></i><b>Azul</b><span>50 · 80 · 220</span></div>
+          <div class="sw"><i style="background:#e8e2d6"></i><b>Creme</b><span>232 · 226 · 214</span></div>
+        </div>
+        <p class="hint">Amarelo e branco chapado ficam de fora dos fundos: saíram do tema. O creme faz o papel de branco.</p>
+      </div>
+      <div class="card">
+        <h3>Regras de composição</h3>
+        <ul class="rules">
+          <li><span><b>Texto em no máximo duas linhas</b> por tela, com 2 ou 3 palavras em destaque (pílula azul ou vermelha).</span></li>
+          <li><span><b>Margem segura</b> em volta de tudo. Nada encosta na borda, e a margem é só espaço vazio, sem linha desenhada.</span></li>
+          <li><span><b>Cortes rápidos</b>: uma cena a cada 3 a 8 segundos, cada uma com fundo, transição e câmera diferentes da anterior.</span></li>
+          <li><span><b>Legenda junto da voz</b>: cada trecho entra onde a fala começa e as palavras aparecem no ritmo dela.</span></li>
+          <li><span><b>Final padrão</b> de 5 segundos (logo, INSCREVA-SE, CONFIDENCIAL) sempre depois da narração.</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Os seis estilos de fundo</h3>
+      <div class="styles">
+        <div class="st-noir">Noir</div><div class="st-red">Vermelho forte</div><div class="st-blue">Planta azul</div>
+        <div class="st-split">Diagonal</div><div class="st-rain">Chuva de código</div><div class="st-radar">Radar</div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>Como escrever o roteiro de áudio</h3>
+        <p class="hint">Formato do ElevenLabs. Começa sempre com o gancho, termina sempre com a chamada para seguir o canal.</p>
+<pre class="tpl"><span class="tag">[serious]</span> Cinco ataques hackers. Em um único mês. <span class="tag">[pause]</span> E todos contra alvos do Brasil.
+
+<span class="tag">[serious]</span> Em novembro de dois mil e vinte e seis, o país viu uma sequência que ninguém esperava...
+
+<span class="tag">[confident]</span> Esse é só um dos muitos arquivos que abrimos por aqui. Se você gosta desse tipo de conteúdo, segue o Operação Sigilo...</pre>
+        <p class="hint">Números por extenso, reticências para pausa dramática e um parágrafo por ideia.</p>
+      </div>
+      <div class="card">
+        <h3>Como escrever o roteiro de cenas</h3>
+        <p class="hint">É o que vai na tela. Cada linha é um trecho de legenda, e uma linha em branco separa as cenas.</p>
+<pre class="tpl">Esse é o novo jeito | de um <span class="hl-red">_hacker_</span> invadir
+~Começa com um | <span class="tag">*app*</span> feito na pressa
+
+Publicado em | <span class="tag">*minutos*</span> com IA</pre>
+        <ul class="rules">
+          <li><span><b>|</b> quebra a linha. <b>*palavra*</b> é destaque azul, <b>_palavra_</b> é destaque vermelho.</span></li>
+          <li><span><b>~</b> no começo da linha avisa que a voz faz uma pausa antes. O Studio usa isso para encaixar o trecho.</span></li>
+          <li><span><b>---</b> numa linha separa parágrafos do áudio.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== STUDIO ===================== -->
+  <section class="block" id="studio">
+    <div class="sec-head"><span class="mono">Ferramenta</span><h2>Studio</h2><p class="hint">Siga os passos de cima para baixo. O que você digita fica salvo neste navegador.</p></div>
+
+    <!-- 1 ROTEIRO -->
+    <div class="card step" id="step-roteiro">
+      <div class="step-title"><span class="n">1</span><h3>Roteiro das cenas</h3><span class="status" id="script-status"></span></div>
+      <label for="script">Uma linha por trecho de legenda · linha em branco separa as cenas
+        <textarea id="script" spellcheck="false" placeholder="Esse é o novo jeito | de um _hacker_ invadir"></textarea>
+      </label>
+      <div class="row" style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn ghost small" type="button" id="btn-example">Carregar exemplo</button>
+        <button class="btn ghost small" type="button" id="btn-clear">Limpar</button>
+      </div>
+    </div>
+
+    <!-- 2 ÁUDIO -->
+    <div class="card step" id="step-audio">
+      <div class="step-title"><span class="n">2</span><h3>Áudio da narração</h3><span class="status" id="audio-status">Nenhum áudio</span></div>
+      <div class="grid2">
+        <div class="outbox">
+          <div class="head"><b>Texto para gerar a voz no ElevenLabs</b><button class="btn ghost small" type="button" id="btn-copy-el">Copiar</button></div>
+          <pre class="tpl" id="el-text" style="max-height:230px;overflow:auto">Escreva o roteiro no passo 1 para ver o texto aqui.</pre>
+          <label class="checks"><span style="display:flex;gap:8px;align-items:center;color:var(--fg)"><input type="checkbox" id="el-conf" checked> Último parágrafo com [confident]</span></label>
+        </div>
+        <div class="outbox">
+          <b>Envie o áudio pronto</b>
+          <div class="drop">
+            <input type="file" id="audio-file" accept="audio/*,.mp3,.wav,.m4a,.ogg">
+            <span class="hint">MP3, WAV ou M4A. Sem áudio, o Studio gera um vídeo mudo com tempos manuais.</span>
+          </div>
+          <canvas class="wave" id="wave" width="600" height="64"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 MÍDIAS -->
+    <div class="card step" id="step-midias">
+      <div class="step-title"><span class="n">3</span><h3>Imagens e vídeos</h3><span class="status" id="media-status">Opcional</span></div>
+      <div class="drop">
+        <input type="file" id="media-files" accept="image/*,video/*" multiple>
+        <span class="hint">Cada arquivo pode ser escolhido na coluna Mídia do passo 5. Sem mídia, as cenas usam elementos animados da marca.</span>
+      </div>
+      <div class="media-list" id="media-list"></div>
+    </div>
+
+    <!-- 4 ESTILO -->
+    <div class="card step" id="step-estilo">
+      <div class="step-title"><span class="n">4</span><h3>Estilo e som</h3></div>
+      <div class="grid2">
+        <label for="preset">Variação visual
+          <select id="preset">
+            <option value="dynamic">Dinâmico: alterna os 6 fundos (padrão)</option>
+            <option value="noir">Só Noir (sóbrio)</option>
+            <option value="mix2">Noir + vermelho forte</option>
+          </select>
+        </label>
+        <div class="checks" style="align-content:end">
+          <label><input type="checkbox" id="opt-hud" checked> Marca no topo</label>
+          <label><input type="checkbox" id="opt-music" checked> Trilha</label>
+          <label><input type="checkbox" id="opt-sfx" checked> Efeitos nos cortes</label>
+          <label><input type="checkbox" id="opt-outro" checked> Final padrão (5 s)</label>
+        </div>
+      </div>
+      <p class="hint">O final padrão está embutido no Studio. Para usar outro, escolha o arquivo aqui: <input type="file" id="outro-file" accept="video/*" style="max-width:100%"></p>
+    </div>
+
+    <!-- 5 SINCRONIA -->
+    <div class="card step" id="step-sync">
+      <div class="step-title"><span class="n">5</span><h3>Cenas e sincronia</h3><span class="status" id="sync-status"></span></div>
+      <p class="hint">O botão abaixo procura as pausas da voz e encaixa cada cena. Depois você pode mexer no tempo de início, no fundo, no elemento e na mídia de cada cena.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn blue" type="button" id="btn-sync">Sincronizar com o áudio</button>
+        <button class="btn ghost" type="button" id="btn-reset-style">Refazer estilos automáticos</button>
+      </div>
+      <div class="table-wrap"><table>
+        <thead><tr><th>#</th><th>Cena</th><th>Início (s)</th><th>Duração</th><th>Fundo</th><th>Elemento</th><th>Texto do elemento</th><th>Mídia</th></tr></thead>
+        <tbody id="scene-rows"><tr><td colspan="8" class="hint">Escreva o roteiro no passo 1.</td></tr></tbody>
+      </table></div>
+    </div>
+
+    <!-- 6 VÍDEO -->
+    <div class="card step" id="step-video">
+      <div class="step-title"><span class="n">6</span><h3>Preview e vídeo final</h3><span class="status" id="render-status"></span></div>
+      <div class="player">
+        <div class="screen"><canvas id="stage" width="720" height="1280"></canvas></div>
+        <div class="ctrl">
+          <div class="row">
+            <button class="btn" type="button" id="btn-play">Reproduzir</button>
+            <button class="btn ghost" type="button" id="btn-stop">Parar</button>
+            <span class="status" id="time">0:00 / 0:00</span>
+          </div>
+          <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Posição do vídeo">
+          <hr style="border:0;border-top:1px solid var(--line);width:100%;margin:2px 0">
+          <b>Gerar o arquivo</b>
+          <p class="hint">O vídeo é gravado em tempo real, então leva o mesmo tempo do vídeo. Deixe esta aba aberta e visível até terminar.</p>
+          <div class="row"><button class="btn" type="button" id="btn-render">Gerar vídeo</button><button class="btn ghost" type="button" id="btn-cancel" hidden>Cancelar</button></div>
+          <div class="bar" hidden id="render-bar"><i id="render-fill"></i></div>
+          <div id="result" hidden style="display:grid;gap:10px">
+            <div class="screen" style="max-width:240px"><video id="result-video" controls playsinline></video></div>
+            <div class="row"><button class="btn" type="button" id="btn-save">Salvar vídeo</button><span class="status" id="save-status"></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7 PUBLICAÇÃO -->
+    <div class="card step" id="step-pub">
+      <div class="step-title"><span class="n">7</span><h3>Capa, título e legenda</h3></div>
+      <div class="cover-grid">
+        <div style="display:grid;gap:10px;justify-items:start">
+          <canvas id="cover" width="540" height="960"></canvas>
+          <button class="btn small" type="button" id="btn-cover-save">Salvar capa (PNG)</button>
+        </div>
+        <div style="display:grid;gap:12px">
+          <div class="grid2">
+            <label for="cv-big">Título grande<input type="text" id="cv-big" value="5 ATAQUES"></label>
+            <label for="cv-pill">Faixa vermelha<input type="text" id="cv-pill" value="HACKERS EM 30 DIAS"></label>
+            <label for="cv-top">Selo do topo<input type="text" id="cv-top" value="DOSSIÊ • NOV/2026"></label>
+            <label for="cv-stamp">Carimbo<input type="text" id="cv-stamp" value="CONFIDENCIAL"></label>
+          </div>
+          <label for="cv-img">Imagem de destaque (opcional)<input type="file" id="cv-img" accept="image/*"></label>
+        </div>
+      </div>
+      <hr style="border:0;border-top:1px solid var(--line);width:100%;margin:4px 0">
+      <div class="grid2">
+        <label for="tx-title">Título do vídeo<input type="text" id="tx-title" value="5 ataques hackers em 30 dias: o Brasil sob ataque"></label>
+        <label for="tx-handle">Perfil<input type="text" id="tx-handle" value="@operacaosigilo.oficial"></label>
+      </div>
+      <label for="tx-sum">Resumo em duas ou três frases
+        <textarea id="tx-sum" style="min-height:90px;font-family:var(--font-body)">Em novembro de 2026, cinco alvos do Brasil foram atacados em um único mês: Tesouro Nacional, Caixa Vida e Previdência, Petrobras, Inep e Porto de Santos.</textarea>
+      </label>
+      <label for="tx-tags">Hashtags<input type="text" id="tx-tags" value="#OperaçãoSigilo #CiberSegurança #Hacker #Brasil"></label>
+      <div class="grid2">
+        <div class="outbox"><div class="head"><b>Reels · TikTok · Shorts</b><button class="btn ghost small" type="button" data-copy="out-short">Copiar</button></div><pre class="tpl" id="out-short"></pre></div>
+        <div class="outbox"><div class="head"><b>YouTube (com capítulos)</b><button class="btn ghost small" type="button" data-copy="out-yt">Copiar</button></div><pre class="tpl" id="out-yt"></pre></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>Studio Sigilo roda inteiro neste navegador. Para o vídeo sair com som, use Chrome, Edge ou Safari recentes em um computador. Para compartilhar, copie o link da página.</p>
+  </footer>
+</div>
+<div class="toast" id="toast" hidden></div>
+<video id="outro-video" muted playsinline preload="auto" style="position:absolute;left:-9999px;width:2px;height:2px"></video>
+
+<script>
+/*__JS__*/
+</script>
