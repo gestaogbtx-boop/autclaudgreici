@@ -49,8 +49,8 @@ export function sondar(arquivo) {
   const r = spawnSync(ffmpegPath(), ['-hide_banner', '-i', arquivo], { encoding: 'utf8' });
   const s = r.stderr || '';
   const d = s.match(/Duration: (\d+):(\d+):(\d+\.\d+)/);
-  if (!d) throw new Error('Não consegui ler o vídeo: ' + arquivo + '\n' + s.split('\n').slice(-4).join('\n'));
-  const duracao = +d[1] * 3600 + +d[2] * 60 + +d[3];
+  if (!d && !/Duration: N\/A/.test(s)) throw new Error('Não consegui ler o arquivo: ' + arquivo + '\n' + s.split('\n').slice(-4).join('\n'));
+  const duracao = d ? +d[1] * 3600 + +d[2] * 60 + +d[3] : 0;
   const linhaV = s.split('\n').find(l => /Stream #.*Video:/.test(l) && !/attached pic/.test(l)) || '';
   const tam = linhaV.match(/, (\d{2,5})x(\d{2,5})/);
   let largura = tam ? +tam[1] : 0, altura = tam ? +tam[2] : 0;

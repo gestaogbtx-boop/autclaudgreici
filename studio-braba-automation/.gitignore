@@ -5,3 +5,4 @@ entrada/*
 !entrada/.gitkeep
 studio/.modelos/
 .env
+studio/public/sons/

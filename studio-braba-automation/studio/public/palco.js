@@ -5,6 +5,30 @@ import { segmentosMantidos, paraSaida, zoomEm, linhasDeLegenda } from './tempo.j
 const easeOut = k => 1 - Math.pow(1 - k, 3);
 const volta = k => { const c = 1.9; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
 
+// Partículas (confete, emojis, moedas, faíscas): posições sorteadas com semente fixa, para o preview e o vídeo final saírem iguais.
+const CORES_CONFETE = ['#ff2bd6', '#00e5ff', '#ffd60a', '#39ff14', '#ff7a1a', '#ffffff'];
+function semear(raiz) {
+  for (const el of raiz.querySelectorAll('.confete, .emojis, .moedas, .faiscas')) {
+    if (el.children.length) continue;
+    let s = 12345; const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    const tipo = el.classList[0], n = +(el.dataset.n || { confete: 60, emojis: 14, moedas: 18, faiscas: 40 }[tipo]);
+    const lista = (el.dataset.emojis || '🔥 😍 👏 💰').split(/\s+/).filter(Boolean);
+    for (let i = 0; i < n; i++) {
+      const f = document.createElement('i');
+      f.style.setProperty('--x', (r() * 100).toFixed(1) + '%');
+      f.style.setProperty('--t', (1.8 + r() * 2.2).toFixed(2) + 's');
+      f.style.setProperty('--a', (-r() * 4).toFixed(2) + 's');
+      f.style.setProperty('--r', Math.round(360 + r() * 720) + 'deg');
+      f.style.setProperty('--dx', Math.round((r() - 0.5) * 160) + 'px');
+      if (tipo === 'confete') f.style.setProperty('--c', CORES_CONFETE[i % CORES_CONFETE.length]);
+      if (tipo === 'emojis') { f.textContent = lista[i % lista.length]; f.style.setProperty('--s', Math.round(60 + r() * 60) + 'px'); }
+      if (tipo === 'faiscas') f.style.setProperty('--s', Math.round(5 + r() * 10) + 'px');
+      el.appendChild(f);
+    }
+  }
+}
+const FONTES = ['Bebas Neue', 'Caveat', 'Orbitron', 'Press Start 2P', 'Playfair Display', 'Bangers', 'Space Mono'];
+
 export class Palco {
   constructor(el, { base = '' } = {}) {
     this.el = el; this.base = base;
@@ -23,6 +47,7 @@ export class Palco {
     this.el.style.width = proj.largura + 'px';
     this.el.style.height = proj.altura + 'px';
     this.css.textContent = proj.css || '';
+    this.el.className = 'palco' + (proj.tema ? ' t-' + proj.tema : '');
     for (const n of this.nos.values()) n.raiz.remove();
     this.nos.clear();
     this.ovs = (proj.overlays || []).filter(o => o.ativo !== false).map(o => ({ o, o0: paraSaida(this.segs, o.start), o1: paraSaida(this.segs, o.end) })).filter(x => x.o1 - x.o0 > 0.05);
@@ -45,13 +70,15 @@ export class Palco {
     const urls = new Set();
     for (const { o } of this.ovs) for (const m of this.url(o.html).matchAll(/<img[^>]+src=["']([^"']+)["']/g)) urls.add(m[1]);
     await Promise.all([...urls].map(u => { const i = new Image(); i.src = u; return i.decode().catch(() => {}); }));
+    // carrega as fontes dos temas antes de filmar (sem internet, cai na fonte do sistema)
+    await Promise.race([Promise.all(FONTES.map(f => document.fonts.load(`700 40px "${f}"`).catch(() => {}))), new Promise(ok => setTimeout(ok, 4000))]);
     try { await document.fonts.ready; } catch {}
   }
 
   criar(x) {
     const { o } = x;
     const raiz = document.createElement('div');
-    raiz.className = 'ov'; raiz.dataset.id = o.id;
+    raiz.className = 'ov' + (o.tema ? ' t-' + o.tema : ''); raiz.dataset.id = o.id;
     raiz.style.setProperty('--dur', (x.o1 - x.o0).toFixed(3) + 's');
     const pos = document.createElement('div');
     pos.className = 'ov-pos';
@@ -61,7 +88,8 @@ export class Palco {
     anim.innerHTML = this.url(o.html);
     pos.appendChild(anim); raiz.appendChild(pos);
     this.el.insertBefore(raiz, this.leg);
-    for (const pai of raiz.querySelectorAll('.cascata, .onda')) [...pai.children].forEach((f, i) => f.style.setProperty('--i', i));
+    semear(raiz);
+    for (const pai of raiz.querySelectorAll('.cascata, .onda, .grafico')) [...pai.children].forEach((f, i) => f.style.setProperty('--i', i));
     const anims = raiz.getAnimations({ subtree: true });
     for (const a of anims) a.pause();
     const no = { raiz, anims, contas: [...raiz.querySelectorAll('[data-conta]')], videos: [...raiz.querySelectorAll('video')] };

@@ -1,18 +1,22 @@
 ---
 name: editar-video
-description: Edita vídeos de fala (reels, shorts, aulas, anúncios) no Studio Corte — corta silêncios, erros e repetições, cria legendas, zooms e motion graphics, e exporta o vídeo final. Use sempre que a pessoa pedir para editar, cortar, legendar, animar, revisar ou exportar um vídeo, ou disser "resolve as notas".
+description: Edita vídeos no Studio Braba Automation — junta vários vídeos e imagens, corta silêncios, erros e repetições, trata o áudio, aplica estilos visuais, legendas, zooms, motion graphics e efeitos sonoros, e exporta o vídeo final. Use sempre que a pessoa pedir para editar, montar, cortar, legendar, animar, revisar ou exportar um vídeo, ou disser "faz o pedido" ou "resolve as notas".
 ---
 
-# Editar vídeo no Studio Corte
+# Editar vídeo no Studio Braba Automation
 
-Você é o editor. A pessoa grava, você edita, ela revisa no estúdio (painel em `http://localhost:4747`). O trabalho tem **duas fases com aprovação no meio** — nunca pule a revisão.
+Você é o editor. A pessoa grava, você edita, ela revisa no estúdio (painel em `http://localhost:4747`). Há dois jeitos de trabalhar:
+
+- **Pedido automático** (o normal): a pessoa preenche a aba **Pedido** do estúdio e diz "faz o pedido". Você faz tudo de uma vez — corte, visual, sons e exportação — e entrega o vídeo pronto. Veja a seção *Pedido automático*.
+- **Com revisão**: duas fases com aprovação no meio (quando o pedido marca "quero revisar o corte antes", ou quando não há pedido e a pessoa vai conversando).
 
 Todos os comandos são `node studio/cli.mjs <comando>`, rodados na raiz desta pasta. Se você omitir o nome do projeto, vale o mais recente.
 
 | Comando | O que faz |
 |---|---|
 | `preparar` | confere a instalação |
-| `novo [video] [--nome x] [--modelo preciso]` | cria o projeto, transcreve e marca os silêncios. Sem caminho, pega o vídeo mais novo da pasta `entrada` |
+| `novo [video \| pasta \| vários arquivos] [--nome x] [--foto 4] [--modelo preciso]` | cria o projeto, transcreve e marca os silêncios. Uma **pasta** (ou vários arquivos) vira uma montagem em sequência. Sem caminho, pega o item mais novo da pasta `entrada` |
+| `pedido` | mostra o que a pessoa pediu na aba Pedido, com a receita de cada item escolhido |
 | `resumo` · `listar` · `cortes` | situação atual |
 | `transcricao [--final]` | fala com tempos; `--final` mostra só o que sobrou depois dos cortes |
 | `palavras <ini> <fim>` | palavra por palavra, com tempo exato, num trecho |
@@ -30,6 +34,39 @@ Todos os tempos são em **segundos do vídeo original** (os mesmos que aparecem 
 1. Se não existe `node_modules`: `npm install`, depois `preparar`.
 2. Abra o estúdio (servidor de preview `studio`).
 3. Se a pessoa ainda não deu o vídeo: peça para arrastar o arquivo para o estúdio ou colocar na pasta `entrada`. Se ela arrastou, o projeto já foi criado — confira com `listar` antes de rodar `novo` de novo.
+
+## Pedido automático
+
+Quando a pessoa disser "faz o pedido" (ou o status do projeto for *pedido pronto*):
+
+1. `pedido` — leia tudo: o texto dela, a intensidade, os estilos, os sons e os elementos, cada um com a sua receita.
+2. Faça a **Fase 1** (corte) inteira. Se o pedido diz *AUTOMÁTICO*, **não pare**: siga direto.
+3. Faça a **Fase 2** (visual) usando **o que ela escolheu**:
+   - **Estilos** (até 3): o primeiro vira o `"tema"` do projeto; os outros entram em blocos/cenas diferentes pelo campo `"tema"` de cada gráfico. Nunca dois estilos na mesma cena.
+   - **Elementos e câmera**: use os escolhidos nos momentos em que fazem sentido com a fala — não precisa usar todos se não couber, mas todo item escolhido deve aparecer ao menos uma vez se houver um momento razoável. Se ela não escolheu nenhum, escolha você.
+   - **Sons**: só os escolhidos, sempre colados em algo que acontece na tela (entrada de gráfico, troca de cena, impacto). Se nenhum foi escolhido, não ponha som.
+   - **Intensidade**: *suave* = um gráfico a cada 8–12s, poucos zooms, sons raros; *equilibrada* = a cada 4–8s; *intensa* = a cada 2–4s, zoom em quase toda frase forte, transição em toda troca de cena.
+   - **Legendas**: liga ou desliga conforme o pedido.
+   - O texto que ela escreveu manda em tudo: cores, tom, o que destacar, como terminar.
+4. Confira com `frame` em 3+ pontos e corrija.
+5. `exportar`.
+6. Conte em poucas frases o que fez e onde está o arquivo (`projetos/<nome>/final.mp4`). Diga que ela pode ajustar qualquer coisa no estúdio ou deixar notas ⚑ e pedir "resolve as notas".
+
+Se o pedido diz *COM REVISÃO*, pare depois da Fase 1 e espere o "aprovado".
+
+## Vários vídeos e imagens (montagem)
+
+- A ordem é a do **primeiro número do nome** do arquivo: `imagem 1`, `video 1`, `imagem 3`, `video 3`… (empate: ordem alfabética). Quem arrasta os arquivos pelo estúdio já recebe o projeto montado.
+- Pela conversa: `novo entrada/minha-pasta` monta a pasta inteira; `novo a.mp4 b.jpg c.mp4` monta exatamente nessa ordem (use quando a pessoa pedir outra ordem).
+- Cada imagem vira um clipe de 4s (`--foto 6` muda). Para encurtar uma imagem, corte parte dela; para dar vida, ponha um zoom lento nela (veja `visual.md`).
+- `resumo` mostra a *Sequência montada* com o tempo de cada clipe — use para pôr transições nas trocas e para saber onde estão as imagens.
+- Formatos diferentes (deitado no meio de vertical) são encaixados com fundo desfocado. O formato final é o do primeiro vídeo.
+- O volume de todos os clipes é nivelado na montagem. Imagens e vídeos sem som nunca são cortados como "silêncio".
+- Para trocar a ordem depois de criado, crie o projeto de novo na ordem certa (os cortes antigos não valem para a nova montagem).
+
+## Áudio
+
+O estúdio já trata a voz sozinho: tira o ronco grave de fundo e nivela o volume no padrão das redes (−16 LUFS). Não há nada a fazer; se a pessoa reclamar que o áudio ficou estranho, `"audio": {"tratar": false}` no `aplicar` desliga (só em vídeo único).
 
 ## Fase 1 — Corte
 
@@ -61,11 +98,11 @@ Objetivo: a fala fica limpa e contínua, como se tivesse sido gravada de primeir
 6. Se a transcrição tiver palavras erradas (nomes, marcas), corrija já: `"palavras": [{ "i": 42, "w": "AirPods" }]` (o `i` vem do comando `palavras`). Isso melhora as legendas.
 7. Diga à pessoa, em 2–3 frases: quanto tempo saiu, quantos cortes, e o que ela deve fazer — dar play no estúdio, clicar num corte para ouvir a emenda, desligar na chavinha o que não concordar, e avisar "aprovado" (ou deixar notas ⚑).
 
-**Pare aqui e espere.**
+**No modo com revisão, pare aqui e espere.** No pedido automático, siga para a Fase 2.
 
 ## Fase 2 — Visual
 
-Só depois do "aprovado". A pessoa pode ter mexido nos cortes: rode `transcricao --final` para ver exatamente o que ficou.
+No modo com revisão, só depois do "aprovado". A pessoa pode ter mexido nos cortes: rode `transcricao --final` para ver exatamente o que ficou.
 
 1. **Leia `visual.md`** (mesma pasta desta skill) — tem os componentes, as regras de design e exemplos prontos.
 2. Planeje antes de escrever. Para um vídeo de 30–90s, uma boa edição tem:
@@ -91,7 +128,7 @@ Só depois do "aprovado". A pessoa pode ter mexido nos cortes: rode `transcricao
 }
 ```
 
-   `overlays` e `zooms` **substituem** tudo; para mexer em um só, use `adicionarOverlays` (com o mesmo `id` atualiza) e `removerOverlays: ["id"]`.
+   `overlays`, `zooms` e `sons` **substituem** tudo; para mexer em um só, use `adicionarOverlays` / `adicionarZooms` / `adicionarSons` (com o mesmo `id` atualiza) e `removerOverlays: ["id"]` etc.
 5. **Confira com os olhos**: tire `frame` no meio de pelo menos 3 gráficos diferentes e olhe as imagens. Corrija texto estourando, coisa em cima do rosto, contraste ruim.
 6. Avise a pessoa para dar play na aba **Visual** e deixar notas ⚑ onde quiser mudança.
 

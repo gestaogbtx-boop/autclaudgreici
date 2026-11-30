@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="componentes.css">
 <style>html,body{margin:0;background:transparent;overflow:hidden}#fundo{position:absolute;left:0;top:0;display:none}
 /* deixa 1 pixel sempre transparente: assim o Chrome nunca gera PNG sem canal alfa (o que quebraria a exportação) */
-#palco.alfa{clip-path:polygon(1px 0,100% 0,100% 100%,0 100%,0 1px,1px 1px)}</style>
+.alfa #palco{clip-path:polygon(1px 0,100% 0,100% 100%,0 100%,0 1px,1px 1px)}</style>
 <img id="fundo"><div id="palco"></div>
 <script type="module">
 import { Palco } from './palco.js';
@@ -20,19 +20,19 @@ window.pronto = (async () => {
   return { intervalos: [...palco.ovs.map(x => [x.o0, x.o1]), ...palco.linhas.map(l => [l.o0, l.o1])] };
 })();
 // tOut = tempo de saída (depois dos cortes)
-document.getElementById('palco').classList.add('alfa');
+document.body.classList.add('alfa');
 window.quadro = async tOut => (await palco.render(paraFonte(segs, tOut), { esperar: true })).ativo;
 window.vazio = v => { document.getElementById('palco').style.visibility = v ? 'hidden' : ''; };
 // usado pelo comando "frame": mostra o quadro do vídeo por baixo, com o zoom aplicado
 window.quadroComFundo = async t => {
-  document.getElementById('palco').classList.remove('alfa');
+  document.body.classList.remove('alfa');
   const f = document.getElementById('fundo');
   f.style.display = 'block'; f.style.width = proj.largura + 'px'; f.style.height = proj.altura + 'px';
   f.src = `/api/p/${nome}/frame?t=${t}`;
   await f.decode();
   const r = await palco.render(t, { esperar: true });
   f.style.transformOrigin = `${r.zoom.cx * 100}% ${r.zoom.cy * 100}%`;
-  f.style.transform = `scale(${r.zoom.z})`;
+  f.style.transform = `translate(${r.zoom.dx}px,${r.zoom.dy}px) scale(${r.zoom.z})`;
   document.body.style.background = '#000';
   return r.ativo;
 };

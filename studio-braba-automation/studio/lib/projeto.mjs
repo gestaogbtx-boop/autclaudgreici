@@ -74,13 +74,14 @@ export function normalizar(proj) {
   proj.overlays = (proj.overlays || []).filter(o => faixa(o, 'overlay')).map(o => ({ ...o, id: o.id || novoId('v'), nome: o.nome || 'Gráfico', html: String(o.html || '') }));
   proj.overlays.sort((a, b) => a.start - b.start);
   for (const o of proj.overlays) if (!o.html.trim()) avisos.push(`overlay ${o.id} está sem html`);
-  proj.zooms = (proj.zooms || []).filter(z => faixa(z, 'zoom')).map(z => ({ id: z.id || novoId('z'), start: z.start, end: z.end, escala: Math.max(1, Math.min(2.5, +z.escala || 1.15)), x: z.x ?? 0.5, y: z.y ?? 0.4, rampa: z.rampa ?? 0.25 }));
+  proj.zooms = (proj.zooms || []).filter(z => faixa(z, 'zoom')).map(z => ({ id: z.id || novoId('z'), start: z.start, end: z.end, escala: Math.max(1, Math.min(2.5, +z.escala || 1.15)), x: z.x ?? 0.5, y: z.y ?? 0.4, rampa: z.rampa ?? 0.25, ...(z.tremor ? { tremor: Math.max(0, Math.min(60, +z.tremor)) } : {}) }));
   proj.zooms.sort((a, b) => a.start - b.start);
   for (let i = 1; i < proj.zooms.length; i++) if (proj.zooms[i].start < proj.zooms[i - 1].end) {
     avisos.push(`zoom ${proj.zooms[i].id} sobrepunha o anterior; ajustei o início`);
     proj.zooms[i].start = proj.zooms[i - 1].end;
   }
   proj.zooms = proj.zooms.filter(z => z.end > z.start);
+  proj.sons = (proj.sons || []).filter(x => x && x.som && isFinite(+x.t)).map(x => ({ id: x.id || novoId('s'), t: r3(Math.max(0, Math.min(dur, +x.t))), som: String(x.som), volume: Math.max(0, Math.min(1.5, x.volume ?? 0.7)) })).sort((a, b) => a.t - b.t);
   proj.notas = (proj.notas || []).map(n => ({ id: n.id || novoId('n'), t: r3(+n.t || 0), texto: String(n.texto || ''), feita: !!n.feita }));
   proj.legendas = { ativo: false, estilo: 'destaque', posicao: 70, tamanho: 76, cor: '#ffffff', destaque: '#ffd60a', maiusculas: true, maxPalavras: 3, maxLetras: 18, ...(proj.legendas || {}) };
   return avisos;

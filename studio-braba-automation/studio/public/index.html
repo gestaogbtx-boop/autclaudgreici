@@ -3,34 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Studio Corte</title>
+<title>Studio Braba Automation</title>
 <link rel="stylesheet" href="componentes.css">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
 <header>
-  <div class="marca"><svg viewBox="0 0 28 28" width="26" height="26"><rect width="28" height="28" rx="8" fill="var(--acento)"/><path d="M8 7v14M8 14h7a4 4 0 0 0 0-7H8m6 7 6 7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><b>Studio Corte</b></div>
+  <div class="marca"><img src="logo.png" alt="AB Automation" height="34"><b>Studio Braba <span>Automation</span></b></div>
   <select id="projetos" title="Projeto"></select>
   <span id="fase" class="fase"></span>
   <span class="esp"></span>
   <button id="btImportar" class="bt">+ Vídeo</button>
   <button id="btExportar" class="bt forte">Exportar</button>
-  <input id="arquivo" type="file" accept="video/*" hidden>
+  <input id="arquivo" type="file" accept="video/*,image/*" multiple hidden>
 </header>
 
 <div id="tarefa" hidden><span class="giro"></span><span id="tarefaTxt"></span><a id="tarefaLink" hidden></a><button id="tarefaX" class="x" hidden>×</button></div>
 
-<main id="vazio" hidden>
-  <div class="solta">
-    <h1>Solte um vídeo aqui</h1>
-    <p>ou coloque o arquivo na pasta <code>entrada</code> e diga ao Claude: <b>“edita o meu vídeo”</b>.</p>
-    <button class="bt forte" id="btEscolher">Escolher vídeo</button>
-  </div>
-</main>
 
-<main id="estudio" hidden>
+
+<main id="estudio">
   <section class="esq">
     <nav class="abas">
+      <button data-aba="pedido"><small>Início</small>Pedido</button>
       <button data-aba="corte"><small>Fase 1</small>Corte</button>
       <button data-aba="legendas">Legendas</button>
       <button data-aba="visual"><small>Fase 2</small>Visual</button>
@@ -49,6 +44,7 @@
   </section>
   <section class="dir">
     <div id="tela"><video id="video" playsinline preload="auto"></video><div id="palco"></div></div>
+    <div id="demo"><div class="boneco"></div><div id="demoPalco"></div></div>
     <div class="dica" id="dica"></div>
   </section>
 </main>

@@ -1,0 +1,65 @@
+# Studio Braba Automation
+
+Seu editor de vídeo com inteligência artificial, rodando no seu computador.
+Você manda os vídeos e imagens, escolhe os estilos e escreve o que quer. O Claude junta tudo, corta silêncios e erros, ajusta o áudio, aplica legendas, animações e efeitos sonoros — e entrega o vídeo pronto, que você ainda pode ajustar numa linha do tempo.
+
+## O que você precisa (uma vez só)
+
+1. **Aplicativo do Claude para computador** (Mac ou Windows), com um plano pago — baixe em https://claude.ai/download
+2. **Node.js** versão LTS — baixe em https://nodejs.org e instale clicando em "avançar" até o fim
+3. **Google Chrome** instalado (ou o Edge, que já vem no Windows)
+
+## Como instalar
+
+1. Descompacte esta pasta em um lugar fácil (por exemplo, em **Documentos**).
+2. Abra o aplicativo do Claude e vá na aba **Code**.
+3. Clique para escolher uma pasta e selecione a pasta **studio-braba-automation**.
+4. Escreva para o Claude:
+
+   > prepara o estúdio
+
+   Ele instala o que falta e abre o painel do estúdio ao lado da conversa. Quando ele pedir permissão para rodar comandos, pode autorizar. A primeira vez demora alguns minutos.
+
+## Como criar um vídeo (jeito automático)
+
+1. No painel do estúdio, abra a aba **Pedido**.
+2. **Arraste seus arquivos** — um vídeo só, ou vários vídeos e imagens. Para vários, numere os nomes na ordem em que devem aparecer: `imagem 1`, `video 1`, `imagem 3`, `video 3`…
+3. Escreva **o que você quer** (tom, cores da marca, o que destacar, como terminar).
+4. Escolha **até 3 estilos visuais**, os **efeitos sonoros** e os **elementos** (passe o mouse para ver a prévia ao lado; clique num som para ouvir).
+5. Clique em **Criar vídeo** e espere a preparação terminar.
+6. Escreva para o Claude:
+
+   > faz o pedido
+
+   Ele junta os arquivos, tira pausas, silêncios e erros, ajusta o áudio, aplica os estilos, legendas, animações e sons, e exporta. O vídeo pronto fica em `projetos/nome-do-video/final.mp4`.
+
+## Como ajustar depois
+
+O vídeo continua aberto no estúdio:
+
+- **Corte**: aperte ▶, clique em um corte para ouvir a emenda, desligue na chavinha o que não quiser, arraste as bordas vermelhas, ou use **✂ Cortar** para criar um corte seu.
+- **Legendas**: troque o estilo, a posição e as cores; clique numa palavra para corrigir.
+- **Visual**: clique num gráfico para mudar texto, tempo, tamanho, estilo ou som, e arraste no vídeo para mover. **+ Som aqui** coloca um efeito sonoro no ponto em que o vídeo está.
+- Quer que o Claude mude algo? Pare no ponto, clique em **⚑ Nota**, escreva o recado e depois diga: **resolve as notas**.
+- Clique em **Exportar** para gerar o vídeo de novo.
+
+Prefere aprovar o corte antes das animações? Na aba Pedido, ligue **Quero revisar o corte antes**.
+
+## Pedidos que funcionam bem
+
+- "Deixa os cortes mais secos" / "deixa mais respiro entre as frases"
+- "Usa as cores da minha marca: roxo #6c4dff e verde limão"
+- "Coloca um título forte nos 2 primeiros segundos"
+- "Tira as legendas" / "legenda estilo karaokê, mais para baixo"
+- "Menos gráficos, só nos números"
+- "Coloca essa foto do produto quando eu falo dele" (ponha a imagem na pasta `midia` do projeto)
+
+## Dúvidas comuns
+
+**O painel do estúdio não apareceu.** Escreva "abre o estúdio". Você também pode abrir http://localhost:4747 no Chrome.
+
+**A transcrição errou palavras.** Na aba **Legendas**, clique na palavra e corrija. Ou peça: "refaz a transcrição no modo preciso".
+
+**Meus vídeos vão para a internet?** Não. O vídeo fica no seu computador; a transcrição e a exportação são feitas na sua máquina. O Claude lê apenas o texto falado para decidir os cortes.
+
+**Atalhos:** espaço = tocar/pausar · ← → = quadro a quadro · Delete = apagar o selecionado · Ctrl/⌘+Z = desfazer · Ctrl/⌘+rolagem = zoom da linha do tempo.

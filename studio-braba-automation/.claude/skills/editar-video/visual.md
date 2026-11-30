@@ -97,9 +97,50 @@ Tela cheia de transição:
 </div>
 ```
 
+## Estilos visuais (temas)
+
+Um tema muda a cara de todos os componentes (card, título, chamada, selo…) sem mudar o HTML.
+
+- Projeto inteiro: `"tema": "neon"` no `aplicar`.
+- Um gráfico só: `"tema": "luxo"` dentro do gráfico.
+- Temas: `neon` · `gradiente` · `luxo` · `minimal` · `hq` (quadrinho) · `vhs` · `pixel` (8-bit) · `papel` (colagem) · `blueprint` (projeto). Sem tema = visual limpo (cards brancos).
+- Cada tema define `--cor` e `--cor2`; para usar as cores da marca num tema, sobrescreva no `css` do projeto: `.t-neon{--cor:#ff7a1a}`.
+- As fontes dos temas vêm do Google Fonts; sem internet o estúdio usa uma fonte parecida do sistema.
+
+## Efeitos sonoros
+
+Sons disponíveis: `whoosh` `swish` `pop` `clique` `ding` `sucesso` `impacto` `subida` `caixa` `teclado` `camera` `notificacao`.
+
+- Colado num gráfico (toca quando ele entra): `"som": "whoosh"` dentro do gráfico (`"volumeSom": 0.7` opcional).
+- Avulso: `"sons": [{ "t": 12.4, "som": "impacto", "volume": 0.8 }]`.
+- Som sempre acompanha algo visível. Guia: `whoosh`/`swish` em entradas e transições; `pop` em palavra/ícone; `ding` em dica ou item de lista; `impacto` em frase forte, número grande, carimbo, tremida; `subida` 1,2s **antes** de uma revelação; `caixa` em dinheiro; `teclado` com `.digita`; `camera` com flash/print; `sucesso` com confete/resultado.
+- Volume 0,5–0,8. Não repita o mesmo som mais de ~1 vez a cada 5s; som demais cansa.
+
+## Mais elementos
+
+- **Texto**: `<span class="digita" style="--n:18">texto de 18 letras</span>` (máquina de escrever) · `.brilho` (glow pulsando) · `<span class="caixa-desenhada">palavra</span>` · `<div class="palavra-fundo">PALAVRA</div>` (palavra gigante atravessando; entrada/saída "nenhuma").
+- **Carimbo**: `<div class="centro"><div class="carimbo">VENDIDO</div></div>` (entrada "nenhuma").
+- **Balão de fala**: `<div class="balao">frase</div>` · **Curtidas**: `<div class="curtida">2,1 mil</div>`.
+- **Gráfico de barras**: `<div class="grafico"><i style="--v:35%"></i><i style="--v:80%"></i></div>` dentro de um card.
+- **Partículas** (o estúdio gera as peças; entrada "nenhuma"): `<div class="confete"></div>` · `<div class="emojis" data-emojis="🔥 😍 👏"></div>` · `<div class="moedas"></div>` · `<div class="faiscas"></div>`. `data-n="30"` muda a quantidade.
+- **Seta desenhada**: `<svg class="rabisco" width="420" height="300" viewBox="0 0 300 200"><path d="M20 30 C120 10 90 150 240 160"/><path d="M200 130 L242 160 L196 182" style="--d:.6s"/></svg>`.
+- **Barra de progresso do vídeo**: um gráfico do início ao fim — `<div class="progresso"><i></i></div>`, entrada/saída "nenhuma", `"legenda":"manter"`.
+
+## Transições e clima (gráficos de tela cheia)
+
+Coloque **centrados no instante da troca** de cena ou do corte, com entrada/saída "nenhuma" e `"legenda":"manter"`:
+
+- `<div class="flash"></div>` — 0,4–0,5s · `<div class="cortina"></div>` — 0,6–0,8s · `<div class="circulo-abre"></div>` — 0,7–0,9s · `<div class="luz-vazando"></div>` — 1,5–2,5s.
+- Clima, do início ao fim do vídeo: `<div class="vinheta"></div>` (bordas escuras) · `<div class="linhas-tv"></div><div class="rec">REC</div>` (fita/câmera).
+
+Não dá para fazer (não prometa): recortar a pessoa do fundo, trocar o fundo, contorno seguindo o corpo, clones, texto passando *atrás* da pessoa. Diga isso com simplicidade se pedirem.
+
 ## Zooms
 
 `{ "start", "end", "escala": 1.15, "x": 0.5, "y": 0.35, "rampa": 0.25 }` — `x`/`y` é o ponto de foco (0–1; o rosto costuma estar em y≈0.35). `rampa: 0` dá o zoom seco (corte de câmera), bom logo depois de uma emenda. Não sobreponha dois zooms. Alterne trechos com e sem zoom; zoom em tudo cansa.
+
+- **Tremida de impacto**: zoom curto (0,6–1s) com `"rampa": 0, "escala": 1.12, "tremor": 28` — a tela treme por meio segundo. Precisa de escala ≥ 1.08.
+- **Zoom lento em foto**: em cada clipe de imagem, um zoom do início ao fim com `"escala": 1.2` e `"rampa"` = metade da duração (a foto aproxima e volta devagar).
 
 ## Legendas
 

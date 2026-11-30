@@ -4,6 +4,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { RAIZ, PROJETOS, ENTRADA, listar, carregar, carregarPalavras, salvar, arq, pasta, slug } from './projeto.mjs';
 import { ff } from './ff.mjs';
+import { garantirSons } from './sons.mjs';
 
 const PUB = path.join(RAIZ, 'studio', 'public');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8',
@@ -47,6 +48,7 @@ export function iniciar(porta = 4747, { quieto = false } = {}) {
     return true;
   }
 
+  garantirSons();
   fs.mkdirSync(PROJETOS, { recursive: true });
   fs.mkdirSync(ENTRADA, { recursive: true });
   // Vigia os projetos por data de modificação (funciona igual em Mac, Windows e Linux).
@@ -90,12 +92,20 @@ export function iniciar(porta = 4747, { quieto = false } = {}) {
       if (p === '/api/projetos') {
         return json(res, listar().map(n => { const j = carregar(n); return { nome: n, titulo: j.titulo, fase: j.fase, status: j.status, duracao: j.duracao }; }));
       }
+      // envio pelo painel: cada arquivo vai para entrada/<lote>/, depois /api/novo monta o projeto
+      if (p === '/api/enviar' && req.method === 'POST') {
+        const lote = slug(u.searchParams.get('lote') || 'video');
+        const nomeArq = path.basename(u.searchParams.get('arquivo') || 'video.mp4').replace(/[^\p{L}\p{N}.\- ()_]/gu, '_');
+        fs.mkdirSync(path.join(ENTRADA, lote), { recursive: true });
+        await new Promise((ok, erro) => { const w = fs.createWriteStream(path.join(ENTRADA, lote, nomeArq)); req.pipe(w); w.on('finish', ok); w.on('error', erro); req.on('error', erro); });
+        return json(res, { ok: true });
+      }
       if (p === '/api/novo' && req.method === 'POST') {
-        const nomeArq = path.basename(u.searchParams.get('arquivo') || 'video.mp4').replace(/[^\w.\- ()]/g, '_');
-        const destino = path.join(ENTRADA, nomeArq);
-        await new Promise((ok, erro) => { const w = fs.createWriteStream(destino); req.pipe(w); w.on('finish', ok); w.on('error', erro); req.on('error', erro); });
-        const foi = rodarCli(['novo', destino], 'importar', nomeArq);
-        return json(res, { ok: foi, erro: foi ? undefined : 'Já existe uma tarefa em andamento.' }, foi ? 200 : 409);
+        const lote = slug(u.searchParams.get('lote') || '');
+        // o pedido da aba Pedido viaja junto e fica guardado no projeto
+        try { const b = JSON.parse((await corpo(req)).toString('utf8') || '{}'); if (b.pedido && fs.existsSync(path.join(ENTRADA, lote))) fs.writeFileSync(path.join(ENTRADA, lote, 'pedido.json'), JSON.stringify(b.pedido, null, 2)); } catch {}
+        const foi = fs.existsSync(path.join(ENTRADA, lote)) && rodarCli(['novo', path.join(ENTRADA, lote)], 'importar', lote);
+        return json(res, { ok: !!foi, erro: foi ? undefined : 'Já existe uma tarefa em andamento.' }, foi ? 200 : 409);
       }
       if ((m = p.match(/^\/api\/p\/([\w-]+)(\/[\w-]+)?$/))) {
         const nome = slug(m[1]), sub = m[2];

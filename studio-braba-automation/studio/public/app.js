@@ -1,6 +1,7 @@
 // Interface do estúdio: linha do tempo, preview e painéis.
 import { Palco } from './palco.js';
-import { segmentosMantidos, duracaoSaida, paraSaida, dentroDeCorte, fmt } from './tempo.js';
+import { segmentosMantidos, duracaoSaida, paraSaida, dentroDeCorte, eventosDeSom, fmt } from './tempo.js';
+import { ESTILOS, SONS as CAT_SONS, ELEMENTOS, MAX_ESTILOS } from './catalogo.js';
 
 const $ = id => document.getElementById(id);
 const video = $('video'), cv = $('cv'), ctx = cv.getContext('2d'), rolo = $('rolo'), painel = $('painel');
@@ -8,10 +9,10 @@ const S = { nome: null, proj: null, palavras: [], onda: { pps: 50, picos: [] }, 
 let palco, sujo = true, salvando = null, timerSalvar = null, desfazer = [];
 
 // linhas da linha do tempo (y, altura)
-const L = { regua: [0, 24], thumbs: [24, 54], onda: [80, 70], visual: [158, 26], zoom: [190, 22] };
-const ALT = 218;
+const L = { regua: [0, 24], thumbs: [24, 54], onda: [80, 70], visual: [158, 26], zoom: [190, 22], sons: [216, 20] };
+const ALT = 240;
 const cor = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-const C = { acento: cor('--acento'), onda: cor('--onda'), corte: cor('--corte'), visual: cor('--visual'), zoom: cor('--zoomc'), fraco: cor('--fraco'), borda: cor('--borda') };
+const C = { som: cor('--som'), acento: cor('--acento'), onda: cor('--onda'), corte: cor('--corte'), visual: cor('--visual'), zoom: cor('--zoomc'), fraco: cor('--fraco'), borda: cor('--borda') };
 const id = p => p + Math.random().toString(36).slice(2, 7);
 
 // ---------- dados ----------
@@ -20,9 +21,9 @@ async function api(url, opt) { const r = await fetch(url, opt); const j = await 
 async function listarProjetos(abrir) {
   const lista = await (await fetch('/api/projetos')).json();
   $('projetos').innerHTML = lista.map(p => `<option value="${p.nome}">${esc(p.titulo || p.nome)}</option>`).join('');
-  $('vazio').hidden = lista.length > 0; $('estudio').hidden = lista.length === 0;
+  document.body.classList.toggle('sem-projeto', lista.length === 0);
   $('projetos').hidden = $('btExportar').hidden = lista.length === 0;
-  if (!lista.length) { S.nome = null; return; }
+  if (!lista.length) { S.nome = null; S.proj = null; S.aba = 'pedido'; marcarAbas(); desenharPainel(); return; }
   const alvo = abrir && lista.find(p => p.nome === abrir) ? abrir : (S.nome && lista.find(p => p.nome === S.nome) ? S.nome : lista[0].nome);
   $('projetos').value = alvo;
   if (alvo !== S.nome || abrir) await abrirProjeto(alvo);
@@ -37,7 +38,8 @@ async function abrirProjeto(nome, manterTempo = false) {
     video.src = `/p/${nome}/proxy.mp4`;
     S.thumbs = new Image(); S.thumbs.onload = () => { sujo = true; }; S.thumbs.src = `/p/${nome}/thumbs.jpg`;
     palco.base = `/p/${nome}/`;
-    S.aba = S.proj.fase >= 2 ? 'visual' : 'corte';
+    S.aba = S.proj.fase >= 2 ? 'visual' : S.proj.cortes.length || !S.proj.pedido ? 'corte' : 'pedido';
+    if (S.proj.pedido) Object.assign(PD, { arquivos: [] }, S.proj.pedido);
     S.pps = Math.max(8, Math.min(240, (cv.clientWidth - 20) / Math.min(S.proj.duracao, 60)));
     $('zoom').value = S.pps;
   }
@@ -54,10 +56,16 @@ function aplicar(salvar = true) {
   ajustarTela();
   $('largo').style.width = Math.ceil(p.duracao * S.pps + 40) + 'px';
   $('fase').innerHTML = `<b>Fase ${p.fase}</b> — ${esc(p.status || '')}`;
-  document.querySelectorAll('.abas button').forEach(b => b.classList.toggle('on', b.dataset.aba === S.aba));
+  marcarAbas();
   desenharPainel();
   sujo = true;
   if (salvar) { clearTimeout(timerSalvar); pendente = true; timerSalvar = setTimeout(gravar, 350); }
+}
+
+function marcarAbas() {
+  document.querySelectorAll('.abas button').forEach(b => b.classList.toggle('on', b.dataset.aba === S.aba));
+  document.body.classList.toggle('aba-pedido', S.aba === 'pedido');
+  if (S.proj) requestAnimationFrame(ajustarTela);
 }
 
 function mudar(fn) {
@@ -102,7 +110,7 @@ ev.addEventListener('tarefa', e => {
       $('tarefaTxt').textContent = 'Vídeo final pronto.';
       const a = $('tarefaLink'); a.hidden = false; a.textContent = 'Assistir / baixar'; a.href = `/p/${d.nome}/final.mp4?v=${Date.now()}`; a.target = '_blank';
       api(`/api/p/${d.nome}/abrir-pasta`, { method: 'POST' }).catch(() => {});
-    } else { $('tarefaTxt').textContent = 'Vídeo importado. Agora peça ao Claude: “faz o corte desse vídeo”.'; S.nome = null; listarProjetos(); }
+    } else { $('tarefaTxt').textContent = 'Vídeo preparado. Agora escreva para o Claude: “faz o pedido”.'; PD.msg = 'Pronto. Agora escreva para o Claude: <b>“faz o pedido”</b>.'; S.nome = null; listarProjetos(); }
   }
 });
 $('tarefaX').onclick = () => { $('tarefa').hidden = true; };
@@ -131,8 +139,10 @@ video.addEventListener('pause', () => { S.tocando = false; $('btPlay').textConte
 video.addEventListener('seeked', () => { sujo = true; });
 $('btPlay').onclick = alternar;
 
+let tAnterior = 0;
 function quadro() {
   requestAnimationFrame(quadro);
+  animarDemo();
   if (!S.proj) return;
   if (S.tocando) {
     let t = video.currentTime;
@@ -140,6 +150,9 @@ function quadro() {
       const g = S.segs.find(g => g.start >= t);
       if (g) { video.currentTime = g.start; t = g.start; } else { video.pause(); }
     }
+    // efeitos sonoros: toca os que ficaram entre o quadro anterior e este
+    if (t > tAnterior && t - tAnterior < 0.5) for (const e of eventosDeSom(S.proj)) if (e.t > tAnterior && e.t <= t) tocarSom(e.som, e.volume);
+    tAnterior = t;
     S.t = t;
     // acompanha a agulha
     const x = t * S.pps - rolo.scrollLeft, w = cv.clientWidth;
@@ -150,7 +163,8 @@ function quadro() {
   sujo = false;
   const r = palco.render(S.t, { tocando: S.tocando });
   video.style.transformOrigin = `${r.zoom.cx * 100}% ${r.zoom.cy * 100}%`;
-  video.style.transform = r.zoom.z > 1.0005 ? `scale(${r.zoom.z})` : '';
+  const kTela = $('tela').clientWidth / S.proj.largura;
+  video.style.transform = r.zoom.z > 1.0005 ? `translate(${r.zoom.dx * kTela}px,${r.zoom.dy * kTela}px) scale(${r.zoom.z})` : '';
   $('tempo').innerHTML = `<b>${fmt(paraSaida(S.segs, S.t))}</b> / ${fmt(duracaoSaida(S.segs))}`;
   desenhar();
   marcarPalavra();
@@ -186,6 +200,16 @@ function desenhar() {
       ctx.drawImage(S.thumbs, i * p.thumbs.w, 0, p.thumbs.w, p.thumbs.h, x, ty, tw + 0.5, th);
     }
     ctx.restore();
+  }
+  // divisas dos clipes (projeto montado de vários arquivos)
+  if (p.clipes?.length > 1) for (let i = 0; i < p.clipes.length; i++) {
+    const c = p.clipes[i], x0 = xDe(c.start), x1 = xDe(c.end);
+    if (x1 < 0 || x0 > w) continue;
+    if (i) { ctx.fillStyle = '#fff'; ctx.fillRect(x0 - 1, ty, 2, th); }
+    const rot = `${i + 1} · ${c.nome}`;
+    ctx.save(); ctx.beginPath(); ctx.rect(x0, ty, x1 - x0 - 2, 16); ctx.clip();
+    ctx.fillStyle = 'rgba(0,0,0,.62)'; ctx.fillRect(x0 + 1, ty, Math.min(x1 - x0 - 3, ctx.measureText(rot).width + 10), 15);
+    ctx.fillStyle = c.tipo === 'imagem' ? C.visual : '#fff'; ctx.fillText(rot, x0 + 6, ty + 8); ctx.restore();
   }
   // onda
   const [oy, oh] = L.onda, meio = oy + oh / 2, pk = S.onda.picos, pps = S.onda.pps;
@@ -228,6 +252,14 @@ function desenhar() {
   };
   faixa(p.overlays, L.visual, C.visual, 'gráficos (Fase 2)', 'overlay');
   faixa(p.zooms, L.zoom, C.zoom, 'zooms', 'zoom');
+  // efeitos sonoros
+  { const [y, h] = L.sons; ctx.fillStyle = '#121419'; ctx.fillRect(xa, y, xb - xa, h);
+    const evs = eventosDeSom(p);
+    if (!evs.length && xa < w) { ctx.fillStyle = '#4d3d5c'; ctx.fillText('efeitos sonoros', Math.max(4, xa + 6), y + h / 2); }
+    for (const e of evs) { const x = xDe(e.t); if (x < -80 || x > w) continue; const sel = S.sel?.id === e.id && S.sel.tipo === 'som';
+      ctx.fillStyle = C.som; ctx.globalAlpha = sel ? 1 : 0.8; rr(x - 2, y + 2, ctx.measureText('♪ ' + e.som).width + 12, h - 4, 6); ctx.fill(); ctx.globalAlpha = 1;
+      if (sel) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); }
+      ctx.fillStyle = '#fff'; ctx.fillText('♪ ' + e.som, x + 4, y + h / 2 + 0.5); } }
   // notas
   for (const n of p.notas) if (!n.feita) { const x = xDe(n.t); ctx.fillStyle = C.visual; ctx.fillRect(x, 2, 2, 20); ctx.beginPath(); ctx.moveTo(x + 2, 2); ctx.lineTo(x + 12, 6); ctx.lineTo(x + 2, 10); ctx.fill(); }
   // rascunho de corte
@@ -261,6 +293,7 @@ function alvoEm(x, y) {
   };
   if (em(L.visual)) return procurar(p.overlays, 'overlay', true);
   if (em(L.zoom)) return procurar(p.zooms, 'zoom', true);
+  if (em(L.sons)) { const o = p.sons.find(o => t >= o.t - tol && t <= o.t + 70 / S.pps); return o ? { tipo: 'som', o, parte: 'ponto' } : null; }
   if (y >= L.thumbs[0] && y < L.onda[0] + L.onda[1]) return procurar(p.cortes, 'corte', false);
   return null;
 }
@@ -279,7 +312,7 @@ cv.addEventListener('pointerdown', e => {
     S.sel = { tipo: a.tipo, id: a.o.id };
     if (a.tipo !== 'corte' && S.aba !== 'visual') S.aba = 'visual';
     if (a.tipo === 'corte' && S.aba !== 'corte') S.aba = 'corte';
-    arrasto = { tipo: 'editar', alvo: a, t0: t, ini: a.o.start, fim: a.o.end, mexeu: false, antes: JSON.stringify(S.proj) };
+    arrasto = { tipo: 'editar', alvo: a, t0: t, ini: a.o.start ?? a.o.t, fim: a.o.end ?? a.o.t, mexeu: false, antes: JSON.stringify(S.proj) };
     aplicar(false);
     return;
   }
@@ -294,11 +327,12 @@ cv.addEventListener('pointermove', e => {
     const { alvo, t0, ini, fim } = arrasto, o = alvo.o, d = t - t0;
     if (Math.abs(d) * S.pps < 3 && !arrasto.mexeu) return;
     arrasto.mexeu = true;
-    if (alvo.parte === 'ini') o.start = Math.max(0, Math.min(fim - 0.1, ini + d));
+    if (alvo.parte === 'ponto') o.t = Math.max(0, Math.min(S.proj.duracao, ini + d));
+    else if (alvo.parte === 'ini') o.start = Math.max(0, Math.min(fim - 0.1, ini + d));
     else if (alvo.parte === 'fim') o.end = Math.min(S.proj.duracao, Math.max(ini + 0.1, fim + d));
     else if (alvo.parte === 'corpo') { const dd = Math.max(-ini, Math.min(S.proj.duracao - fim, d)); o.start = ini + dd; o.end = fim + dd; }
     S.segs = segmentosMantidos(S.proj); palco.definir(S.proj, S.palavras); ajustarTela();
-    if (alvo.parte !== 'corpo') ir(alvo.parte === 'ini' ? o.start : o.end); else sujo = true;
+    if (alvo.parte === 'ini' || alvo.parte === 'fim') ir(alvo.parte === 'ini' ? o.start : o.end); else sujo = true;
   }
 });
 cv.addEventListener('pointerup', () => {
@@ -311,6 +345,7 @@ cv.addEventListener('pointerup', () => {
     sujo = true;
   } else if (a.tipo === 'editar') {
     if (a.mexeu) { desfazer.push(a.antes); aplicar(); }
+    else if (a.alvo.tipo === 'som') { ir(Math.max(0, a.alvo.o.t - 0.02)); tocarSom(a.alvo.o.som, a.alvo.o.volume); }
     else if (a.alvo.tipo !== 'corte') ir(a.alvo.o.start + 0.6);
     else ir(Math.max(0, a.alvo.o.start - 0.01));
   }
@@ -331,15 +366,17 @@ $('tela').addEventListener('pointerdown', e => {
 
 // ---------- painéis ----------
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-document.querySelectorAll('.abas button').forEach(b => b.onclick = () => { S.aba = b.dataset.aba; aplicar(false); });
+document.querySelectorAll('.abas button').forEach(b => b.onclick = () => { S.aba = b.dataset.aba; if (S.proj) aplicar(false); else { marcarAbas(); desenharPainel(); } });
 
 function desenharPainel() {
-  const p = S.proj; if (!p) return;
+  const p = S.proj;
   const foco = document.activeElement;
   if (foco && painel.contains(foco) && /INPUT|TEXTAREA|SELECT/.test(foco.tagName) && foco.type !== 'checkbox') { painel.dataset.pendente = '1'; return; }
   delete painel.dataset.pendente;
+  if (S.aba === 'pedido' || !p) { const y = painel.scrollTop; painel.innerHTML = htmlPedido(); painel.scrollTop = y; return; }
   const selO = S.sel?.tipo === 'overlay' && p.overlays.find(o => o.id === S.sel.id);
   const selZ = S.sel?.tipo === 'zoom' && p.zooms.find(o => o.id === S.sel.id);
+  const selS = S.sel?.tipo === 'som' && p.sons.find(o => o.id === S.sel.id);
   $('tela').classList.toggle('mover', !!selO);
   $('dica').textContent = selO ? 'Arraste no vídeo para mover o gráfico' : '';
   let h = '';
@@ -365,7 +402,7 @@ function desenharPainel() {
     for (const w of S.palavras) { if (dentroDeCorte(S.segs, (w.t[0] + w.t[1]) / 2)) continue; h += `<span data-w="${w.i}" contenteditable="plaintext-only" spellcheck="false">${esc(w.w)}</span> `; }
     h += '</div>';
   } else {
-    h += `<div class="acoes"><button class="bt mini" data-a="novo-texto">+ Texto</button><button class="bt mini" data-a="novo-card">+ Card</button><button class="bt mini" data-a="novo-zoom">+ Zoom aqui</button><button class="bt mini" data-a="desfazer">↶ Desfazer</button></div>`;
+    h += `<div class="acoes"><button class="bt mini" data-a="novo-texto">+ Texto</button><button class="bt mini" data-a="novo-card">+ Card</button><button class="bt mini" data-a="novo-zoom">+ Zoom aqui</button><button class="bt mini" data-a="novo-som">+ Som aqui</button><button class="bt mini" data-a="desfazer">↶ Desfazer</button></div>`;
     if (selO) {
       const o = selO;
       h += `<h3>Gráfico selecionado</h3><div class="form">
@@ -388,6 +425,11 @@ function desenharPainel() {
         <label>Suavidade (0 = seco) <input type="range" min="0" max="1" step="0.05" value="${z.rampa}" data-z="rampa"></label></div>
         <div class="acoes"><button class="bt mini perigo" data-a="del">Apagar</button></div>`;
     }
+    if (selS) h += `<h3>Efeito sonoro selecionado</h3><div class="form">
+        <label>Som <select data-s="som">${CAT_SONS.map(c => `<option value="${c.id}" ${selS.som === c.id ? 'selected' : ''}>${c.nome}</option>`).join('')}</select></label>
+        <label>Volume <input type="range" min="0.1" max="1.2" step="0.05" value="${selS.volume}" data-s="volume"></label></div>
+        <div class="acoes"><button class="bt mini" data-a="ouvir">▶ Ouvir</button><button class="bt mini perigo" data-a="del">Apagar</button></div>`;
+    if (selO) h = h.replace('<label class="larga">Conteúdo (HTML)', `<label>Estilo <select data-o="tema"><option value="">(do projeto)</option>${ESTILOS.filter(e => e.tema).map(e => `<option value="${e.tema}" ${selO.tema === e.tema ? 'selected' : ''}>${e.nome}</option>`).join('')}</select></label><label>Som ao entrar <select data-o="som"><option value="">nenhum</option>${CAT_SONS.map(c => `<option value="${c.id}" ${selO.som === c.id ? 'selected' : ''}>${c.nome}</option>`).join('')}</select></label><label class="larga">Conteúdo (HTML)`);
     h += '<h3>Na linha do tempo</h3>';
     if (!p.overlays.length && !p.zooms.length) h += '<p class="ajuda">Nada ainda. Depois de aprovar o corte, peça ao Claude: “pode fazer o visual”.</p>';
     const itens = [...p.overlays.map(o => ({ o, tipo: 'overlay' })), ...p.zooms.map(o => ({ o, tipo: 'zoom' }))].sort((a, b) => a.o.start - b.o.start);
@@ -412,6 +454,8 @@ function marcarPalavra() {
 
 painel.addEventListener('click', e => {
   const p = S.proj, al = e.target;
+  if (cliquePedido(al)) return;
+  if (!p) return;
   const d = sel => al.closest(`[${sel}]`)?.getAttribute(sel);
   let v;
   if ((v = d('data-chave'))) return mudar(() => { const c = p.cortes.find(c => c.id === v); c.ativo = !c.ativo; });
@@ -432,6 +476,8 @@ painel.addEventListener('click', e => {
     S.sel = { tipo: 'overlay', id: o.id }; return mudar(() => p.overlays.push(o));
   }
   if (a === 'novo-zoom') { const z = { id: id('z'), start: S.t, end: fim, escala: 1.18, x: 0.5, y: 0.38, rampa: 0.25 }; S.sel = { tipo: 'zoom', id: z.id }; return mudar(() => p.zooms.push(z)); }
+  if (a === 'novo-som') { const n = { id: id('s'), t: S.t, som: 'whoosh', volume: 0.7 }; S.sel = { tipo: 'som', id: n.id }; tocarSom('whoosh'); return mudar(() => p.sons.push(n)); }
+  if (a === 'ouvir') { const o = p.sons.find(o => o.id === S.sel.id); return tocarSom(o.som, o.volume); }
   if (a === 'del') return apagarSel();
   if (a === 'dup') { const o = p.overlays.find(o => o.id === S.sel.id); const n = { ...o, id: id('v'), start: Math.min(p.duracao - 0.2, o.end + 0.1), end: Math.min(p.duracao, o.end + 0.1 + (o.end - o.start)) }; S.sel = { tipo: 'overlay', id: n.id }; return mudar(() => p.overlays.push(n)); }
   if (a === 'centro') return mudar(() => { const o = p.overlays.find(o => o.id === S.sel.id); o.x = 0; o.y = 0; o.escala = 1; });
@@ -440,11 +486,14 @@ painel.addEventListener('input', e => {
   const al = e.target, p = S.proj;
   const num = v => al.type === 'range' || al.type === 'number' ? parseFloat(v) : v;
   if (al.dataset.leg) { p.legendas[al.dataset.leg] = num(al.value); aplicarSemPainel(); }
+  else if (al.dataset.pdCampo) { PD[al.dataset.pdCampo] = al.value; guardarPD(); }
+  else if (al.dataset.s) { const o = p.sons.find(o => o.id === S.sel.id); o[al.dataset.s] = num(al.value); if (al.dataset.s === 'som') tocarSom(o.som, o.volume); aplicarSemPainel(); }
   else if (al.dataset.o || al.dataset.z) {
     const o = al.dataset.o ? p.overlays.find(o => o.id === S.sel.id) : p.zooms.find(o => o.id === S.sel.id);
     const k = al.dataset.o || al.dataset.z, v = num(al.value);
     if ((k === 'start' || k === 'end') && !isFinite(v)) return;
-    o[k] = v; if (o.end <= o.start) o.end = o.start + 0.1;
+    if ((k === 'tema' || k === 'som') && !v) delete o[k]; else o[k] = v;
+    if (o.end <= o.start) o.end = o.start + 0.1;
     aplicarSemPainel();
   }
 });
@@ -463,12 +512,12 @@ painel.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.data
 function apagarSel() {
   if (!S.sel) return;
   const { tipo, id: i } = S.sel; S.sel = null;
-  mudar(p => { if (tipo === 'corte') p.cortes = p.cortes.filter(c => c.id !== i); if (tipo === 'overlay') p.overlays = p.overlays.filter(c => c.id !== i); if (tipo === 'zoom') p.zooms = p.zooms.filter(c => c.id !== i); });
+  mudar(p => { if (tipo === 'corte') p.cortes = p.cortes.filter(c => c.id !== i); if (tipo === 'overlay') p.overlays = p.overlays.filter(c => c.id !== i); if (tipo === 'zoom') p.zooms = p.zooms.filter(c => c.id !== i); if (tipo === 'som') p.sons = p.sons.filter(c => c.id !== i); });
 }
 function desfaz() { const a = desfazer.pop(); if (!a) return; const rev = S.proj.rev; S.proj = JSON.parse(a); S.proj.rev = rev; aplicar(); }
 
 addEventListener('keydown', e => {
-  if (!S.proj || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.isContentEditable) return;
+  if (!S.proj || S.aba === 'pedido' || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.isContentEditable) return;
   if (e.code === 'Space') { e.preventDefault(); alternar(); }
   else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); video.pause(); ir(S.t + (e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 1 : 1 / 30)); }
   else if (e.key === 'Delete' || e.key === 'Backspace') apagarSel();
@@ -482,18 +531,114 @@ $('notaOk').onclick = salvarNota;
 $('notaTxt').addEventListener('keydown', e => { if (e.key === 'Enter') salvarNota(); if (e.key === 'Escape') $('notaBox').hidden = true; });
 
 // importar / exportar
-async function importar(f) {
-  if (!f) return;
-  $('tarefa').hidden = false; $('tarefa').className = ''; $('tarefaTxt').textContent = `Enviando ${f.name}…`;
-  const r = await api('/api/novo?arquivo=' + encodeURIComponent(f.name), { method: 'POST', body: f });
-  if (r.erro) { $('tarefa').className = 'erro'; $('tarefaTxt').textContent = r.erro; }
+const ehMidia = f => /^(video|image)\//.test(f.type) || /\.(mp4|mov|m4v|mkv|webm|jpe?g|png|webp)$/i.test(f.name);
+const numDe = n => { const m = n.match(/\d+/); return m ? +m[0] : Infinity; };
+// arquivos escolhidos entram no Pedido, já na ordem em que serão montados (pelo número do nome)
+function importar(arquivos) {
+  arquivos = [...arquivos].filter(ehMidia);
+  if (!arquivos.length) return;
+  PD.arquivos = [...PD.arquivos, ...arquivos].sort((a, b) => numDe(a.name) - numDe(b.name) || a.name.localeCompare(b.name, 'pt', { numeric: true }));
+  PD.msg = ''; S.aba = 'pedido'; marcarAbas(); desenharPainel();
 }
-$('btImportar').onclick = $('btEscolher').onclick = () => $('arquivo').click();
-$('arquivo').onchange = e => { importar(e.target.files[0]); e.target.value = ''; };
+$('btImportar').onclick = () => { S.aba = 'pedido'; marcarAbas(); desenharPainel(); $('arquivo').click(); };
+$('arquivo').onchange = e => { importar(e.target.files); e.target.value = ''; };
 addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('arrasta'); });
 addEventListener('dragleave', () => document.body.classList.remove('arrasta'));
-addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('arrasta'); importar([...e.dataTransfer.files].find(f => f.type.startsWith('video/') || /\.(mp4|mov|m4v|mkv|webm)$/i.test(f.name))); });
-$('btExportar').onclick = async () => { clearTimeout(timerSalvar); await gravar(); const r = await api(`/api/p/${S.nome}/exportar`, { method: 'POST' }); if (r.erro) { $('tarefa').hidden = false; $('tarefa').className = 'erro'; $('tarefaTxt').textContent = r.erro; } };
+addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('arrasta'); importar(e.dataTransfer.files); });
+
+// ---------- sons ----------
+function tocarSom(som, volume = 0.7) { try { const a = new Audio(`/sons/${som}.wav`); a.volume = Math.min(1, volume); a.play().catch(() => {}); } catch {} }
+
+// ---------- aba Pedido ----------
+const PD = { nome: '', prompt: '', intensidade: 'equilibrada', legendas: true, revisar: false, estilos: [], sons: [], elementos: [], arquivos: [], msg: '' };
+try { Object.assign(PD, JSON.parse(localStorage.getItem('pedido') || '{}'), { arquivos: [], msg: '' }); } catch {}
+function guardarPD() { try { const { arquivos, msg, ...resto } = PD; localStorage.setItem('pedido', JSON.stringify(resto)); } catch {} }
+const CORES_CAT = { 'Texto': '#ff2bd6', 'Elementos': '#39ff14', 'Câmera e transições': '#00e5ff' };
+
+function htmlPedido() {
+  const item = (tipo, x, on, corC) => `<button class="pd-item ${on ? 'on' : ''}" style="--c:${corC}" data-pd-${tipo}="${x.id}"><b>${esc(x.nome)}</b><small>${esc(x.desc)}</small></button>`;
+  let h = '<div class="pd">';
+  h += `<h3>1. Vídeos e imagens <small>numere os nomes: “imagem 1”, “video 1”, “video 2”… eles são montados nessa ordem</small></h3>`;
+  h += `<div class="acoes"><button class="bt" data-pd="arquivos">Escolher arquivos</button>${PD.arquivos.length ? '<button class="bt mini perigo" data-pd="limpar-arq">Tirar todos</button>' : ''}</div>`;
+  if (PD.arquivos.length) h += `<div class="pd-arq">${PD.arquivos.map((f, i) => `<span><b>${i + 1}</b>${esc(f.name)}</span>`).join('')}</div>`;
+  else h += `<p class="ajuda">${S.proj ? `Sem arquivos novos: o pedido vale para o vídeo aberto (<b>${esc(S.proj.titulo || S.nome)}</b>).` : 'Arraste os arquivos para cá, ou clique em Escolher arquivos. Pode ser um vídeo só.'}</p>`;
+  h += `<h3>2. O que você quer</h3><div class="form"><label class="larga">Nome do vídeo <input type="text" data-pd-campo="nome" value="${esc(PD.nome)}" placeholder="ex.: Reels lançamento Itapema"></label>
+    <label class="larga">Pedido <textarea data-pd-campo="prompt" placeholder="ex.: Vídeo dinâmico para Reels. Cores da marca laranja e preto. Título forte no começo, mostra os 3 passos com números, termina chamando para o link da bio.">${esc(PD.prompt)}</textarea></label>
+    <label>Intensidade <select data-pd-campo="intensidade">${[['suave', 'Suave (poucos efeitos)'], ['equilibrada', 'Equilibrada'], ['intensa', 'Bem intensa']].map(([v, r]) => `<option value="${v}" ${PD.intensidade === v ? 'selected' : ''}>${r}</option>`).join('')}</select></label>
+    <label>Legendas <button class="chave verde ${PD.legendas ? 'on' : ''}" data-pd-chave="legendas"></button></label>
+    <label>Quero revisar o corte antes <button class="chave verde ${PD.revisar ? 'on' : ''}" data-pd-chave="revisar"></button></label></div>`;
+  h += `<h3>3. Estilos visuais <small>até ${MAX_ESTILOS} — ${PD.estilos.length} escolhido(s). Passe o mouse para ver a prévia ao lado</small></h3><div class="pd-grade">${ESTILOS.map(x => item('estilo', x, PD.estilos.includes(x.id), '#b026ff')).join('')}</div>`;
+  h += `<h3>4. Efeitos sonoros <small>clique para ouvir e escolher</small></h3><div class="pd-grade">${CAT_SONS.map(x => item('som', x, PD.sons.includes(x.id), '#ff7a1a')).join('')}</div>`;
+  for (const cat of Object.keys(CORES_CAT)) h += `<h3>5. ${cat}</h3><div class="pd-grade">${ELEMENTOS.filter(x => x.cat === cat).map(x => item('el', x, PD.elementos.includes(x.id), CORES_CAT[cat])).join('')}</div>`;
+  const novo = PD.arquivos.length > 0;
+  h += `<div class="pd-fim"><button class="bt forte" data-pd="criar" ${!novo && !S.proj ? 'disabled style="opacity:.4"' : ''}>${novo ? `Criar vídeo com ${PD.arquivos.length} arquivo(s)` : 'Salvar pedido neste vídeo'}</button><span class="pd-msg">${PD.msg}</span></div></div>`;
+  return h;
+}
+
+function cliquePedido(al) {
+  const d = sel => al.closest(`[${sel}]`)?.getAttribute(sel);
+  let v, mudou = true;
+  const alterna = (lista, x, max) => { const i = lista.indexOf(x); if (i >= 0) lista.splice(i, 1); else { if (max && lista.length >= max) lista.shift(); lista.push(x); } };
+  if ((v = d('data-pd-estilo'))) { alterna(PD.estilos, v, MAX_ESTILOS); mostrarDemo(ESTILOS.find(x => x.id === v)); }
+  else if ((v = d('data-pd-som'))) { alterna(PD.sons, v); tocarSom(v); }
+  else if ((v = d('data-pd-el'))) { alterna(PD.elementos, v); const x = ELEMENTOS.find(x => x.id === v); mostrarDemo(x); if (x.som) tocarSom(x.som, 0.5); }
+  else if ((v = d('data-pd-chave'))) PD[v] = !PD[v];
+  else if ((v = d('data-pd')) === 'arquivos') { $('arquivo').click(); mudou = false; }
+  else if (v === 'limpar-arq') PD.arquivos = [];
+  else if (v === 'criar') { criarPedido(); mudou = false; }
+  else return false;
+  if (mudou) { PD.msg = ''; guardarPD(); desenharPainel(); }
+  return true;
+}
+painel.addEventListener('mouseover', e => {
+  const b = e.target.closest('.pd-item'); if (!b) return;
+  const x = b.dataset.pdEstilo ? ESTILOS.find(x => x.id === b.dataset.pdEstilo) : b.dataset.pdEl ? ELEMENTOS.find(x => x.id === b.dataset.pdEl) : null;
+  if (x) mostrarDemo(x);
+});
+
+async function criarPedido() {
+  const { arquivos, msg, ...pedido } = PD;
+  pedido.criado = new Date().toISOString();
+  const frase = 'Agora escreva para o Claude: <b>“faz o pedido”</b>.';
+  if (!arquivos.length) {
+    if (!S.proj) return;
+    mudar(p => { p.pedido = pedido; if (pedido.nome) p.titulo = pedido.nome; p.status = 'pedido pronto — diga ao Claude: “faz o pedido”'; });
+    PD.msg = 'Pedido salvo. ' + frase; return desenharPainel();
+  }
+  const box = $('tarefa'); box.hidden = false; box.className = ''; $('tarefaLink').hidden = true; $('tarefaX').hidden = true;
+  const lote = (pedido.nome || (arquivos.length > 1 ? 'montagem' : arquivos[0].name.replace(/\.[^.]+$/, ''))) + '-' + Date.now().toString(36).slice(-4);
+  try {
+    for (let i = 0; i < arquivos.length; i++) {
+      $('tarefaTxt').textContent = `Enviando ${i + 1} de ${arquivos.length}: ${arquivos[i].name}…`;
+      await api(`/api/enviar?lote=${encodeURIComponent(lote)}&arquivo=${encodeURIComponent(arquivos[i].name)}`, { method: 'POST', body: arquivos[i] });
+    }
+    const r = await api('/api/novo?lote=' + encodeURIComponent(lote), { method: 'POST', body: JSON.stringify({ pedido }) });
+    if (r.erro) throw new Error(r.erro);
+    PD.arquivos = []; PD.msg = 'Preparando o vídeo… quando terminar, ' + frase.toLowerCase(); desenharPainel();
+  } catch (e) { box.className = 'erro'; $('tarefaTxt').textContent = e.message; $('tarefaX').hidden = false; }
+}
+
+// prévia ao lado: o mesmo motor do vídeo final tocando o efeito escolhido
+let demoPalco = null, demoItem = null, demoIni = 0;
+const DEMO_DUR = 3.4;
+function mostrarDemo(x) {
+  if (!x || x === demoItem) return;
+  demoItem = x; demoIni = performance.now();
+  demoPalco ||= new Palco($('demoPalco'));
+  demoPalco.definir({ largura: 1080, altura: 1920, duracao: DEMO_DUR, cortes: [], legendas: { ativo: false }, css: '',
+    overlays: x.demo ? [{ id: 'demo', start: 0.1, end: DEMO_DUR - 0.3, html: x.demo, entrada: x.entrada, saida: x.saida, tema: x.tema }] : [],
+    zooms: x.zoom ? [{ start: 0.6, end: DEMO_DUR - 0.6, x: 0.5, y: 0.35, rampa: 0.25, ...x.zoom }] : [] }, []);
+  $('dica').textContent = x.nome;
+}
+function animarDemo() {
+  if (!demoItem || !(S.aba === 'pedido' || !S.proj)) return;
+  const caixa = $('demo'), k = caixa.clientWidth / 1080; if (!k) return;
+  demoPalco.el.style.transform = `scale(${k})`;
+  const r = demoPalco.render(((performance.now() - demoIni) / 1000) % DEMO_DUR, { tocando: true });
+  caixa.firstElementChild.style.transform = `translate(${r.zoom.dx * k}px,${r.zoom.dy * k}px) scale(${r.zoom.z})`;
+}
+
+$('btExportar').onclick = async () => { if (!S.proj) return; clearTimeout(timerSalvar); await gravar(); const r = await api(`/api/p/${S.nome}/exportar`, { method: 'POST' }); if (r.erro) { $('tarefa').hidden = false; $('tarefa').className = 'erro'; $('tarefaTxt').textContent = r.erro; } };
 $('projetos').onchange = e => abrirProjeto(e.target.value);
 
 palco = new Palco($('palco'));

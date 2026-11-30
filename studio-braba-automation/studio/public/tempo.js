@@ -54,9 +54,11 @@ export function dentroDeCorte(segs, t) {
   return true;
 }
 
+export const TREMOR_DUR = 0.45;
+
 // Zoom no tempo de saída. Retorna {z, cx, cy}.
 export function zoomEm(proj, segs, tSrc) {
-  let z = 1, cx = 0.5, cy = 0.5;
+  let z = 1, cx = 0.5, cy = 0.5, dx = 0, dy = 0;
   const t = paraSaida(segs, tSrc);
   for (const zm of proj.zooms || []) {
     const a = paraSaida(segs, zm.start), b = paraSaida(segs, zm.end);
@@ -67,8 +69,12 @@ export function zoomEm(proj, segs, tSrc) {
     f = Math.max(0, Math.min(1, f));
     z += ((zm.escala ?? 1.15) - 1) * f;
     cx = zm.x ?? 0.5; cy = zm.y ?? 0.4;
+    if (zm.tremor) { const e = Math.max(0, 1 - (t - a) / TREMOR_DUR); dx = zm.tremor * e * Math.sin(2 * Math.PI * 17 * (t - a)); dy = zm.tremor * e * Math.sin(2 * Math.PI * 13 * (t - a) + 1); }
   }
-  return { z, cx, cy };
+  // o tremor nunca pode mostrar a borda preta: limita ao espaço que o zoom dá
+  const fx = (z - 1) * proj.largura, fy = (z - 1) * proj.altura;
+  dx = Math.max(-fx * (1 - cx), Math.min(fx * cx, dx)); dy = Math.max(-fy * (1 - cy), Math.min(fy * cy, dy));
+  return { z, cx, cy, dx, dy };
 }
 
 // Quebra as palavras em linhas de legenda (tempo da fonte).
@@ -113,4 +119,11 @@ export function fmt(t, casas = 2) {
   if (!isFinite(t)) t = 0;
   const m = Math.floor(t / 60), s = t - m * 60;
   return `${m}:${s.toFixed(casas).padStart(casas ? casas + 3 : 2, '0')}`;
+}
+
+// Todos os efeitos sonoros do projeto: os avulsos (proj.sons) e os ligados a um gráfico (campo "som").
+export function eventosDeSom(proj) {
+  const ev = (proj.sons || []).map(s => ({ t: s.t, som: s.som, volume: s.volume ?? 0.7, id: s.id }));
+  for (const o of proj.overlays || []) if (o.som && o.ativo !== false) ev.push({ t: o.start, som: o.som, volume: o.volumeSom ?? 0.7, id: o.id });
+  return ev.sort((a, b) => a.t - b.t);
 }

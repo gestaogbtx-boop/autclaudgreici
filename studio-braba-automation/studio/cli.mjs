@@ -21,8 +21,9 @@ function resumo(nome) {
     `Projeto: ${nome}  (${p.largura}×${p.altura})`,
     `Fase ${p.fase} — ${p.status}`,
     `Duração: ${fmt(p.duracao, 1)} original → ${fmt(out, 1)} final (${ativos.length} cortes ativos, ${p.cortes.length - ativos.length} desligados)`,
-    `Gráficos: ${p.overlays.length} · Zooms: ${p.zooms.length} · Legendas: ${p.legendas.ativo ? p.legendas.estilo : 'desligadas'} · Notas pendentes: ${pend.length}`,
+    `Gráficos: ${p.overlays.length} · Zooms: ${p.zooms.length} · Sons: ${p.sons.length + p.overlays.filter(o => o.som).length} · Legendas: ${p.legendas.ativo ? p.legendas.estilo : 'desligadas'} · Notas pendentes: ${pend.length}`,
     `Pasta: ${path.relative(RAIZ, pasta(nome))}`,
+    ...(p.clipes ? ['Sequência montada:', ...p.clipes.map((c, i) => `  ${i + 1}. ${c.start.toFixed(2)}–${c.end.toFixed(2)}  ${c.tipo}${c.mudo && c.tipo === 'video' ? ' (sem som)' : ''}  ${c.nome}`)] : []),
   ].join('\n');
 }
 
@@ -59,6 +60,7 @@ const comandos = {
     const v = +process.versions.node.split('.')[0];
     log(`${v >= 20 ? '✓' : '✗'} Node ${process.versions.node}${v >= 20 ? '' : ' — precisa da versão 20 ou mais nova (nodejs.org)'}`); if (v < 20) ok = false;
     try { log('✓ ffmpeg: ' + ffmpegPath()); } catch (e) { log('✗ ' + e.message); ok = false; }
+    (await import('./lib/sons.mjs')).garantirSons(); log('✓ Efeitos sonoros prontos');
     const c = chromePath();
     log(c ? '✓ Navegador para exportar: ' + c : '✗ Chrome/Edge não encontrado — instale o Google Chrome para exportar vídeos com gráficos');
     if (!c) ok = false;
@@ -68,15 +70,26 @@ const comandos = {
     process.exitCode = ok ? 0 : 1;
   },
 
+  // novo [arquivo | pasta | vários arquivos na ordem] [--nome x] [--foto 4]
   async novo() {
-    let video = args[0];
-    if (!video) {
-      const vs = fs.existsSync(ENTRADA) ? fs.readdirSync(ENTRADA).filter(f => /\.(mp4|mov|m4v|webm|mkv)$/i.test(f)).map(f => ({ f, m: fs.statSync(path.join(ENTRADA, f)).mtimeMs })).sort((a, b) => b.m - a.m) : [];
-      if (!vs.length) throw new Error('Passe o caminho do vídeo ou coloque um arquivo na pasta "entrada".');
-      video = path.join(ENTRADA, vs[0].f);
+    const { criarProjeto, silencios, ehMidia, ehVideo, ordenar } = await import('./lib/ingest.mjs');
+    const daPasta = d => ordenar(fs.readdirSync(d).filter(f => ehMidia(f) && !f.startsWith('.')).map(f => path.join(d, f)));
+    let fontes, nomePadrao;
+    if (!args.length) {
+      // o item mais novo da pasta "entrada": um vídeo solto ou uma subpasta com vários arquivos
+      const itens = fs.existsSync(ENTRADA) ? fs.readdirSync(ENTRADA).filter(f => !f.startsWith('.')).map(f => ({ f: path.join(ENTRADA, f), st: fs.statSync(path.join(ENTRADA, f)) }))
+        .filter(x => x.st.isDirectory() ? daPasta(x.f).length : ehVideo(x.f)).sort((a, b) => b.st.mtimeMs - a.st.mtimeMs) : [];
+      if (!itens.length) throw new Error('Passe o caminho do vídeo/pasta ou coloque os arquivos na pasta "entrada".');
+      args.push(itens[0].f);
     }
-    const { criarProjeto, silencios } = await import('./lib/ingest.mjs');
-    const nome = await criarProjeto(path.resolve(video), { nome: typeof flags.nome === 'string' ? flags.nome : undefined, log });
+    let pedido = null;
+    if (args.length === 1 && fs.existsSync(args[0]) && fs.statSync(args[0]).isDirectory()) {
+      fontes = daPasta(path.resolve(args[0])); nomePadrao = path.basename(path.resolve(args[0]));
+      const fp = path.join(args[0], 'pedido.json'); // gravado pela aba Pedido do estúdio
+      if (fs.existsSync(fp)) { pedido = JSON.parse(fs.readFileSync(fp, 'utf8')); if (pedido.nome) nomePadrao = pedido.nome; }
+    }
+    else fontes = args.map(a => path.resolve(a));
+    const nome = await criarProjeto(fontes, { nome: typeof flags.nome === 'string' ? flags.nome : nomePadrao, foto: +(flags.foto || 4), log });
     let p = carregar(nome);
     if (p.temAudio && !flags['sem-transcricao']) {
       const { transcrever, textoDaTranscricao } = await import('./lib/transcrever.mjs');
@@ -89,7 +102,8 @@ const comandos = {
     }
     const n = p.temAudio ? await cortesAuto(nome) : 0;
     p = carregar(nome);
-    p.status = 'cortes de silêncio prontos — falta a análise do Claude';
+    p.status = pedido ? 'pedido pronto — diga ao Claude: “faz o pedido”' : 'cortes de silêncio prontos — falta a análise do Claude';
+    if (pedido) p.pedido = pedido;
     salvar(nome, p);
     log(`\n${n} silêncios marcados para corte.\n` + resumo(nome));
     if (fs.existsSync(arq(nome, "transcricao.txt"))) log(`\nPróximo passo: ler projetos/${nome}/transcricao.txt e marcar erros/repetições.`);
@@ -150,6 +164,10 @@ const comandos = {
     if (m.overlays) p.overlays = m.overlays;
     if (m.removerOverlays) p.overlays = fora(p.overlays, m.removerOverlays);
     if (m.adicionarOverlays) p.overlays = upsert(p.overlays, m.adicionarOverlays);
+    if (m.sons) p.sons = m.sons;
+    if (m.removerSons) p.sons = fora(p.sons || [], m.removerSons);
+    if (m.adicionarSons) p.sons = upsert(p.sons || [], m.adicionarSons);
+    if ('tema' in m) p.tema = m.tema || undefined;
     if (m.zooms) p.zooms = m.zooms;
     if (m.removerZooms) p.zooms = fora(p.zooms, m.removerZooms);
     if (m.adicionarZooms) p.zooms = upsert(p.zooms, m.adicionarZooms);
@@ -187,6 +205,31 @@ const comandos = {
   },
 
   resumo() { log(resumo(resolver(args[0]))); },
+
+  // Mostra o pedido feito na aba Pedido, já com a receita de cada item escolhido.
+  async pedido() {
+    const nome = resolver(args[0]);
+    const p = carregar(nome), pd = p.pedido;
+    if (!pd) return log('Este vídeo não tem pedido. A pessoa pode preencher a aba Pedido no estúdio, ou dizer o que quer na conversa.');
+    const { ESTILOS, SONS, ELEMENTOS } = await import('./public/catalogo.js');
+    log(`PEDIDO do vídeo "${p.titulo}" (${nome})`);
+    log(`Modo: ${pd.revisar ? 'COM REVISÃO — pare depois do corte e espere o "aprovado"' : 'AUTOMÁTICO — faça corte, visual e exportação de uma vez, sem parar'}`);
+    log(`Intensidade: ${pd.intensidade} · Legendas: ${pd.legendas ? 'sim' : 'não'}`);
+    log(`\nO que a pessoa escreveu:\n  ${pd.prompt?.trim() || '(nada — use o bom senso a partir da fala)'}`);
+    const est = (pd.estilos || []).map(id => ESTILOS.find(e => e.id === id)).filter(Boolean);
+    log(`\nEstilos visuais (${est.length}): ${est.length ? '' : 'nenhum escolhido — use "limpo"'}`);
+    for (const e of est) log(`  - ${e.nome}: ${e.tema ? `"tema": "${e.tema}"` : 'sem campo tema (padrão)'} — ${e.desc}`);
+    if (est.length > 1) log('  Com mais de um estilo: o primeiro é o principal ("tema" do projeto); use os outros em blocos/cenas diferentes pelo campo "tema" de cada gráfico. Não misture dois estilos na mesma cena.');
+    const sons = (pd.sons || []).map(id => SONS.find(e => e.id === id)).filter(Boolean);
+    log(`\nEfeitos sonoros (${sons.length}):`);
+    for (const e of sons) log(`  - ${e.id}: ${e.desc}`);
+    if (!sons.length) log('  nenhum — não coloque sons');
+    const els = (pd.elementos || []).map(id => ELEMENTOS.find(e => e.id === id)).filter(Boolean);
+    log(`\nElementos e câmera (${els.length}):`);
+    for (const e of els) log(`  - ${e.nome} [${e.cat}]: ${e.como}${e.som ? ` Som sugerido: ${e.som}.` : ''}`);
+    if (!els.length) log('  nenhum escolhido — escolha você os que combinam com a fala');
+    if (p.clipes) log('\n' + resumo(nome).split('\n').filter(l => /Sequência|^\s+\d+\./.test(l)).join('\n'));
+  },
   listar() { const l = listar(); log(l.length ? l.join('\n') : '(nenhum projeto)'); },
 
   // Foto de um instante com gráficos e legenda: frame <projeto> <segundos> [saida.png]
