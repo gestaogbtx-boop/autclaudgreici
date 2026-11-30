@@ -1,0 +1,108 @@
+/* Biblioteca de motion graphics do estúdio.
+   O palco tem sempre o tamanho final do vídeo (1080×1920 em vertical). Use px. */
+.palco{--cor:#ff5a1f;--cor2:#ffd60a;--tinta:#fff;--papel:#fff;--escuro:#0d0f14;
+  --fonte:"Inter","SF Pro Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --ease:cubic-bezier(.2,.8,.2,1);--mola:cubic-bezier(.2,1.5,.4,1);
+  position:absolute;left:0;top:0;overflow:hidden;font-family:var(--fonte);color:var(--tinta);pointer-events:none;
+  -webkit-font-smoothing:antialiased;line-height:1.15}
+.palco *{box-sizing:border-box;margin:0;padding:0}
+.ov,.ov-pos,.ov-anim{position:absolute;inset:0}
+.ov-pos{transform-origin:50% 50%}
+
+/* entrada e saída do gráfico inteiro (campos "entrada" e "saida") */
+.ov-anim{animation:var(--in,ovSobe) .55s var(--ease) both,var(--out,ovSome) .3s ease-in calc(var(--dur) - .3s) forwards}
+.in-sobe{--in:ovSobe}.in-pop{--in:ovPop}.in-fade{--in:ovFade}.in-esq{--in:ovEsq}.in-dir{--in:ovDir}.in-zoom{--in:ovZoom}.in-nenhuma{--in:none}
+.out-fade{--out:ovSome}.out-desce{--out:ovDesce}.out-pop{--out:ovEncolhe}.out-nenhuma{--out:none}
+.in-pop .ov-anim,.ov-anim.in-pop{animation-timing-function:var(--mola),ease-in}
+@keyframes ovSobe{from{opacity:0;transform:translateY(90px)}}
+@keyframes ovPop{from{opacity:0;transform:scale(.72)}}
+@keyframes ovFade{from{opacity:0}}
+@keyframes ovEsq{from{opacity:0;transform:translateX(-160px)}}
+@keyframes ovDir{from{opacity:0;transform:translateX(160px)}}
+@keyframes ovZoom{from{opacity:0;transform:scale(1.25)}}
+@keyframes ovSome{to{opacity:0}}
+@keyframes ovDesce{to{opacity:0;transform:translateY(70px)}}
+@keyframes ovEncolhe{to{opacity:0;transform:scale(.8)}}
+
+/* posição: coloque uma destas no elemento de fora do seu gráfico */
+.centro,.baixo,.topo,.meio-baixo{position:absolute;left:0;right:0;display:flex;flex-direction:column;align-items:center;padding:0 90px}
+.centro{top:0;bottom:0;justify-content:center}
+.topo{top:210px}
+.baixo{bottom:330px}
+.meio-baixo{top:1010px}
+
+/* animações para as peças de dentro. Atraso: style="--d:.3s" ou use .cascata no pai */
+.a-sobe,.a-pop,.a-fade,.a-esq,.a-dir,.a-cresce,.a-risca{animation-duration:.55s;animation-timing-function:var(--ease);animation-fill-mode:both;animation-delay:var(--d,0s)}
+.a-sobe{animation-name:aSobe}.a-pop{animation-name:aPop;animation-timing-function:var(--mola)}.a-fade{animation-name:ovFade}
+.a-esq{animation-name:aEsq}.a-dir{animation-name:aDir}
+.a-cresce{animation-name:aCresce;transform-origin:left center}
+@keyframes aSobe{from{opacity:0;transform:translateY(46px)}}
+@keyframes aPop{from{opacity:0;transform:scale(.4)}}
+@keyframes aEsq{from{opacity:0;transform:translateX(-70px)}}
+@keyframes aDir{from{opacity:0;transform:translateX(70px)}}
+@keyframes aCresce{from{transform:scaleX(0)}}
+.cascata>*{--d:calc(var(--d0,.15s) + var(--i,0) * var(--passo,.12s))}
+
+/* card: a peça base */
+.card{background:var(--papel);color:#14161c;border-radius:48px;padding:52px 56px;width:860px;max-width:100%;
+  box-shadow:0 40px 90px rgba(0,0,0,.38),0 4px 14px rgba(0,0,0,.2);display:flex;flex-direction:column;gap:22px}
+.card.escuro{background:var(--escuro);color:#fff;border:2px solid rgba(255,255,255,.1)}
+.card.cor{background:var(--cor);color:#fff}
+.card.estreito{width:640px}.card.centrado{align-items:center;text-align:center}
+.linha{display:flex;align-items:center;gap:28px}
+
+.kicker{font-size:30px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--cor)}
+.card.cor .kicker{color:rgba(255,255,255,.8)}
+.titulo{font-size:76px;font-weight:800;letter-spacing:-.025em;line-height:1.03}
+.titulo.g{font-size:108px}.titulo.p{font-size:56px}
+.sub{font-size:40px;font-weight:500;opacity:.66;line-height:1.25}
+.cor-t{color:var(--cor)}
+.numero{font-size:190px;font-weight:900;letter-spacing:-.05em;line-height:.9;color:var(--cor);font-variant-numeric:tabular-nums}
+.numero.m{font-size:120px}
+.bolinha{flex:none;width:92px;height:92px;border-radius:50%;background:var(--cor);color:#fff;font-size:50px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.selo{display:inline-flex;align-items:center;gap:14px;background:var(--cor);color:#fff;font-size:34px;font-weight:700;padding:16px 34px;border-radius:999px;align-self:flex-start}
+.card.centrado .selo{align-self:center}
+.selo.claro{background:rgba(20,22,28,.08);color:#14161c}
+.lista{display:flex;flex-direction:column;gap:22px;list-style:none;font-size:44px;font-weight:600}
+.lista li{display:flex;align-items:center;gap:24px}
+.lista li::before{content:"";flex:none;width:22px;height:22px;border-radius:50%;background:var(--cor)}
+.lista.check li::before{content:"✓";width:56px;height:56px;color:#fff;font-size:34px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.barra{height:26px;border-radius:99px;background:rgba(20,22,28,.1);overflow:hidden}
+.card.escuro .barra{background:rgba(255,255,255,.14)}
+.barra>i{display:block;height:100%;width:var(--v,70%);border-radius:99px;background:var(--cor);animation:aCresce 1s var(--ease) var(--d,.3s) both;transform-origin:left center}
+.foto{width:100%;border-radius:32px;display:block;object-fit:cover}
+.grifo{background:linear-gradient(var(--cor2),var(--cor2)) no-repeat 0 88%/100% 34%;animation:aGrifo .5s var(--ease) var(--d,.35s) both}
+@keyframes aGrifo{from{background-size:0 34%}}
+
+/* texto solto por cima do vídeo (sem card) */
+.chamada{font-size:118px;font-weight:900;letter-spacing:-.03em;line-height:.98;text-align:center;text-transform:uppercase;
+  -webkit-text-stroke:14px #000;paint-order:stroke fill;text-shadow:0 10px 30px rgba(0,0,0,.5)}
+.chamada b,.chamada .cor-t{color:var(--cor2)}
+
+/* terço inferior: nome + cargo */
+.terco{align-self:flex-start;display:flex;flex-direction:column;gap:6px;border-left:12px solid var(--cor);padding:14px 30px;background:rgba(13,15,20,.82);border-radius:0 26px 26px 0}
+.terco .nome{font-size:54px;font-weight:800}.terco .cargo{font-size:34px;opacity:.75}
+
+/* tela cheia: cobre o vídeo inteiro */
+.tela-cheia{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 35%,color-mix(in srgb,var(--cor) 70%,#000) 0%,#0a0b10 70%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px;padding:120px 90px;text-align:center}
+.tela-cheia.clara{background:#f4f1ea;color:#14161c}
+
+/* ondas de áudio animadas */
+.onda{display:flex;align-items:center;gap:9px;height:110px}
+.onda i{flex:none;width:12px;border-radius:9px;background:var(--cor);height:100%;transform-origin:center;animation:aOnda .9s ease-in-out infinite alternate;animation-delay:calc(var(--i,0) * -.13s)}
+.onda i:nth-child(3n){animation-duration:.6s}.onda i:nth-child(4n+1){animation-duration:1.15s}
+@keyframes aOnda{from{transform:scaleY(.18)}to{transform:scaleY(1)}}
+/* pulso para chamar atenção */
+.pulsa{animation:aPulsa 1.1s ease-in-out infinite}
+@keyframes aPulsa{50%{transform:scale(1.06)}}
+.seta{font-size:120px;animation:aSeta .8s ease-in-out infinite alternate}
+@keyframes aSeta{to{transform:translateY(24px)}}
+
+/* legendas */
+.leg{position:absolute;left:60px;right:60px;transform:translateY(-50%);text-align:center;font-weight:900;line-height:1.08;letter-spacing:-.01em}
+.leg-l{display:inline-block;transform-origin:50% 60%}
+.leg .w{display:inline-block;margin:0 .2em;-webkit-text-stroke:.16em #000;paint-order:stroke fill;text-shadow:0 .08em .25em rgba(0,0,0,.55);transform-origin:50% 70%}
+.leg.e-caixa .w{-webkit-text-stroke:.12em #000;padding:.02em .16em;border-radius:.18em;margin:0 .02em}
+.leg.e-caixa .w.on{-webkit-text-stroke:0;text-shadow:none}
+.leg.e-limpa .w{-webkit-text-stroke:0;text-shadow:0 .06em .3em rgba(0,0,0,.85),0 0 .1em rgba(0,0,0,.6);font-weight:700}
