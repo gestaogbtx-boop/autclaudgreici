@@ -1,0 +1,6 @@
+/* Identidade do Studio Braba Cenas: grafite azulado com ciano e verde. */
+:root{--fundo:#0a0e13;--painel:#111822;--painel2:#18222f;--borda:#243244;--txt:#eaf6ff;--fraco:#8aa0b8;--acento:#00e5ff;--onda:#39ff14;--corte:#ff4d6d;--visual:#ffb224;--zoomc:#7cf5ff;--som:#a06bff}
+.marca b span{background:linear-gradient(90deg,#00e5ff,#39ff14);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bt.forte,.redondo{background:linear-gradient(90deg,#00e5ff,#39ff14);color:#04110a;box-shadow:0 0 16px rgba(0,229,255,.3)}
+.dir{background:#070a0e}#linha{background:#080b10}
+a.bt{text-decoration:none;color:inherit}

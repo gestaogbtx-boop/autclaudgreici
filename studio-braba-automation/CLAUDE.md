@@ -18,7 +18,7 @@ Se não existir a pasta `node_modules`:
 
 ## Abrir o estúdio
 
-Inicie o servidor de preview chamado **`studio`** (definido em `.claude/launch.json`) para o painel aparecer ao lado da conversa. Se você não tiver ferramenta de preview, rode `node studio/server.mjs` em segundo plano e diga para a pessoa abrir http://localhost:4747 no navegador.
+Inicie o servidor de preview chamado **`studio`** (definido em `.claude/launch.json`) para o painel aparecer ao lado da conversa. **Em seguida, rode `node studio/cli.mjs esperar` em segundo plano** — é isso que faz o botão "Salvar e fazer pedido" do painel chamar você automaticamente (detalhes na skill, seção *Ficar escutando*). Se você não tiver ferramenta de preview, rode `node studio/server.mjs` em segundo plano e diga para a pessoa abrir http://localhost:4747 no navegador.
 
 ## Regras
 

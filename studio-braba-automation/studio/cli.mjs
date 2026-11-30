@@ -12,6 +12,7 @@ for (let i = 0; i < resto.length; i++) {
   else args.push(resto[i]);
 }
 const log = s => console.log(s);
+const PORTA = 4747;
 
 function resumo(nome) {
   const p = carregar(nome), segs = segmentosMantidos(p), out = duracaoSaida(segs);
@@ -83,13 +84,21 @@ const comandos = {
       args.push(itens[0].f);
     }
     let pedido = null;
+    const opcoes = {};
     if (args.length === 1 && fs.existsSync(args[0]) && fs.statSync(args[0]).isDirectory()) {
       fontes = daPasta(path.resolve(args[0])); nomePadrao = path.basename(path.resolve(args[0]));
       const fp = path.join(args[0], 'pedido.json'); // gravado pela aba Pedido do estúdio
       if (fs.existsSync(fp)) { pedido = JSON.parse(fs.readFileSync(fp, 'utf8')); if (pedido.nome) nomePadrao = pedido.nome; }
+      // montador de cenas: a ordem, as cenas só de texto e a duração de cada imagem vêm do pedido
+      if (pedido?.cenas?.length) {
+        const dir = path.resolve(args[0]);
+        fontes = pedido.cenas.map(c => c.arquivo && fs.existsSync(path.join(dir, c.arquivo)) ? path.join(dir, c.arquivo) : { vazio: true, dur: c.duracao || 3 });
+        opcoes.duracoes = Object.fromEntries(pedido.cenas.filter(c => c.arquivo && c.duracao).map(c => [c.arquivo, +c.duracao]));
+      }
+      if (pedido?.formato && pedido.formato !== 'auto') opcoes.formato = pedido.formato;
     }
     else fontes = args.map(a => path.resolve(a));
-    const nome = await criarProjeto(fontes, { nome: typeof flags.nome === 'string' ? flags.nome : nomePadrao, foto: +(flags.foto || 4), log });
+    const nome = await criarProjeto(fontes, { nome: typeof flags.nome === 'string' ? flags.nome : nomePadrao, foto: +(flags.foto || 4), log, ...opcoes });
     let p = carregar(nome);
     if (p.temAudio && !flags['sem-transcricao']) {
       const { transcrever, textoDaTranscricao } = await import('./lib/transcrever.mjs');
@@ -103,7 +112,7 @@ const comandos = {
     const n = p.temAudio ? await cortesAuto(nome) : 0;
     p = carregar(nome);
     p.status = pedido ? 'pedido pronto — diga ao Claude: “faz o pedido”' : 'cortes de silêncio prontos — falta a análise do Claude';
-    if (pedido) p.pedido = pedido;
+    if (pedido) p.pedido = { ...pedido, pendente: true };
     salvar(nome, p);
     log(`\n${n} silêncios marcados para corte.\n` + resumo(nome));
     if (fs.existsSync(arq(nome, "transcricao.txt"))) log(`\nPróximo passo: ler projetos/${nome}/transcricao.txt e marcar erros/repetições.`);
@@ -206,6 +215,26 @@ const comandos = {
 
   resumo() { log(resumo(resolver(args[0]))); },
 
+  // Fica parado até alguém clicar em "Salvar e fazer pedido" no estúdio; aí mostra o pedido e termina.
+  // O Claude deixa este comando rodando em segundo plano: quando ele termina, é hora de trabalhar.
+  async esperar() {
+    const porta = +(flags.porta || process.env.PORT || PORTA);
+    let r;
+    for (;;) {
+      try { r = await (await fetch(`http://127.0.0.1:${porta}/api/esperar`, { signal: AbortSignal.timeout(3600e3 * 12) })).json(); break; }
+      catch (e) {
+        if (e.name === 'TimeoutError') continue;
+        throw new Error('O estúdio não está aberto (não consegui falar com ele na porta ' + porta + '). Abra o estúdio e rode "esperar" de novo.');
+      }
+    }
+    const p = carregar(r.projeto);
+    p.pedido.pendente = false; p.status = 'o Claude está fazendo o pedido…';
+    salvar(r.projeto, p);
+    log(`CHEGOU UM PEDIDO para o vídeo "${r.projeto}". Faça agora (Pedido automático da skill editar-video) e, ao terminar, rode "esperar" de novo.\n`);
+    args[0] = r.projeto;
+    await comandos.pedido();
+  },
+
   // Mostra o pedido feito na aba Pedido, já com a receita de cada item escolhido.
   async pedido() {
     const nome = resolver(args[0]);
@@ -228,7 +257,14 @@ const comandos = {
     log(`\nElementos e câmera (${els.length}):`);
     for (const e of els) log(`  - ${e.nome} [${e.cat}]: ${e.como}${e.som ? ` Som sugerido: ${e.som}.` : ''}`);
     if (!els.length) log('  nenhum escolhido — escolha você os que combinam com a fala');
-    if (p.clipes) log('\n' + resumo(nome).split('\n').filter(l => /Sequência|^\s+\d+\./.test(l)).join('\n'));
+    if (pd.cenas?.length) {
+      log('\nCenas montadas pela pessoa (siga o que ela escreveu em cada uma):');
+      pd.cenas.forEach((c, i) => {
+        const k = p.clipes?.[i];
+        log(`  Cena ${i + 1}${k ? ` [${k.start.toFixed(2)}–${k.end.toFixed(2)}]` : ''}: ${c.arquivo || 'só texto (fundo escuro — crie uma tela cheia com o texto)'}`
+          + (c.texto ? `\n      o que ela quer: ${c.texto}` : '') + (c.estilo ? `\n      estilo desta cena: "tema": "${c.estilo}"` : '') + (c.transicao ? `\n      transição ao entrar nesta cena: ${ELEMENTOS.find(e => e.id === c.transicao)?.como || c.transicao}` : ''));
+      });
+    } else if (p.clipes) log('\n' + resumo(nome).split('\n').filter(l => /Sequência|^\s+\d+\./.test(l)).join('\n'));
   },
   listar() { const l = listar(); log(l.length ? l.join('\n') : '(nenhum projeto)'); },
 

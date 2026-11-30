@@ -18,25 +18,39 @@ export function ordenar(arquivos) {
 }
 
 // Junta vários vídeos e imagens num único vídeo-base, todos no mesmo formato e volume.
-async function montar(fontes, dir, { foto, log }) {
-  const infos = fontes.map(f => ({ f, imagem: ehImagem(f), ...sondar(f) }));
+// Cada fonte é um caminho de arquivo, ou { vazio: true, dur } para uma cena só de texto (fundo escuro).
+const FORMATOS = { '9:16': [1080, 1920], '16:9': [1920, 1080], '1:1': [1080, 1080], '4:5': [1080, 1350] };
+async function montar(fontes, dir, { foto, log, duracoes = {}, formato }) {
+  const infos = fontes.map(f => typeof f === 'string' ? { f, imagem: ehImagem(f), ...sondar(f) } : { ...f, temVideo: true });
   for (const x of infos) if (!x.temVideo) throw new Error(`Não consegui ler "${path.basename(x.f)}". Se for foto HEIC do iPhone, converta para JPG.`);
-  const ref = infos.find(x => !x.imagem) || infos[0];
-  const k = 1080 / Math.min(ref.largura, ref.altura), par = x => Math.round(x * k / 2) * 2;
-  const W = par(ref.largura), H = par(ref.altura);
+  const ref = infos.find(x => !x.imagem && !x.vazio) || infos.find(x => !x.vazio);
+  let W, H;
+  if (FORMATOS[formato]) [W, H] = FORMATOS[formato];
+  else if (ref) { const k = 1080 / Math.min(ref.largura, ref.altura), par = x => Math.round(x * k / 2) * 2; W = par(ref.largura); H = par(ref.altura); }
+  else [W, H] = FORMATOS['9:16'];
   const partes = path.join(dir, '.partes');
   fs.mkdirSync(partes, { recursive: true });
   const clipes = [];
   let pos = 0;
   for (let i = 0; i < infos.length; i++) {
-    const x = infos[i], nomeArq = path.basename(x.f);
+    const x = infos[i], nomeArq = x.vazio ? `(cena ${i + 1}: só texto)` : path.basename(x.f);
     log(`Preparando ${i + 1}/${infos.length}: ${nomeArq}`);
+    const saidaP = path.join(partes, `p${String(i).padStart(3, '0')}.mp4`);
+    const comum = ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16', '-video_track_timescale', '15360', '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
+      '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-ac', '2'];
+    if (x.vazio) {
+      const d = Math.max(1, +x.dur || foto);
+      await ff(['-f', 'lavfi', '-t', String(d), '-i', `color=c=0x0d0b12:s=${W}x${H}:r=30`, '-f', 'lavfi', '-t', String(d), '-i', 'anullsrc=r=48000:cl=stereo', '-vf', 'format=yuv420p', '-shortest', ...comum, saidaP]);
+      const dd = Math.round(sondar(saidaP).duracao * 30) / 30;
+      clipes.push({ nome: nomeArq, tipo: 'texto', mudo: true, start: Math.round(pos * 1000) / 1000, end: Math.round((pos + dd) * 1000) / 1000 });
+      pos += dd; continue;
+    }
     const igual = Math.abs(x.largura / x.altura - W / H) < 0.03;
     const encaixe = igual ? `scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H}`
       : `split[a][b];[a]scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},boxblur=24:4[bg];[b]scale=${W}:${H}:force_original_aspect_ratio=decrease[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2`;
     const saida = path.join(partes, `p${String(i).padStart(3, '0')}.mp4`);
     const mudo = x.imagem || !x.temAudio;
-    const entrada = x.imagem ? ['-loop', '1', '-framerate', '30', '-t', String(foto), '-i', x.f] : ['-i', x.f];
+    const entrada = x.imagem ? ['-loop', '1', '-framerate', '30', '-t', String(Math.max(0.5, +duracoes[nomeArq] || foto)), '-i', x.f] : ['-i', x.f];
     if (mudo) entrada.push('-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo');
     await ff([...entrada, '-map', '0:v:0', '-map', mudo ? '1:a:0' : '0:a:0', '-vf', `fps=30,${encaixe},setsar=1,format=yuv420p`,
       '-af', mudo ? 'anull' : FILTRO_VOZ + ',apad', '-shortest', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16', '-video_track_timescale', '15360',
@@ -56,12 +70,13 @@ async function montar(fontes, dir, { foto, log }) {
 }
 
 // Cria o projeto a partir de um vídeo, ou de vários vídeos/imagens em sequência.
-export async function criarProjeto(fontes, { nome, foto = 4, log = () => {} } = {}) {
+export async function criarProjeto(fontes, { nome, foto = 4, log = () => {}, duracoes, formato } = {}) {
   fontes = [].concat(fontes);
-  for (const f of fontes) if (!fs.existsSync(f)) throw new Error('Arquivo não encontrado: ' + f);
+  for (const f of fontes) if (typeof f === 'string' && !fs.existsSync(f)) throw new Error('Arquivo não encontrado: ' + f);
   if (!fontes.length) throw new Error('Nenhum vídeo ou imagem para montar.');
-  const unico = fontes.length === 1 && ehVideo(fontes[0]);
-  let base = slug(nome || path.basename(fontes[0])), n = base, i = 2;
+  const unico = fontes.length === 1 && typeof fontes[0] === 'string' && ehVideo(fontes[0]) && !FORMATOS[formato];
+  const primeiro = fontes.find(f => typeof f === 'string') || 'video.mp4';
+  let base = slug(nome || path.basename(primeiro)), n = base, i = 2;
   while (listar().includes(n)) n = `${base}-${i++}`;
   const dir = pasta(n);
   fs.mkdirSync(path.join(dir, 'midia'), { recursive: true });
@@ -73,10 +88,10 @@ export async function criarProjeto(fontes, { nome, foto = 4, log = () => {} } = 
     fs.copyFileSync(fontes[0], path.join(dir, original));
   } else {
     original = 'original.mp4';
-    clipes = await montar(fontes, dir, { foto, log });
+    clipes = await montar(fontes, dir, { foto, log, duracoes, formato });
   }
   const info = sondar(path.join(dir, original));
-  const ext = path.extname(fontes[0]);
+  const ext = path.extname(primeiro);
 
   // tamanho final: lado menor = 1080 (dimensões pares)
   const menor = Math.min(info.largura, info.altura);
@@ -112,7 +127,7 @@ export async function criarProjeto(fontes, { nome, foto = 4, log = () => {} } = 
   fs.writeFileSync(path.join(dir, 'onda.json'), JSON.stringify(onda));
 
   const proj = {
-    nome: n, titulo: nome || path.basename(fontes[0], ext), fase: 1, status: 'preparando', original,
+    nome: n, titulo: nome || path.basename(primeiro, ext), fase: 1, status: 'preparando', original,
     duracao, largura, altura, temAudio: info.temAudio, audioTratado: !!clipes,
     thumbs: { n: nThumbs, passo, w: tw, h: th },
     cortes: [], overlays: [], zooms: [], notas: [], css: '',

@@ -7,7 +7,7 @@ description: Edita vídeos no Studio Braba Automation — junta vários vídeos 
 
 Você é o editor. A pessoa grava, você edita, ela revisa no estúdio (painel em `http://localhost:4747`). Há dois jeitos de trabalhar:
 
-- **Pedido automático** (o normal): a pessoa preenche a aba **Pedido** do estúdio e diz "faz o pedido". Você faz tudo de uma vez — corte, visual, sons e exportação — e entrega o vídeo pronto. Veja a seção *Pedido automático*.
+- **Pedido automático** (o normal): a pessoa preenche a aba **Pedido** do estúdio e clica em **Salvar e fazer pedido** (ou diz "faz o pedido"). Você faz tudo de uma vez — corte, visual, sons e exportação — e entrega o vídeo pronto. Veja a seção *Pedido automático*.
 - **Com revisão**: duas fases com aprovação no meio (quando o pedido marca "quero revisar o corte antes", ou quando não há pedido e a pessoa vai conversando).
 
 Todos os comandos são `node studio/cli.mjs <comando>`, rodados na raiz desta pasta. Se você omitir o nome do projeto, vale o mais recente.
@@ -17,6 +17,7 @@ Todos os comandos são `node studio/cli.mjs <comando>`, rodados na raiz desta pa
 | `preparar` | confere a instalação |
 | `novo [video \| pasta \| vários arquivos] [--nome x] [--foto 4] [--modelo preciso]` | cria o projeto, transcreve e marca os silêncios. Uma **pasta** (ou vários arquivos) vira uma montagem em sequência. Sem caminho, pega o item mais novo da pasta `entrada` |
 | `pedido` | mostra o que a pessoa pediu na aba Pedido, com a receita de cada item escolhido |
+| `esperar` | fica parado até a pessoa clicar em **Salvar e fazer pedido**; aí mostra o pedido e termina. **Rode sempre em segundo plano** |
 | `resumo` · `listar` · `cortes` | situação atual |
 | `transcricao [--final]` | fala com tempos; `--final` mostra só o que sobrou depois dos cortes |
 | `palavras <ini> <fim>` | palavra por palavra, com tempo exato, num trecho |
@@ -35,9 +36,19 @@ Todos os tempos são em **segundos do vídeo original** (os mesmos que aparecem 
 2. Abra o estúdio (servidor de preview `studio`).
 3. Se a pessoa ainda não deu o vídeo: peça para arrastar o arquivo para o estúdio ou colocar na pasta `entrada`. Se ela arrastou, o projeto já foi criado — confira com `listar` antes de rodar `novo` de novo.
 
+## Ficar escutando (o que torna o botão automático)
+
+O botão **Salvar e fazer pedido** do estúdio não consegue escrever na conversa. Quem faz a ponte é o comando `esperar`:
+
+1. Logo depois de abrir o estúdio, rode `node studio/cli.mjs esperar` **em segundo plano** (background) e diga à pessoa que ela já pode montar o pedido no painel. No topo do estúdio aparece "● Claude pronto".
+2. Quando ela clicar no botão, o comando termina e a saída dele traz o pedido completo. Faça o pedido na hora, sem perguntar nada.
+3. Ao terminar (vídeo exportado e resumo dado), rode `esperar` em segundo plano **de novo**, para o próximo pedido.
+
+Nunca rode `esperar` em primeiro plano (ele trava a conversa) e nunca deixe dois rodando. Se a pessoa escrever qualquer coisa enquanto você espera, responda normalmente; o `esperar` continua valendo.
+
 ## Pedido automático
 
-Quando a pessoa disser "faz o pedido" (ou o status do projeto for *pedido pronto*):
+Quando o `esperar` entregar um pedido, ou a pessoa disser "faz o pedido" (ou o status do projeto for *pedido enviado*):
 
 1. `pedido` — leia tudo: o texto dela, a intensidade, os estilos, os sons e os elementos, cada um com a sua receita.
 2. Faça a **Fase 1** (corte) inteira. Se o pedido diz *AUTOMÁTICO*, **não pare**: siga direto.
@@ -47,6 +58,7 @@ Quando a pessoa disser "faz o pedido" (ou o status do projeto for *pedido pronto
    - **Sons**: só os escolhidos, sempre colados em algo que acontece na tela (entrada de gráfico, troca de cena, impacto). Se nenhum foi escolhido, não ponha som.
    - **Intensidade**: *suave* = um gráfico a cada 8–12s, poucos zooms, sons raros; *equilibrada* = a cada 4–8s; *intensa* = a cada 2–4s, zoom em quase toda frase forte, transição em toda troca de cena.
    - **Legendas**: liga ou desliga conforme o pedido.
+   - **Cenas**: se o pedido lista cenas, cada uma tem o tempo exato, o que ela quer naquela cena, o estilo e a transição de entrada. Siga cena por cena. Cena "só texto" é um fundo escuro: cubra com uma `.tela-cheia` com o texto pedido.
    - O texto que ela escreveu manda em tudo: cores, tom, o que destacar, como terminar.
 4. Confira com `frame` em 3+ pontos e corrija.
 5. `exportar`.

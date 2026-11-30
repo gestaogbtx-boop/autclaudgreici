@@ -47,7 +47,7 @@ export class Palco {
     this.el.style.width = proj.largura + 'px';
     this.el.style.height = proj.altura + 'px';
     this.css.textContent = proj.css || '';
-    this.el.className = 'palco' + (proj.tema ? ' t-' + proj.tema : '');
+    this.el.className = 'palco';
     for (const n of this.nos.values()) n.raiz.remove();
     this.nos.clear();
     this.ovs = (proj.overlays || []).filter(o => o.ativo !== false).map(o => ({ o, o0: paraSaida(this.segs, o.start), o1: paraSaida(this.segs, o.end) })).filter(x => x.o1 - x.o0 > 0.05);
@@ -78,7 +78,9 @@ export class Palco {
   criar(x) {
     const { o } = x;
     const raiz = document.createElement('div');
-    raiz.className = 'ov' + (o.tema ? ' t-' + o.tema : ''); raiz.dataset.id = o.id;
+    // o tema do gráfico substitui o do projeto (nunca os dois juntos)
+    const tema = o.tema || this.proj.tema;
+    raiz.className = 'ov' + (tema && tema !== 'limpo' ? ' t-' + tema : ''); raiz.dataset.id = o.id;
     raiz.style.setProperty('--dur', (x.o1 - x.o0).toFixed(3) + 's');
     const pos = document.createElement('div');
     pos.className = 'ov-pos';

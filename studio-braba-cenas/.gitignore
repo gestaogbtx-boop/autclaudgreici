@@ -1,0 +1,8 @@
+node_modules
+projetos/*
+!projetos/.gitkeep
+entrada/*
+!entrada/.gitkeep
+studio/.modelos/
+.env
+studio/public/sons/

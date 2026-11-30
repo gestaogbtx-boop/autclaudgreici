@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Studio Braba Cenas</title>
+<link rel="stylesheet" href="componentes.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="tema2.css">
+</head>
+<body>
+<header>
+  <div class="marca"><img src="logo.png" alt="AB Automation" height="34"><b>Studio Braba <span>Cenas</span></b></div>
+  <select id="projetos" title="Projeto"></select>
+  <span id="fase" class="fase"></span>
+  <span class="esp"></span>
+  <span id="ouvindo" class="ouvindo"></span>
+  <a class="bt" href="/">← Montar novo vídeo</a>
+  <button id="btImportar" class="bt" hidden>+ Vídeo</button>
+  <button id="btExportar" class="bt forte">Exportar</button>
+  <input id="arquivo" type="file" accept="video/*,image/*" multiple hidden>
+</header>
+
+<div id="tarefa" hidden><span class="giro"></span><span id="tarefaTxt"></span><a id="tarefaLink" hidden></a><button id="tarefaX" class="x" hidden>×</button></div>
+
+
+
+<main id="estudio">
+  <section class="esq">
+    <nav class="abas">
+      <button data-aba="pedido"><small>Início</small>Pedido</button>
+      <button data-aba="corte"><small>Fase 1</small>Corte</button>
+      <button data-aba="legendas">Legendas</button>
+      <button data-aba="visual"><small>Fase 2</small>Visual</button>
+    </nav>
+    <div class="barra-t">
+      <button id="btPlay" class="redondo" title="Tocar / pausar (espaço)">▶</button>
+      <span id="tempo" class="tempo">0:00.00</span>
+      <button id="btNota" class="bt mini" title="Deixar um recado para o Claude neste ponto">⚑ Nota</button>
+      <button id="btTesoura" class="bt mini" title="Arraste na linha do tempo para marcar um corte (ou segure Shift)">✂ Cortar</button>
+      <span class="esp"></span>
+      <label class="zoom">zoom <input id="zoom" type="range" min="8" max="240" value="60"></label>
+    </div>
+    <div id="notaBox" hidden><input id="notaTxt" placeholder="O que o Claude deve mudar aqui? (Enter para salvar)"><button id="notaOk" class="bt mini forte">Salvar</button></div>
+    <div id="linha"><canvas id="cv"></canvas><div id="rolo"><div id="largo"></div></div></div>
+    <div id="painel"></div>
+  </section>
+  <section class="dir">
+    <div id="tela"><video id="video" playsinline preload="auto"></video><div id="palco"></div></div>
+    <div id="demo"><div class="boneco"></div><div id="demoPalco"></div></div>
+    <div class="dica" id="dica"></div>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -26,12 +26,13 @@ Você manda os vídeos e imagens, escolhe os estilos e escreve o que quer. O Cla
 2. **Arraste seus arquivos** — um vídeo só, ou vários vídeos e imagens. Para vários, numere os nomes na ordem em que devem aparecer: `imagem 1`, `video 1`, `imagem 3`, `video 3`…
 3. Escreva **o que você quer** (tom, cores da marca, o que destacar, como terminar).
 4. Escolha **até 3 estilos visuais**, os **efeitos sonoros** e os **elementos** (passe o mouse para ver a prévia ao lado; clique num som para ouvir).
-5. Clique em **Criar vídeo** e espere a preparação terminar.
-6. Escreva para o Claude:
+5. Clique em **Criar vídeo e fazer pedido**.
 
-   > faz o pedido
+   Se no topo do estúdio estiver escrito **● Claude pronto**, ele começa sozinho. Ele junta os arquivos, tira pausas, silêncios e erros, ajusta o áudio, aplica os estilos, legendas, animações e sons, e exporta. O vídeo pronto fica em `projetos/nome-do-video/final.mp4`.
 
-   Ele junta os arquivos, tira pausas, silêncios e erros, ajusta o áudio, aplica os estilos, legendas, animações e sons, e exporta. O vídeo pronto fica em `projetos/nome-do-video/final.mp4`.
+   Se estiver escrito **○ Claude não está escutando**, escreva para ele: **faz o pedido** (ou **abre o estúdio**, para ele voltar a escutar).
+
+Para mudar o pedido de um vídeo que já existe, ajuste a aba Pedido e clique em **Salvar e fazer pedido**.
 
 ## Como ajustar depois
 

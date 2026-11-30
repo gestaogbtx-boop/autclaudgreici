@@ -2,12 +2,20 @@
 
 Produto: uma pasta que o comprador abre no aplicativo do Claude (aba Code). O Claude vira o editor e opera um estúdio local (linha do tempo + preview) em `http://localhost:4747`.
 
-- `studio-braba-automation/` — **o produto** (é isso que vai dentro do zip)
+São **dois produtos** com o mesmo motor e layouts diferentes:
+
+- `studio-braba-automation/` — abre no editor com linha do tempo; o pedido é uma aba (porta 4747)
+- `studio-braba-cenas/` — abre num montador de cenas passo a passo; o editor fica em `/editor.html` (porta 4748)
+
+Dentro de cada um:
+
   - `LEIA-ME.md` — manual do comprador
   - `CLAUDE.md` + `.claude/skills/editar-video/` — as instruções que fazem o Claude saber editar
   - `.claude/launch.json` — faz o painel do estúdio abrir dentro do Claude
   - `studio/` — o programa (servidor, interface, exportação)
-- `empacotar.sh` — gera `dist/studio-braba-automation.zip` pronto para vender
+- `empacotar.sh` — gera os dois zips em `dist/`, prontos para vender
+
+O motor (`studio/lib`, `palco.js`, `componentes.css`, `catalogo.js`, `tempo.js`, `cli.mjs`) é igual nos dois: uma correção feita em um deve ser copiada para o outro.
 
 ## Gerar o arquivo de venda
 

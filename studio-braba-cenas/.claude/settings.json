@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node studio/cli.mjs *)",
+      "Bash(node studio/server.mjs)",
+      "Bash(npm install)",
+      "Bash(node --version)"
+    ]
+  }
+}

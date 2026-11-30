@@ -97,6 +97,8 @@ ev.addEventListener('projeto', async e => {
   if (d.rev > (S.proj.rev || 0) || d.rev == null) abrirProjeto(S.nome, true);
 });
 ev.addEventListener('lista', () => listarProjetos());
+let OUVINDO = false;
+ev.addEventListener('estado', e => { OUVINDO = JSON.parse(e.data).ouvindo; document.body.classList.toggle('ouvindo', OUVINDO); $('ouvindo').textContent = OUVINDO ? '● Claude pronto' : '○ Claude não está escutando'; $('ouvindo').title = OUVINDO ? 'O Claude começa sozinho quando você clica em “Salvar e fazer pedido”.' : 'Escreva “abre o estúdio” para o Claude voltar a escutar, ou “faz o pedido” depois de salvar.'; });
 ev.addEventListener('tarefa', e => {
   const d = JSON.parse(e.data), box = $('tarefa');
   box.hidden = false; $('tarefaLink').hidden = true; $('tarefaX').hidden = true;
@@ -110,7 +112,7 @@ ev.addEventListener('tarefa', e => {
       $('tarefaTxt').textContent = 'Vídeo final pronto.';
       const a = $('tarefaLink'); a.hidden = false; a.textContent = 'Assistir / baixar'; a.href = `/p/${d.nome}/final.mp4?v=${Date.now()}`; a.target = '_blank';
       api(`/api/p/${d.nome}/abrir-pasta`, { method: 'POST' }).catch(() => {});
-    } else { $('tarefaTxt').textContent = 'Vídeo preparado. Agora escreva para o Claude: “faz o pedido”.'; PD.msg = 'Pronto. Agora escreva para o Claude: <b>“faz o pedido”</b>.'; S.nome = null; listarProjetos(); }
+    } else { $('tarefaTxt').textContent = OUVINDO ? 'Vídeo preparado. O Claude já está fazendo o pedido.' : 'Vídeo preparado. Agora escreva para o Claude: “faz o pedido”.'; PD.msg = OUVINDO ? 'Pronto — o Claude está fazendo o pedido. Acompanhe na conversa.' : 'Pronto. Agora escreva para o Claude: <b>“faz o pedido”</b>.'; S.nome = null; listarProjetos(); }
   }
 });
 $('tarefaX').onclick = () => { $('tarefa').hidden = true; };
@@ -571,7 +573,7 @@ function htmlPedido() {
   h += `<h3>4. Efeitos sonoros <small>clique para ouvir e escolher</small></h3><div class="pd-grade">${CAT_SONS.map(x => item('som', x, PD.sons.includes(x.id), '#ff7a1a')).join('')}</div>`;
   for (const cat of Object.keys(CORES_CAT)) h += `<h3>5. ${cat}</h3><div class="pd-grade">${ELEMENTOS.filter(x => x.cat === cat).map(x => item('el', x, PD.elementos.includes(x.id), CORES_CAT[cat])).join('')}</div>`;
   const novo = PD.arquivos.length > 0;
-  h += `<div class="pd-fim"><button class="bt forte" data-pd="criar" ${!novo && !S.proj ? 'disabled style="opacity:.4"' : ''}>${novo ? `Criar vídeo com ${PD.arquivos.length} arquivo(s)` : 'Salvar pedido neste vídeo'}</button><span class="pd-msg">${PD.msg}</span></div></div>`;
+  h += `<div class="pd-fim"><button class="bt forte" data-pd="criar">${novo ? `Criar vídeo e fazer pedido (${PD.arquivos.length} arquivo${PD.arquivos.length > 1 ? 's' : ''})` : 'Salvar e fazer pedido'}</button><span class="pd-msg">${PD.msg || (!novo && !S.proj ? 'Escolha os arquivos primeiro.' : '')}</span></div></div>`;
   return h;
 }
 
@@ -599,11 +601,11 @@ painel.addEventListener('mouseover', e => {
 async function criarPedido() {
   const { arquivos, msg, ...pedido } = PD;
   pedido.criado = new Date().toISOString();
-  const frase = 'Agora escreva para o Claude: <b>“faz o pedido”</b>.';
+  const frase = () => OUVINDO ? 'O Claude já recebeu e está começando — acompanhe na conversa.' : 'O Claude não está escutando agora. Escreva para ele: <b>“faz o pedido”</b>.';
   if (!arquivos.length) {
-    if (!S.proj) return;
-    mudar(p => { p.pedido = pedido; if (pedido.nome) p.titulo = pedido.nome; p.status = 'pedido pronto — diga ao Claude: “faz o pedido”'; });
-    PD.msg = 'Pedido salvo. ' + frase; return desenharPainel();
+    if (!S.proj) { PD.msg = 'Escolha os arquivos primeiro (botão “Escolher arquivos” lá em cima).'; return desenharPainel(); }
+    mudar(p => { p.pedido = { ...pedido, pendente: true }; if (pedido.nome) p.titulo = pedido.nome; p.status = 'pedido enviado ao Claude'; });
+    PD.msg = 'Pedido enviado. ' + frase(); return desenharPainel();
   }
   const box = $('tarefa'); box.hidden = false; box.className = ''; $('tarefaLink').hidden = true; $('tarefaX').hidden = true;
   const lote = (pedido.nome || (arquivos.length > 1 ? 'montagem' : arquivos[0].name.replace(/\.[^.]+$/, ''))) + '-' + Date.now().toString(36).slice(-4);
@@ -614,7 +616,7 @@ async function criarPedido() {
     }
     const r = await api('/api/novo?lote=' + encodeURIComponent(lote), { method: 'POST', body: JSON.stringify({ pedido }) });
     if (r.erro) throw new Error(r.erro);
-    PD.arquivos = []; PD.msg = 'Preparando o vídeo… quando terminar, ' + frase.toLowerCase(); desenharPainel();
+    PD.arquivos = []; PD.msg = 'Preparando o vídeo… ' + (OUVINDO ? 'quando terminar, o Claude começa sozinho.' : 'quando terminar, escreva para o Claude: <b>“faz o pedido”</b>.'); desenharPainel();
   } catch (e) { box.className = 'erro'; $('tarefaTxt').textContent = e.message; $('tarefaX').hidden = false; }
 }
 
@@ -642,5 +644,5 @@ $('btExportar').onclick = async () => { if (!S.proj) return; clearTimeout(timerS
 $('projetos').onchange = e => abrirProjeto(e.target.value);
 
 palco = new Palco($('palco'));
-await listarProjetos();
+await listarProjetos(new URLSearchParams(location.search).get('p') || undefined);
 requestAnimationFrame(quadro);

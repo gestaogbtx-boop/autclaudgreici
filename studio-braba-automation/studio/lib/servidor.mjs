@@ -37,6 +37,20 @@ export function iniciar(porta = 4747, { quieto = false } = {}) {
   const avisar = (evento, dados) => { const m = `event: ${evento}\ndata: ${JSON.stringify(dados)}\n\n`; for (const c of clientes) c.write(m); };
   let tarefa = null; // uma tarefa pesada por vez (importar ou exportar)
 
+  // Pedidos automáticos: o Claude deixa o comando "esperar" rodando; ele fica pendurado em /api/esperar
+  // e é liberado no instante em que alguém clica em "Salvar e fazer pedido".
+  const ouvintes = new Set();
+  const pendentes = () => listar().filter(n => { try { return carregar(n).pedido?.pendente; } catch { return false; } });
+  const estado = () => ({ ouvindo: ouvintes.size > 0 });
+  function entregar() {
+    if (!ouvintes.size) return;
+    const p = pendentes();
+    if (!p.length) return;
+    for (const res of ouvintes) json(res, { projeto: p[p.length - 1] });
+    ouvintes.clear();
+    avisar('estado', estado());
+  }
+
   function rodarCli(args, tipo, nome) {
     if (tarefa) return false;
     const p = spawn(process.execPath, [path.join(RAIZ, 'studio', 'cli.mjs'), ...args], { cwd: RAIZ, env: process.env });
@@ -68,6 +82,7 @@ export function iniciar(porta = 4747, { quieto = false } = {}) {
         if (primeira) continue;
         if (novo) avisar('lista', {});
         try { avisar('projeto', { nome: n, rev: carregar(n).rev }); } catch {}
+        entregar();
       }
     }
     for (const n of [...visto.keys()]) if (!agora.has(n)) { visto.delete(n); avisar('lista', {}); }
@@ -85,9 +100,17 @@ export function iniciar(porta = 4747, { quieto = false } = {}) {
         res.write('retry: 1500\n\n');
         clientes.add(res);
         if (tarefa) res.write(`event: tarefa\ndata: ${JSON.stringify({ ...tarefa, estado: 'inicio' })}\n\n`);
+        res.write(`event: estado\ndata: ${JSON.stringify(estado())}\n\n`);
         const bate = setInterval(() => res.write(': ok\n\n'), 20000);
         req.on('close', () => { clientes.delete(res); clearInterval(bate); });
         return;
+      }
+      if (p === '/api/estado') return json(res, estado());
+      if (p === '/api/esperar') {
+        ouvintes.add(res);
+        req.on('close', () => { if (ouvintes.delete(res)) avisar('estado', estado()); });
+        avisar('estado', estado());
+        return entregar();
       }
       if (p === '/api/projetos') {
         return json(res, listar().map(n => { const j = carregar(n); return { nome: n, titulo: j.titulo, fase: j.fase, status: j.status, duracao: j.duracao }; }));
@@ -161,7 +184,7 @@ export function iniciar(porta = 4747, { quieto = false } = {}) {
     srv.listen(porta, '127.0.0.1', () => {
       const real = srv.address().port;
       if (!quieto) console.log(`Estúdio no ar: http://localhost:${real}`);
-      ok({ porta: real, fechar: () => { clearInterval(vigia); for (const c of clientes) c.end(); srv.close(); srv.closeAllConnections?.(); } });
+      ok({ porta: real, fechar: () => { for (const r of ouvintes) r.end(); clearInterval(vigia); for (const c of clientes) c.end(); srv.close(); srv.closeAllConnections?.(); } });
     });
   });
 }

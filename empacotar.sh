@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
-# Gera dist/studio-braba-automation.zip (sem node_modules, sem projetos e sem vídeos de teste).
+# Gera os zips de venda em dist/ (sem node_modules, sem projetos e sem vídeos de teste).
 set -e
 cd "$(dirname "$0")"
 mkdir -p dist
-rm -f dist/studio-braba-automation.zip
-zip -r -q dist/studio-braba-automation.zip studio-braba-automation \
-  -x "studio-braba-automation/node_modules/*" "studio-braba-automation/projetos/*" "studio-braba-automation/entrada/*" \
-     "studio-braba-automation/studio/.modelos/*" "studio-braba-automation/.env" "*.DS_Store"
-zip -q dist/studio-braba-automation.zip studio-braba-automation/projetos/.gitkeep studio-braba-automation/entrada/.gitkeep
-echo "Pronto: dist/studio-braba-automation.zip ($(du -h dist/studio-braba-automation.zip | cut -f1))"
+for P in studio-braba-automation studio-braba-cenas; do
+  rm -f "dist/$P.zip"
+  zip -r -q "dist/$P.zip" "$P" \
+    -x "$P/node_modules" "$P/node_modules/*" "$P/projetos/*" "$P/entrada/*" "$P/studio/.modelos/*" "$P/studio/public/sons/*" "$P/.env" "*.DS_Store"
+  zip -q "dist/$P.zip" "$P/projetos/.gitkeep" "$P/entrada/.gitkeep"
+  echo "Pronto: dist/$P.zip ($(du -h "dist/$P.zip" | cut -f1))"
+done
