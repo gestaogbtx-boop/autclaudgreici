@@ -26,10 +26,10 @@ def personagem(pernas=True, aceno=True):
 <path d="M282 700 q-8 80 4 150 h148 q12 -70 4 -150 z" fill="#fbfbf8"/>
 <path d="M330 702 q30 26 60 0" stroke-width="4"/>'''
     # cabeça
-    p += f'<path d="M334 650 v62 q26 22 52 0 v-62 z" fill="{SKIN}"/>'
-    p += f'''<g transform="translate(0,8)">
+    p += f'<path d="M338 668 v44 q22 18 44 0 v-44 z" fill="{SKIN}"/>'
+    p += f'''<g transform="translate(0,-14)">
 <circle cx="214" cy="520" r="24" fill="{SKIN}"/><circle cx="506" cy="520" r="24" fill="{SKIN}"/>
-<path d="M214 500 q-6 -150 146 -152 q150 2 148 150 q-4 150 -148 152 q-140 -2 -146 -150 z" fill="{SKIN}"/>
+<path d="M214 500 q-6 -150 146 -152 q150 2 148 150 q-4 196 -148 198 q-140 -2 -146 -196 z" fill="{SKIN}"/>
 <path d="M216 470 q-6 30 4 50 q10 -30 24 -44 z M504 470 q6 30 -4 50 q-10 -30 -24 -44 z" fill="#3a2a22"/>
 <path d="M210 462 q-10 -164 150 -166 q160 2 150 166 q-150 -34 -300 0 z" fill="{PURPLE}"/>
 <path d="M226 452 q134 -40 268 0 q22 34 -8 50 q-126 -34 -252 0 q-30 -16 -8 -50 z" fill="{DPURPLE}"/>
