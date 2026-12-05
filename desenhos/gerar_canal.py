@@ -29,7 +29,7 @@ banner = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2560 1440" wid
 <g {FONT} text-anchor="middle" filter="url(#wob)">
 <text x="1270" y="740" font-size="124" letter-spacing="2" fill="{INK}">RABISCAST</text>
 <text x="1040" y="582" font-size="34" letter-spacing="3" fill="{DPURPLE}" text-anchor="start">COM O LINKON</text>
-<text x="1270" y="826" font-size="38" letter-spacing="5" fill="#1d6a5c">FILMES · ENTREVISTAS · POLÊMICAS</text>
+<text x="1285" y="826" font-size="34" letter-spacing="3" fill="#1d6a5c">FILMES · ENTREVISTAS · POLÊMICAS</text>
 <text x="1900" y="714" font-size="34" letter-spacing="1" fill="#fff">INSCREVA-SE</text>
 <text x="1720" y="556" font-size="30" letter-spacing="2" fill="{DPURPLE}">CLICA AQUI</text>
 </g>
