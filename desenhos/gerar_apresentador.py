@@ -26,7 +26,8 @@ def personagem(pernas=True, aceno=True):
 <path d="M282 700 q-8 80 4 150 h148 q12 -70 4 -150 z" fill="#fbfbf8"/>
 <path d="M330 702 q30 26 60 0" stroke-width="4"/>'''
     # cabeça
-    p += f'''<g transform="translate(0,40)">
+    p += f'<path d="M334 650 v62 q26 22 52 0 v-62 z" fill="{SKIN}"/>'
+    p += f'''<g transform="translate(0,8)">
 <circle cx="214" cy="520" r="24" fill="{SKIN}"/><circle cx="506" cy="520" r="24" fill="{SKIN}"/>
 <path d="M214 500 q-6 -150 146 -152 q150 2 148 150 q-4 150 -148 152 q-140 -2 -146 -150 z" fill="{SKIN}"/>
 <path d="M216 470 q-6 30 4 50 q10 -30 24 -44 z M504 470 q6 30 -4 50 q-10 -30 -24 -44 z" fill="#3a2a22"/>
@@ -74,6 +75,6 @@ mesa = f'''<rect x="-20" y="1180" width="760" height="120" fill="url(#floor)" st
 <!-- caneca -->
 <path d="M120 840 h56 l-6 50 h-44 z" fill="#4fb8a8"/><path d="M176 850 q26 4 20 22 q-6 14 -24 10"/>
 <path d="M140 826 q-10 -14 0 -26 M158 826 q-10 -12 2 -24" stroke="#555" stroke-width="3"/>'''
-cena = svg(tv + f'<g transform="translate(90,262) scale(.75)">{personagem(pernas=False)}</g>' + mesa,
+cena = svg(tv + f'<g transform="translate(90,300) scale(.75)">{personagem(pernas=False)}</g>' + mesa,
            f'<text x="360" y="90" font-size="30" letter-spacing="3" fill="#8a1f4a">NO EPISÓDIO DE HOJE</text><text x="360" y="1058" font-size="30" letter-spacing="3" fill="#fff">LINKONCAST</text>')
 open('apresentador-ficha.svg','w').write(ficha); open('cenario-mesa.svg','w').write(cena)
