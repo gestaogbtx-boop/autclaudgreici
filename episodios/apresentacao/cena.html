@@ -1,0 +1,78 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;background:#f3f0e4">
+<svg id="s" xmlns="http://www.w3.org/2000/svg" style="display:block">
+<defs>
+<filter id="wob" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence id="tb" type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="6"/></filter>
+<filter id="paper" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="3"/><feColorMatrix values="0 0 0 0 0.35  0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0.22 0"/></filter>
+<linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ead9a6"/><stop offset="1" stop-color="#e3c98a"/></linearGradient>
+</defs>
+<rect id="bg" fill="#f3f0e4"/>
+<g id="root" filter="url(#wob)" stroke="#1b1b1b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none" font-family="'Inter Display','Inter',sans-serif" font-weight="900"></g>
+<g id="tex"></g>
+</svg>
+<script src="../comum.js"></script>
+<script>
+// Vídeo de apresentação do canal. ?modo=yt (1280x720, "se inscreve") ou ?modo=insta (720x1280, "segue esse perfil")
+const Q=new URLSearchParams(location.search), M=Q.get('modo')||'yt', YT=M==='yt';
+const W_=YT?1280:720, H_=YT?720:1280, S=document.getElementById('s');
+S.setAttribute('viewBox',`0 0 ${W_} ${H_}`); S.setAttribute('width',W_); S.setAttribute('height',H_);
+document.getElementById('bg').setAttribute('width',W_); document.getElementById('bg').setAttribute('height',H_);
+if(Q.get('paper')) S.innerHTML='<defs>'+document.querySelector('defs').innerHTML+`</defs><rect width="${W_}" height="${H_}" fill="#fff"/><rect width="${W_}" height="${H_}" filter="url(#paper)"/>`;
+else document.getElementById('tex').innerHTML=`<image href="paper-${M}.png" width="${W_}" height="${H_}" style="mix-blend-mode:multiply"/>`;
+const LK=YT?[60,22,.66]:[72,300,.8], FLOOR=YT?668:1082, C=YT?[850,330,1.1]:[360,268,1];
+const TB=YT?11.5:11.9, TBELL=YT?12.5:13.1, TNEXT=YT?13.9:14.5, BTN=YT?['INSCREVA-SE',RED,54]:['SEGUIR','#d6249f',64];
+const win=(t,a,b,d=0.25)=>ease((t-a)/d)*(1-ease((t-b)/d));
+function conteudo(t){
+  let s='';
+  if(t<1.15) s+=G(pop(t,0.2)*(1-ease((t-1.0)/0.15)),0,0,`<path d="M-230 -64 h460 q22 0 22 22 v84 q0 22 -22 22 h-330 l-70 56 l14 -56 h-74 q-22 0 -22 -22 v-84 q0 -22 22 -22 z" fill="#fff"/>`+T(0,20,52,INK,'MUITO PRAZER!'),-3);
+  else if(t<4.9){ const k=1-ease((t-4.75)/0.15);
+    s+=G(k,0,0, T(0,-120,30,'#1d6a5c','EU SOU O','middle','letter-spacing="4"')+
+      G(pop(t,1.5),0,-40,`<path d="M-210 -92 q210 -26 420 -4 l8 96 q-216 -22 -432 8 z" fill="#c9a8f0" stroke="none" opacity=".9"/>`+T(0,-12,104,INK,'LINKON'))+
+      G(pop(t,2.2),-110,80,`<rect x="-250" y="46" width="280" height="68" rx="10" fill="${GRN}" stroke-width="4"/><rect x="-236" y="62" width="14" height="14" fill="${INK}" stroke="none"/><rect x="-222" y="76" width="14" height="14" fill="${INK}" stroke="none"/><rect x="-236" y="90" width="14" height="14" fill="${INK}" stroke="none"/>`+T(-96,92,30,INK,'SER DIGITAL'),-3)+
+      G(pop(t,3.15),20,170,`<rect x="-230" y="136" width="500" height="68" rx="10" fill="${YEL}" stroke-width="4"/>`+T(20,182,28,INK,'COM MUITA PERSONALIDADE'),2)+
+      G(pop(t,3.6),250,60,`<path transform="translate(250 50) scale(1.2)" d="M0 -30 L8 -8 L30 -8 L12 6 L18 28 L0 14 L-18 28 L-12 6 L-30 -8 L-8 -8 Z" fill="${YEL}"/>`)+
+      G(pop(t,3.75),-270,-60,`<path transform="translate(-270 -70) scale(.9)" d="M0 -30 L8 -8 L30 -8 L12 6 L18 28 L0 14 L-18 28 L-12 6 L-30 -8 L-8 -8 Z" fill="#c9a8f0"/>`)); }
+  else if(t<7.5){ const k=1-ease((t-7.35)/0.15);
+    s+=G(k,0,0, G(pop(t,5.0),0,-90,`<circle cx="0" cy="-90" r="96" fill="${PUR}"/><rect x="-21" y="-156" width="42" height="80" rx="21" fill="#fff"/><path d="M-12 -130 h14 M-12 -114 h14 M-12 -98 h14" stroke-width="3"/><path d="M-38 -100 q0 50 38 50 q38 0 38 -50 M0 -50 v26 M-24 -22 h48" stroke="#fff" stroke-width="8"/>`)+
+      G(pop(t,5.3),0,100,`<path d="M-250 56 q250 -30 500 -4 l8 76 q-256 -24 -512 8 z" fill="#c9a8f0" stroke="none" opacity=".9"/>`+T(0,124,88,INK,'RABISCAST'))+
+      G(pop(t,6.4),-230,-110,`<path d="M-300 -150 h130 q14 0 14 14 v44 q0 14 -14 14 h-70 l-30 26 l4 -26 h-34 q-14 0 -14 -14 v-44 q0 -14 14 -14 z" fill="#fff" stroke-width="4"/>`+T(-235,-104,30,INK,'BLÁ BLÁ'),-6)+
+      G(pop(t,6.98),200,-120,`<path d="M130 -160 h140 q14 0 14 14 v44 q0 14 -14 14 h-40 l4 26 l-30 -26 h-74 q-14 0 -14 -14 v-44 q0 -14 14 -14 z" fill="${YEL}" stroke-width="4"/>`+T(200,-114,28,INK,"ALTOS PAPOS"),5)); }
+  else if(t<11.1){ const k=1-ease((t-10.95)/0.15);
+    const row=(y,col,ic,txt,t0,r)=>G(pop(t,t0),0,y,`<rect x="-250" y="${y-52}" width="500" height="104" rx="14" fill="${col}"/><g transform="translate(-180 ${y})">${ic}</g>`+T(40,y+14,40,INK,txt),r);
+    s+=G(k,0,0, row(-130,GRN,`<rect x="-34" y="-12" width="68" height="40" rx="4" fill="${INK}"/><path d="M-34 -30 l68 -10 v16 l-68 10 z" fill="#fff" stroke-width="3"/><path d="M-16 -32 l8 14 M6 -36 l8 14" stroke-width="4"/>`,'FILMES',7.54,-2)+
+      row(0,YEL,`<rect x="-13" y="-36" width="26" height="46" rx="13" fill="#fff" stroke-width="4"/><path d="M-24 -6 q0 28 24 28 q24 0 24 -28 M0 22 v14 M-14 38 h28" stroke-width="5"/>`,'ENTREVISTAS',8.3,2)+
+      row(130,'#ffc9c2',`<path d="M0 -36 L38 30 H-38 z" fill="${YEL}" stroke-width="4"/><path d="M0 -12 v20" stroke-width="6"/><circle cx="0" cy="20" r="3" fill="${INK}"/>`,'POLÊMICAS',9.46,-2)); }
+  else { const press=(t>TB+0.6&&t<TB+0.75)?0.92:1, w=BTN[0].length*BTN[2]*0.68+90;
+    s+=G(slam(t,TB)*press,0,0,`<rect x="${-w/2}" y="-66" width="${w}" height="132" rx="26" fill="${BTN[1]}"/>`+T(0,BTN[2]*0.36,BTN[2],'#fff',BTN[0]),-3);
+    s+=G(pop(t,TB+0.35),w/2-40,70,`<path transform="translate(${w/2-50} ${press<1?52:62}) rotate(-20)" d="M0 0 L0 54 L14 42 L24 64 L34 60 L24 38 L42 38 Z" fill="#fff" stroke-width="4"/>`);
+    const ring=t>TBELL?Math.sin(t*26)*16*Math.exp(-(t-TBELL)*1.1):0;
+    s+=G(pop(t,TBELL),-200,170,`<g transform="translate(-200 190) rotate(${ring} 0 -50)"><path d="M-44 26 q8 -10 8 -40 q0 -38 36 -38 q36 0 36 38 q0 30 8 40 z" fill="${YEL}"/><circle cx="0" cy="40" r="10" fill="${YEL}"/><path d="M0 -52 v-12"/></g><path d="M-262 150 q-14 20 -8 44 M-138 150 q14 20 8 44" stroke="${PUR}" stroke-width="5"/>`);
+    s+=G(pop(t,TNEXT),40,-170,`<rect x="-190" y="-206" width="460" height="72" rx="10" fill="${YEL}" stroke-width="4"/>`+T(40,-158,32,INK,'PRÓXIMO RABISCO')+`<path d="M-150 -118 q30 -20 60 0 t60 0 t60 0 t60 0 t60 0 t60 0" stroke="${PUR}" stroke-width="6"/>`,-3);
+  }
+  return `<g transform="translate(${C[0]} ${C[1]}) scale(${C[2]})">${s}</g>`;
+}
+function pose(t,f){
+  const m=talk(t), bl=(f%97<3||f%211<3)?0.1:1, sp=Math.sin(t*6)*4*(m>0?1:0.3);
+  let o={mouth:m,eyeL:bl,eyeR:bl,bob:sp*0.6,tilt:Math.sin(t*2.1)*1.5,hr:[480,850+sp],hl:[240,852-sp],legs:true};
+  const mix=(k,to,p)=>{o[k]=[lerp(o[k][0],to[0],p),lerp(o[k][1],to[1],p)]};
+  let p=win(t,-1,1.1); mix('hr',[548+Math.sin(t*11)*22,650],p);
+  p=win(t,1.25,2.1); mix('hr',[400,770],p);
+  p=win(t,3.3,4.85); mix('hr',[452,838],p); mix('hl',[268,838],p); o.tilt+=6*p; o.brow=-6*p;
+  const dy=lerp(-170,0,ease((t-3.4)/0.22))-170*ease((t-4.7)/0.18);
+  if(t>3.4&&t<4.9) o.headExtra=`<g transform="translate(0 ${dy})"><rect x="256" y="516" width="92" height="62" rx="14" fill="${INK}"/><rect x="374" y="514" width="96" height="64" rx="14" fill="${INK}"/><path d="M348 536 h26" stroke-width="8"/><path d="M270 532 h24 M390 530 h24" stroke="#fff" stroke-width="5"/></g>`;
+  p=win(t,5.0,7.4); mix('hr',[520,760+Math.sin(t*7)*18],p); mix('hl',[200,770-Math.sin(t*7)*18],p);
+  const up=YT?[600,720]:[530,640]; p=win(t,7.5,10.9); mix('hr',[up[0],up[1]+Math.sin(t*8)*6],p);
+  p=win(t,TB-0.2,99); mix('hr',[up[0],up[1]-20+Math.sin(t*9)*8],p); if(!YT) mix('hl',[190,620+Math.sin(t*9)*8],p); o.brow=(o.brow||0)-8*p;
+  return o;
+}
+window.renderFrame=f=>{
+  const t=f/30; document.getElementById('tb').setAttribute('seed',[7,23,41][Math.floor(f/4)%3]);
+  const jump=-46*Math.max(0,Math.sin((t-TNEXT)/0.45*Math.PI))*(t>TNEXT&&t<TNEXT+0.45?1:0);
+  const fx=LK[0]+360*LK[2], fy=LK[1]+975*LK[2];
+  let s=`<g fill="none">${PAUTA}</g><rect x="-20" y="${FLOOR}" width="${W_+40}" height="${H_}" fill="url(#floor)" opacity=".85" stroke="none"/><path d="M-20 ${FLOOR} H${W_+20}" stroke-width="4"/>`;
+  s+=`<ellipse cx="${fx}" cy="${fy+4}" rx="${90*LK[2]*(1+jump/200)}" ry="8" fill="#cdb67a" stroke="none"/>`;
+  s+=G(pop(t,0.03),fx,fy,`<g transform="translate(${LK[0]} ${LK[1]+jump}) scale(${LK[2]})">${linkon(pose(t,f))}</g>`);
+  s+=conteudo(t);
+  document.getElementById('root').innerHTML=s;
+};
+window.ready=fetch(`words-${M}.json`).then(r=>r.json()).then(w=>{WORDS=w;});
+</script></body></html>
