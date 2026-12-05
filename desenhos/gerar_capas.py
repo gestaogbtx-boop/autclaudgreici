@@ -16,21 +16,28 @@ sino = lambda x, y: f'<g transform="translate({x} {y})"><path d="M-44 26 q8 -10 
 cursor = lambda x, y: f'<path transform="translate({x} {y}) rotate(-20)" d="M0 0 L0 54 L14 42 L24 64 L34 60 L24 38 L42 38 Z" fill="#fff" stroke-width="4"/>'
 def pill(x, y, w, txt, col, sz=44):
     return f'<rect x="{x-w/2}" y="{y-44}" width="{w}" height="88" rx="22" fill="{col}"/><text {FONT} x="{x}" y="{y+sz*0.36}" font-size="{sz}" fill="#fff" stroke="none" text-anchor="middle" letter-spacing="1">{txt}</text>'
+def mesa_frente(cx, topo):   # mesa com o símbolo do microfone na frente (esconde as pernas)
+    return f'''<g stroke-width="5"><rect x="{cx-215}" y="{topo+28}" width="430" height="124" fill="#c9965c"/>
+<path d="M{cx-190} {topo+48} h380" stroke="#a8733f" stroke-width="3"/>
+<rect x="{cx-230}" y="{topo}" width="460" height="34" rx="6" fill="#a8733f"/>
+<circle cx="{cx}" cy="{topo+92}" r="44" fill="{PURPLE}"/><rect x="{cx-12}" y="{topo+62}" width="24" height="42" rx="12" fill="#fff" stroke-width="3"/>
+<path d="M{cx-24} {topo+88} q0 28 24 28 q24 0 24 -28 M{cx} {topo+116} v10 M{cx-14} {topo+127} h28" stroke="#fff" stroke-width="5"/>
+<path d="M{cx-215} {topo+152} h430" stroke-width="5"/></g>'''
 def vertical(yt):
     # tudo na faixa central segura (y ~200-1090) e centrado em x=360, pois o feed corta o topo e a base
-    logo = logo_yt(360, 470, 0.72) if yt else logo_ig(360, 455, 0.68)
+    logo = logo_yt(360, 440, 0.5) if yt else logo_ig(360, 440, 0.5)
     if yt:
-        botao = pill(400, 650, 340, 'INSCREVA-SE', '#d8433f', 38) + sino(150, 656) + cursor(540, 668)
+        botao = pill(400, 630, 340, 'INSCREVA-SE', '#d8433f', 38) + sino(150, 636) + cursor(540, 648)
     else:
-        botao = f'<text {FONT} x="360" y="604" font-size="36" fill="#7b3fc4" stroke="none" text-anchor="middle" letter-spacing="1">@rabiscastoficial</text>' + pill(360, 680, 340, 'SEGUIR', '#d6249f', 40) + cursor(490, 698)
+        botao = f'<text {FONT} x="360" y="552" font-size="36" fill="#7b3fc4" stroke="none" text-anchor="middle" letter-spacing="1">@rabiscastoficial</text>' + pill(360, 630, 340, 'SEGUIR', '#d6249f', 40) + cursor(490, 648)
     titulo1 = 'SE INSCREVE' if yt else 'SEGUE O'
     titulo2 = 'NO CANAL!' if yt else 'RABISCAST!'
     corpo = f'''<rect width="720" height="1280" fill="#f3f0e4"/><g filter="url(#wob)" fill="none">{pauta(720, 1280, 46, 64)}</g>
-<g {G}>{estrela(80, 560, 1.2, '#ffe27a')}{estrela(640, 540, 1.2, '#c9a8f0')}{estrela(650, 900, 1.3, '#ffe27a')}{estrela(70, 930, 1.0, '#c9a8f0')}
+<g {G}>{estrela(80, 520, 1.2, '#ffe27a')}{estrela(640, 500, 1.2, '#c9a8f0')}{estrela(640, 800, 1.2, '#ffe27a')}{estrela(80, 820, 1.0, '#c9a8f0')}
 <circle cx="640" cy="215" r="16" fill="#49c58f"/><circle cx="80" cy="220" r="13" fill="#d8433f"/>
-<path d="M110 232 q250 -28 500 -2 l8 152 q-256 -24 -516 8 z" fill="#c9a8f0" stroke="none" opacity=".85"/>
+<path d="M110 236 q250 -28 500 -2 l8 130 q-256 -24 -516 8 z" fill="#c9a8f0" stroke="none" opacity=".85"/>
 {logo}{botao}
-<g transform="translate(187,720) scale(.48)">{personagem(pernas=False, aceno=True)}</g></g>
+<g transform="translate(216,590) scale(.4)">{personagem(pernas=False, aceno=True)}</g>{mesa_frente(360, 916)}</g>
 <g {FONT} text-anchor="middle" filter="url(#wob)"><text x="360" y="224" font-size="26" fill="#1d6a5c" letter-spacing="4">CURTIU O RABISCO?</text>
 <text x="360" y="296" font-size="54" fill="{INK}">{titulo1}</text><text x="360" y="352" font-size="54" fill="{INK}">{titulo2}</text></g>
 <rect width="720" height="1280" filter="url(#paper)" style="mix-blend-mode:multiply"/>'''
