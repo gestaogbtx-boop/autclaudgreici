@@ -1,0 +1,192 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;background:#f3f0e4">
+<svg id="s" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1280" width="720" height="1280" style="display:block">
+<defs>
+<filter id="wob" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence id="tb" type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="6"/></filter>
+<filter id="paper" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="3"/><feColorMatrix values="0 0 0 0 0.35  0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0.22 0"/></filter>
+<linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ead9a6"/><stop offset="1" stop-color="#e3c98a"/></linearGradient>
+<clipPath id="scr"><rect x="0" y="0" width="456" height="260" rx="8"/></clipPath>
+</defs>
+<rect width="720" height="1280" fill="#f3f0e4"/>
+<g id="root" filter="url(#wob)" stroke="#1b1b1b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none" font-family="'Inter Display','Inter',sans-serif" font-weight="900"></g>
+<g id="tex"></g>
+</svg>
+<script>
+const Q=new URLSearchParams(location.search);
+if(Q.get('paper')){document.getElementById('s').innerHTML='<defs>'+document.querySelector('defs').innerHTML+'</defs><rect width="720" height="1280" fill="#fff"/><rect width="720" height="1280" filter="url(#paper)"/>';}
+else document.getElementById('tex').innerHTML='<image href="paper.png" width="720" height="1280" style="mix-blend-mode:multiply"/>';
+const SKIN='#e9b98f',PUR='#7b3fc4',DPUR='#5a2a9c',INK='#1b1b1b',RED='#d8433f',GRN='#49c58f',YEL='#ffe27a';
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),ease=t=>{t=cl(t);return t*t*(3-2*t)},lerp=(a,b,t)=>a+(b-a)*t;
+const pop=(t,t0)=>t<t0?0:Math.min(1,(t-t0)/0.08)*(1+0.35*Math.exp(-(t-t0)*9)*Math.cos((t-t0)*22));
+const slam=(t,t0)=>t<t0?0:1+1.6*Math.max(0,1-(t-t0)/0.12);
+const G=(s,cx,cy,c,rot=0)=>s<=0?'':`<g transform="translate(${cx} ${cy}) rotate(${rot}) scale(${s}) translate(${-cx} ${-cy})">${c}</g>`;
+const T=(x,y,sz,fill,str,a='middle',ex='')=>`<text x="${x}" y="${y}" font-size="${sz}" fill="${fill}" stroke="none" text-anchor="${a}" ${ex}>${str}</text>`;
+const draw=(d,p,ex='')=>p<=0?'':`<path d="${d}" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${1-cl(p)}" ${ex}/>`;
+let WORDS=[];
+const PAUTA=(()=>{let s='';for(let y=-400;y<1800;y+=46)s+=`<path d="M-500 ${y} H1300" stroke="#a9c4dc" stroke-width="2"/>`;return s+'<path d="M64 -500 V1900" stroke="#e08a8a" stroke-width="3"/>'})();
+
+function linkon(o){
+  const {mouth=0,eyeL=1,eyeR=1,lids=0,brow=0,browTilt=0,tilt=0,bob=0,hr=[500,775],hl=[220,775],legs=false,look=0}=o;
+  let s='';
+  if(legs) s+=`<path d="M286 846 h148 l6 104 h-60 l-10 -74 h-20 l-10 74 h-60 z" fill="#232323"/>
+<path d="M276 948 h66 v18 q0 10 -10 10 h-70 q-14 0 -8 -14 q8 -10 22 -14 z" fill="#fff"/><path d="M258 972 h82" stroke="${PUR}" stroke-width="6"/><path d="M298 950 l-10 20 M316 950 l-10 20" stroke-width="6"/>
+<path d="M444 948 h-66 v18 q0 10 10 10 h70 q14 0 8 -14 q-8 -10 -22 -14 z" fill="#fff"/><path d="M462 972 h-82" stroke="${PUR}" stroke-width="6"/><path d="M422 950 l10 20 M404 950 l10 20" stroke-width="6"/>`;
+  const arm=(sx,sy,h,side)=>`<path d="M${sx} ${sy} Q${(sx+h[0])/2+side*26} ${(sy+h[1])/2+22} ${h[0]} ${h[1]}"/>`;
+  s+=arm(246,772,hl,-1)+arm(474,772,hr,1);
+  s+=`<path d="M286 702 q-46 12 -58 64 l36 14 q8 -26 22 -34 z" fill="#fbfbf8"/><path d="M434 702 q46 12 58 64 l-36 14 q-8 -26 -22 -34 z" fill="#fbfbf8"/>
+<path d="M282 700 q-8 80 4 150 h148 q12 -70 4 -150 z" fill="#fbfbf8"/><path d="M330 702 q30 26 60 0" stroke-width="4"/>
+<path d="M338 668 v44 q22 18 44 0 v-44 z" fill="${SKIN}"/>`;
+  const eye=(cx,cy,r,op)=>`<ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${Math.max(3,r*op)}" fill="#fff"/>`+(op>0.35?`<circle cx="${cx+(cx<360?6:-6)+look*8}" cy="${cy+4}" r="7" fill="${INK}"/>`:'')+
+    (lids>0&&op>0.35?`<path d="M${cx-r} ${cy-r+2*r*lids*0.55} a${r} ${r} 0 0 1 ${2*r} 0 z" fill="${SKIN}" transform="translate(0 0)"/>`:'');
+  const H=10+36*mouth;
+  const mth=mouth<=0.02?`<path d="M318 612 q42 24 84 0"/>`:
+   `<path d="M312 606 q48 14 96 0 q-6 ${H} -48 ${H} q-42 0 -48 ${-H} z" fill="#3a1420"/><path d="M322 610 q38 10 76 0 l-2 ${Math.min(10,H*0.3)} q-36 8 -72 0 z" fill="#fff" stroke-width="2.5"/>`;
+  s+=`<g transform="translate(0,${-14+bob}) rotate(${tilt} 360 690)">
+<circle cx="214" cy="520" r="24" fill="${SKIN}"/><circle cx="506" cy="520" r="24" fill="${SKIN}"/>
+<path d="M214 500 q-6 -150 146 -152 q150 2 148 150 q-4 196 -148 198 q-140 -2 -146 -196 z" fill="${SKIN}"/>
+<path d="M216 470 q-6 30 4 50 q10 -30 24 -44 z M504 470 q6 30 -4 50 q-10 -30 -24 -44 z" fill="#3a2a22"/>
+<path d="M210 462 q-10 -164 150 -166 q160 2 150 166 q-150 -34 -300 0 z" fill="${PUR}"/>
+<path d="M226 452 q134 -40 268 0 q22 34 -8 50 q-126 -34 -252 0 q-30 -16 -8 -50 z" fill="${DPUR}"/>
+<path d="M360 300 v24" stroke-width="3"/><rect x="346" y="338" width="28" height="48" rx="14" fill="#fff" stroke-width="3"/>
+<path d="M334 366 q0 34 26 34 q26 0 26 -34 M360 400 v18 M344 420 h32" stroke="#fff" stroke-width="6"/>
+${eye(300,548,34,eyeL)}${eye(420,546,36,eyeR)}
+<path d="M266 ${510+brow+browTilt} q32 -14 62 ${-browTilt*2} M390 ${506+brow-browTilt} q34 -14 66 ${2+browTilt*2}" stroke-width="6"/>
+<path d="M354 566 q-12 24 8 28" stroke-width="4"/>${mth}
+<path d="M300 630 q-6 14 6 22 M420 630 q6 14 -6 22" stroke-width="2.5" stroke="#b98a66"/></g>`;
+  s+=`<circle cx="${hl[0]}" cy="${hl[1]}" r="15" fill="${SKIN}"/><circle cx="${hr[0]}" cy="${hr[1]}" r="15" fill="${SKIN}"/>`;
+  return s;
+}
+function talk(t){for(const w of WORDS){if(t>=w[0]-0.03&&t<=w[1]+0.02)return 0.3+0.7*Math.abs(Math.sin(t*19));if(w[0]>t)break;}return 0;}
+
+// ---------- tela da TV (456x260) ----------
+const W='#f4f1e6';
+function head(n,title,sub,t,t0){
+  return G(pop(t,t0),40,42,`<circle cx="40" cy="42" r="28" fill="${PUR}" stroke="${W}" stroke-width="4"/>`+T(40,54,34,'#fff',n))+
+   (t>t0+0.25?T(80,44,title.length>17?24:28,W,title,'start')+(sub?T(80,70,16,YEL,sub,'start','letter-spacing="2"'):''):'');
+}
+const stamp=(t,t0,txt,x=228,y=190,sz=30,col=RED,rot=-7)=>{const s=slam(t,t0);if(!s)return'';const w=txt.length*sz*0.68+30;
+  return G(s,x,y,`<rect x="${x-w/2}" y="${y-sz}" width="${w}" height="${sz+22}" rx="6" stroke="${col}" stroke-width="5" fill="#31485a"/>`+T(x,y+2,sz,col,txt),rot)};
+function stick(x,y,h,col,t,t0,hat){const s=pop(t,t0);const r=h*0.2;
+  return G(s,x,y,`<g stroke="${col}" stroke-width="4"><circle cx="${x}" cy="${y-h+r}" r="${r}" fill="#31485a"/><path d="M${x} ${y-h+2*r} v${h*0.35} M${x} ${y-h*0.25} l${-r} ${h*0.25} M${x} ${y-h*0.25} l${r} ${h*0.25} M${x-r*1.3} ${y-h*0.5} h${r*2.6}"/>${hat||''}</g>`)}
+function screen(t){
+  let s=`<rect width="456" height="260" fill="#31485a" stroke="none"/>`;
+  const st=`stroke="${W}" stroke-width="4"`;
+  if(t<3.5){ s+=`<path d="M200 90 v80 l70 -40 z" fill="${W}" stroke="${W}"/>`; }
+  else if(t<7.1){
+    s+=G(pop(t,3.55),228,60,T(228,70,30,W,'O QUE ASSISTIR'))+G(pop(t,4.85),228,110,T(228,118,24,YEL,'ANTES DE'))+
+       G(pop(t,5.55),228,180,T(228,176,36,'#fff','VINGADORES')+T(228,222,40,GRN,'DOOMSDAY?'));
+  } else if(t<13.35){
+    const n=Math.round(lerp(0,567,ease((t-7.6)/1.3)));
+    s+=T(228,130,96,W,n+'h')+(t>8.7?T(228,180,22,YEL,'DE FILME E SÉRIE'):'');
+    for(let i=0;i<9;i++){const p=pop(t,7.4+i*0.16);s+=G(p,30+i*50,232,`<rect x="${12+i*50}" y="${214-(i%3)*6}" width="40" height="26" rx="3" fill="${['#e0a030',GRN,'#c9a8f0'][i%3]}" stroke-width="3"/>`);}
+    if(t>=10.7){ s+=draw('M90 40 L370 200 M370 40 L90 200',(t-10.7)/0.25,`stroke="${RED}" stroke-width="14"`)+
+      G(pop(t,11.0),228,130,`<rect x="108" y="86" width="240" height="80" rx="10" fill="${GRN}" stroke-width="4"/>`+T(228,146,54,INK,'CALMA!'),-5); }
+  } else if(t<19.05){
+    s+=head('1','VINGADORES: ULTIMATO','',t,13.4);
+    if(t>=15.4){ const p=pop(t,15.5);
+      s+=G(p,228,240,`<path d="M168 240 v-90 q0 -50 60 -50 q60 0 60 50 v90 z" fill="#8795a1" ${st}/>`+T(228,170,26,W,'R.I.P.')+T(228,204,15,W,'T. STARK')+
+        `<path d="M120 240 h220" ${st}/><path d="M320 240 v-36" stroke="${GRN}" stroke-width="4"/><circle cx="320" cy="196" r="10" fill="${RED}" stroke-width="3"/>`); }
+    if(t>=17.4) s+=G(pop(t,17.46),330,120,`<rect x="250" y="84" width="170" height="84" fill="${YEL}" stroke-width="3" stroke="${INK}"/>`+T(335,120,22,INK,'GUARDA')+T(335,150,24,RED,'ISSO!'),6);
+  } else if(t<26.05){
+    s+=head('2','LOKI','TEMPORADAS 1 E 2',t,19.1);
+    if(t<21.8){for(let i=0;i<2;i++)s+=G(pop(t,20.5+i*0.3),150+i*156,170,`<rect x="${90+i*156}" y="120" width="120" height="90" rx="10" fill="${i?'#e0a030':GRN}" stroke="${W}" stroke-width="4"/>`+T(150+i*156,180,44,INK,'T'+(i+1)));}
+    const p=(t-21.9)/1.6, c=`stroke="${GRN}" stroke-width="5"`;
+    s+=draw('M20 180 H160',p*2.5,c)+draw('M160 180 C220 180 230 110 430 100',p-0.3,c)+draw('M160 180 C230 180 260 150 430 150',p-0.4,c)+draw('M160 180 H430',p-0.35,c)+draw('M160 180 C230 180 260 215 430 222',p-0.45,c)+draw('M250 140 C290 130 300 122 340 70',p-0.8,c);
+    if(t>=24.1){const b=Math.abs(Math.sin((t-24.1)*7))*26;
+      s+=`<circle cx="${250-b}" cy="170" r="30" fill="#c9a8f0" stroke="${W}" stroke-width="4"/><circle cx="${312+b}" cy="170" r="30" fill="#e0a030" stroke="${W}" stroke-width="4"/>`+(b<6?`<path d="M281 130 l6 -22 M270 136 l-14 -16 M294 136 l14 -16" stroke="${YEL}" stroke-width="5"/>`:''); }
+  } else if(t<33.55){
+    s+=head('3','QUARTETO FANTÁSTICO','PRIMEIROS PASSOS',t,26.1);
+    if(t<29.05){const cs=['#4f86c9',W,'#e0a030',GRN],hs=[104,92,110,84];for(let i=0;i<4;i++)s+=stick(110+i*78,244,hs[i],cs[i],t,26.9+i*0.3);}
+    if(t>=29.1&&t<31.0){ const p=ease((t-29.3)/1.3),x=lerp(110,346,p),y=170-Math.sin(p*Math.PI)*50;
+      s+=`<circle cx="90" cy="180" r="44" fill="#4f86c9" ${st}/><circle cx="366" cy="180" r="44" fill="#e0a030" ${st}/>`+T(90,187,18,'#fff','LÁ')+T(366,187,18,'#fff','AQUI')+
+        `<path d="M110 170 Q228 60 346 170" stroke="${W}" stroke-width="3" stroke-dasharray="6 10"/>`+
+        `<g transform="translate(${x} ${y}) rotate(${lerp(-40,40,p)})"><path d="M-22 -9 h30 l14 9 l-14 9 h-30 z" fill="${W}" stroke="${INK}" stroke-width="3"/><path d="M-22 -9 l-12 -8 v34 l12 -8" fill="${RED}" stroke="${INK}" stroke-width="3"/></g>`; }
+    if(t>=31.0){ s+=`<rect x="60" y="92" width="336" height="156" fill="#1f2c36" ${st}/>`;
+      for(let i=0;i<8;i++)s+=`<rect x="${72+i*42}" y="98" width="18" height="12" fill="${W}" stroke="none"/><rect x="${72+i*42}" y="230" width="18" height="12" fill="${W}" stroke="none"/>`;
+      s+=T(228,138,20,YEL,'CENA PÓS-CRÉDITOS','middle','letter-spacing="2"');
+      s+=G(pop(t,32.3),228,190,`<path d="M190 226 q0 -76 38 -76 q38 0 38 76 z" fill="#3d6b4a" stroke="${W}" stroke-width="4"/><path d="M208 222 q0 -44 20 -44 q20 0 20 44 z" fill="#aab4bd" stroke="${INK}" stroke-width="3"/>`+T(228,216,30,INK,'?')+T(320,200,44,RED,'!')); }
+  } else if(t<38.65){
+    s+=head('4','THUNDERBOLTS*','',t,33.6);
+    const cs=[GRN,'#e0a030','#c9a8f0',W,'#4f86c9'],hs=[70,100,58,86,112];
+    for(let i=0;i<5;i++)s+=stick(80+i*74,240,hs[i],cs[i],t,35.2+i*0.22);
+    s+=stamp(t,37.3,'NOVOS VINGADORES',228,150,26,YEL,-6);
+  } else if(t<44.45){
+    s+=head('★','X-MEN 1 E 2','BÔNUS',t,38.7);
+    s+=draw('M150 100 L306 240',(t-39.7)/0.25,`stroke="${YEL}" stroke-width="22"`)+draw('M306 100 L150 240',(t-39.95)/0.25,`stroke="${YEL}" stroke-width="22"`);
+    s+=G(pop(t,41.1),380,130,`<rect x="320" y="100" width="120" height="50" rx="6" fill="${W}" stroke="${INK}" stroke-width="3"/>`+T(380,136,22,INK,'ANOS 2000'),8);
+    s+=stamp(t,43.4,'VOLTARAM!',228,200,36,GRN,-8);
+  } else if(t<45.85){
+    const b=Math.floor(t*8)%2; s+=`<rect width="456" height="260" fill="${b?RED:'#31485a'}" stroke="none"/>`+
+      G(pop(t,44.5),228,130,`<path d="M228 40 L340 220 H116 z" fill="${YEL}" stroke="${INK}" stroke-width="6"/>`+T(228,196,110,INK,'!'));
+  } else if(t<50.25){
+    s+=G(pop(t,45.9),110,150,`<path d="M50 240 q0 -170 60 -170 q60 0 60 170 z" fill="#3d6b4a" ${st}/><path d="M78 190 q0 -84 32 -84 q32 0 32 84 q-32 20 -64 0 z" fill="#aab4bd" stroke="${INK}" stroke-width="3"/><path d="M90 140 h14 M116 140 h14 M96 176 h28" stroke="${INK}" stroke-width="5"/>`+T(110,40,22,GRN,'VILÃO'));
+    s+=G(pop(t,49.0),346,150,`<circle cx="346" cy="130" r="46" fill="${SKIN}" ${st}/><path d="M286 240 q0 -62 60 -62 q60 0 60 62 z" fill="${RED}" ${st}/><circle cx="346" cy="206" r="12" fill="#9fe8ff" stroke="${W}" stroke-width="3"/>`+T(346,140,54,INK,'?')+T(346,40,22,RED,'HERÓI'));
+    s+=G(pop(t,47.6),228,150,T(228,172,80,YEL,'='))+G(pop(t,48.3),228,208,T(228,214,17,W,'MESMO ATOR?'));
+  } else if(t<55.0){
+    const two=t>=52.2;
+    s+=G(pop(t,two?52.2:50.3),228,60,`<rect x="128" y="30" width="200" height="50" rx="8" fill="${two?RED:GRN}" stroke-width="4"/>`+T(228,66,28,INK,two?'TEORIA 2':'TEORIA 1'));
+    s+=G(pop(t,two?53.0:50.9),228,160,T(228,150,two?40:46,W,two?'É O DESTINO':'ELE VOLTA')+T(228,206,two?34:30,YEL,two?'E VIROU VILÃO':'COMO HERÓI'));
+  } else if(t<57.85){
+    s+=T(228,110,34,W,'A MARVEL EXPLICA')+T(228,190,70,YEL,'.'.repeat(1+Math.floor((t-55)*3)%3+0)+' ');
+  } else {
+    s+=G(pop(t,57.9),150,160,`<path d="M96 110 h108 l-16 130 h-76 z" fill="#fff" stroke="${INK}" stroke-width="4"/><path d="M118 112 l8 128 M150 112 v128 M182 112 l-8 128" stroke="${RED}" stroke-width="10"/>
+      <circle cx="112" cy="98" r="18" fill="${YEL}" stroke="${INK}" stroke-width="3"/><circle cx="142" cy="86" r="20" fill="${YEL}" stroke="${INK}" stroke-width="3"/><circle cx="174" cy="92" r="19" fill="${YEL}" stroke="${INK}" stroke-width="3"/><circle cx="194" cy="104" r="14" fill="${YEL}" stroke="${INK}" stroke-width="3"/>`);
+    s+=G(pop(t,58.1),330,130,T(330,120,30,W,'SÓ')+T(330,160,30,W,'ASSISTINDO')+T(330,206,30,GRN,'PRA SABER'));
+  }
+  return s;
+}
+// ---------- câmera ----------
+const TV=[360,430,1.3],FULL=[360,640,1],LK=[360,720,1.55];
+const CAM=[[0,FULL],[3.3,FULL],[3.9,TV],[11.4,TV],[11.8,LK],[13.1,LK],[13.5,TV],[17.3,TV],[17.7,LK],[18.9,LK],[19.3,TV],[44.3,TV],[44.6,FULL],[45.7,FULL],[46.1,TV],[54.9,TV],[55.3,LK],[57.6,LK],[58.0,TV],[70,TV]];
+function cam(t){for(let i=0;i<CAM.length-1;i++){const a=CAM[i],b=CAM[i+1];if(t<=b[0]){const p=ease((t-a[0])/(b[0]-a[0]));return a[1].map((v,k)=>lerp(v,b[1][k],p));}}return TV;}
+const OUT=60.05;
+function pose(t,f){
+  const m=talk(t), bl=(f%97<3||f%211<3)?0.1:1, sp=Math.sin(t*6)*4*(m>0?1:0.3);
+  let o={mouth:m,eyeL:bl,eyeR:bl,bob:sp*0.6,tilt:Math.sin(t*2.1)*1.5,hr:[500,772+sp],hl:[220,774-sp*0.5]};
+  const mix=(k,to,p)=>{o[k]=[lerp(o[k][0],to[0],p),lerp(o[k][1],to[1],p)]};
+  const win=(a,b)=>ease((t-a)/0.25)*(1-ease((t-b)/0.25));
+  let p=win(-1,2.2); mix('hr',[545+Math.sin(t*11)*22,640],p);
+  for(const a of [3.5,13.4,19.1,26.1,33.6,38.7,45.9]){p=win(a,a+1.3);mix('hr',[520,600+Math.sin(t*8)*6],p);o.look=(o.look||0);}
+  p=win(10.8,13.2); mix('hr',[560,720+Math.sin(t*5)*14],p); mix('hl',[160,720+Math.sin(t*5)*14],p); o.brow=-8*p;
+  p=win(17.5,18.95); mix('hr',[505,560],p); if(p>0.5){o.eyeL=0.08;o.brow=-6;}
+  p=win(44.5,45.8); o.brow=(o.brow||0)-14*p; mix('hr',[560,640],p); mix('hl',[160,640],p);
+  p=win(46.2,50.2); o.lids=p; o.browTilt=6*p;
+  p=win(55.1,57.7); mix('hr',[590,700],p); mix('hl',[130,700],p); o.tilt+=8*p; o.brow=(o.brow||0)-10*p;
+  return o;
+}
+function tag(txt,col,s,rot){return G(s,360,77,`<rect x="150" y="48" width="420" height="58" fill="${col}" stroke-width="3"/><rect x="130" y="40" width="60" height="24" fill="#d9c7f2" opacity=".8" stroke="none" transform="rotate(-28 160 52)"/><rect x="530" y="40" width="60" height="24" fill="#d9c7f2" opacity=".8" stroke="none" transform="rotate(24 560 52)"/>`+T(360,88,28,'#8a1f4a',txt,'middle','letter-spacing="2"'),rot);}
+function world(t,f){
+  const c=cam(t), sh=(t>44.5&&t<44.9)?Math.sin(t*90)*8:0;
+  let s=`<g transform="translate(${360+sh} 640) scale(${c[2]}) translate(${-c[0]} ${-c[1]})">`+`<g fill="none">${PAUTA}</g>`;
+  s+= t<44.5?tag('NO EPISÓDIO DE HOJE','#fff6b8',pop(t,2.3),-2):tag('A POLÊMICA DE HOJE','#ffc9c2',pop(t,44.5),2);
+  s+=`<path d="M300 110 l60 44 l60 -44" stroke-width="4"/><rect x="110" y="150" width="500" height="300" rx="18" fill="#2a2a2e"/>
+  <g transform="translate(132 170)" clip-path="url(#scr)">${screen(t)}</g><rect x="132" y="170" width="456" height="260" rx="8"/><circle cx="596" cy="440" r="4" fill="#e04848" stroke="none"/>`;
+  s+=`<g transform="translate(90,300) scale(.75)">${linkon(pose(t,f))}</g>`;
+  s+=`<rect x="-500" y="1180" width="1800" height="700" fill="url(#floor)" opacity=".85" stroke="none"/><path d="M-500 1180 H1300" stroke-width="4"/>
+  <rect x="60" y="930" width="600" height="250" fill="#c9965c"/><rect x="40" y="890" width="640" height="44" rx="6" fill="#a8733f"/><path d="M90 980 h540 M90 1130 h540" stroke="#a8733f" stroke-width="3"/>
+  <rect x="250" y="1010" width="220" height="70" rx="8" fill="${DPUR}"/>${T(360,1058,30,'#fff','RABISCAST','middle','letter-spacing="3"')}
+  <path d="M630 890 v-70 q0 -40 -40 -66" stroke-width="6"/><rect x="556" y="716" width="42" height="70" rx="21" fill="#444" transform="rotate(-40 577 751)"/><path d="M604 890 h52" stroke-width="8"/>
+  <path d="M90 840 h56 l-6 50 h-44 z" fill="#4fb8a8"/><path d="M146 850 q26 4 20 22 q-6 14 -24 10"/><path d="M110 ${826} q${-10+Math.sin(t*3)*4} -14 0 -26 M128 826 q${-10+Math.cos(t*3)*4} -12 2 -24" stroke="#555" stroke-width="3"/>`;
+  return s+'</g>';
+}
+function outro(t,f){
+  const m=talk(t),bl=(f%97<3)?0.1:1;
+  let s=`<g fill="none">${PAUTA}</g><rect x="-20" y="1150" width="760" height="200" fill="url(#floor)" opacity=".85" stroke="none"/><path d="M-20 1150 H740" stroke-width="4"/>`;
+  s+=G(pop(t,OUT+0.15),360,210,`<circle cx="360" cy="200" r="120" fill="${PUR}"/><rect x="334" y="118" width="52" height="100" rx="26" fill="#fff"/><path d="M344 150 h18 M344 170 h18 M344 190 h18" stroke-width="3"/><path d="M312 188 q0 62 48 62 q48 0 48 -62 M360 250 v34 M330 288 h60" stroke="#fff" stroke-width="10"/>`);
+  s+=G(pop(t,OUT+0.35),360,400,`<path d="M130 372 q230 -30 460 -4 l6 58 q-236 -24 -468 6 z" fill="#c9a8f0" stroke="none" opacity=".85"/>`+T(360,418,78,INK,'RABISCAST'));
+  s+=`<g transform="translate(-90,330) scale(.85)">${linkon({mouth:m,eyeL:bl,eyeR:bl,legs:true,bob:Math.sin(t*6)*2,tilt:Math.sin(t*2)*2,hr:[545+Math.sin(t*10)*20,650],hl:[240,860]})}</g>`;
+  s+=G(pop(t,OUT+0.1),540,600,`<rect x="425" y="564" width="230" height="64" rx="12" fill="${RED}" stroke-width="4"/>`+T(540,610,36,'#fff','SEGUE AÍ'),-4);
+  const ring=t>60.8?Math.sin(t*26)*14*Math.exp(-(t-60.8)*1.2):0;
+  s+=G(pop(t,60.8),540,740,`<g transform="translate(10 50)"><g transform="rotate(${ring} 530 640)"><path d="M486 716 q8 -10 8 -40 q0 -38 36 -38 q36 0 36 38 q0 30 8 40 z" fill="${YEL}"/><circle cx="530" cy="730" r="10" fill="${YEL}"/><path d="M530 638 v-12"/></g><path d="M470 650 q-14 20 -8 44 M590 650 q14 20 8 44" stroke="${PUR}" stroke-width="5"/></g>`);
+  const tg=(t0,y,txt,col,r)=>G(pop(t,t0),540,y,`<rect x="405" y="${y-34}" width="270" height="52" rx="8" fill="${col}" stroke-width="4"/>`+T(540,y+4,28,INK,txt),r);
+  s+=tg(62.65,900,'ENTREVISTAS',GRN,-3)+tg(63.5,972,'FILMES','#ffe27a',2)+tg(64.4,1044,'POLÊMICA','#ffc9c2',-2);
+  return s;
+}
+window.renderFrame=f=>{
+  const t=f/30; document.getElementById('tb').setAttribute('seed',[7,23,41][Math.floor(f/4)%3]);
+  let s; const k=ease((t-OUT)/0.3);
+  if(k<=0) s=world(t,f); else if(k>=1) s=outro(t,f);
+  else s=`<g transform="translate(${-760*k} 0)">${world(t,f)}</g><g transform="translate(${760*(1-k)} 0)"><rect x="0" y="0" width="760" height="1280" fill="#f3f0e4" stroke="none"/>${outro(t,f)}</g>`;
+  document.getElementById('root').innerHTML=s;
+};
+window.ready=fetch('words.json').then(r=>r.json()).then(w=>{WORDS=w;});
+</script></body></html>
