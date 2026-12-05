@@ -1,0 +1,120 @@
+<!doctype html><html><body style="margin:0;background:#efecdf">
+<svg id="s" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1280" width="720" height="1280">
+  <defs>
+    <filter id="wob" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence id="tb" type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="8"/>
+    </filter>
+    <filter id="paper" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="3"/>
+      <feColorMatrix values="0 0 0 0 0.35  0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0.22 0"/>
+    </filter>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ead9a6"/><stop offset="1" stop-color="#e3c98a"/>
+    </linearGradient>
+  </defs>
+  <rect width="720" height="1280" fill="#efecdf"/>
+  <g filter="url(#wob)" stroke="#1b1b1b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <rect x="-20" y="930" width="760" height="380" fill="url(#floor)" stroke="none"/>
+    <path d="M-20 930 H740" stroke-width="4"/>
+    <ellipse id="shadow" cx="360" cy="975" rx="110" ry="10" fill="#cdb67a" stroke="none"/>
+    <g id="char">
+      <path id="legs" d=""/>
+      <path id="shoeL" d="M0 0 q-34 -6 -40 14 q22 8 44 2 z" fill="#3d4a8f"/>
+      <path id="shoeR" d="M0 0 q34 -6 40 14 q-22 8 -44 2 z" fill="#3d4a8f"/>
+      <g id="upper">
+        <path d="M290 690 q-14 90 4 165 q66 22 132 0 q18 -75 4 -165 z" fill="#c8383a"/>
+        <path d="M296 835 q64 20 128 0"/><path d="M360 700 v40" stroke-width="3"/>
+        <path id="armL" d=""/><circle id="handL" r="13" fill="#f5e6d2"/>
+        <g id="head">
+          <g id="hair" fill="#fff">
+            <circle cx="222" cy="430" r="52"/><circle cx="262" cy="350" r="58"/>
+            <circle cx="340" cy="306" r="62"/><circle cx="430" cy="320" r="58"/>
+            <circle cx="492" cy="390" r="54"/><circle cx="508" cy="468" r="40"/>
+          </g>
+          <path d="M214 500 q-6 -150 146 -152 q150 2 148 150 q-4 150 -148 152 q-140 -2 -146 -150 z" fill="#f5e6d2"/>
+          <path d="M232 418 q40 -78 118 -46 q-52 26 -60 62 q-30 -28 -58 -16 z" fill="#fff"/>
+          <path d="M350 372 q76 -34 138 50 q-46 -20 -78 4 q-12 -36 -60 -54 z" fill="#fff"/>
+          <ellipse id="eyeL" cx="292" cy="498" rx="38" ry="38" fill="#fff"/>
+          <ellipse id="eyeR" cx="420" cy="494" rx="42" ry="42" fill="#fff"/>
+          <circle id="pupL" cx="300" cy="502" r="6" fill="#1b1b1b"/>
+          <circle id="pupR" cx="412" cy="500" r="6" fill="#1b1b1b"/>
+          <g id="tired">
+            <path d="M256 484 q36 -16 72 2 M380 478 q40 -16 82 4" stroke-width="4"/>
+            <path d="M266 548 q26 12 52 0 M392 550 q28 12 58 0" stroke-width="3"/>
+            <path d="M274 560 q18 8 36 0 M402 562 q20 8 40 0" stroke-width="2.5"/>
+          </g>
+          <path id="brows" d="M254 440 q34 -14 66 2 M388 434 q38 -18 78 6"/>
+          <path d="M352 520 q-14 30 10 34" stroke-width="4"/>
+          <path id="mouth" d=""/>
+          <path d="M232 574 l10 8 M244 568 l10 8 M470 574 l10 8 M482 568 l10 8" stroke="#d88" stroke-width="3"/>
+        </g>
+        <path id="armR" d=""/>
+        <g id="mug">
+          <path d="M-22 -20 h70 l-8 78 h-54 z" fill="#4fb8a8"/>
+          <path d="M46 -4 q34 4 26 30 q-8 20 -30 14"/>
+          <path id="steam" d="" stroke-width="3.5" stroke="#555"/>
+          <circle r="13" fill="#f5e6d2"/>
+        </g>
+        <g id="spark" stroke-width="5"></g>
+      </g>
+    </g>
+  </g>
+  <g font-family="'Comic Sans MS','Comic Neue','Chalkboard SE',sans-serif" font-weight="700" text-anchor="middle" filter="url(#wob)">
+    <text id="cap" x="360" y="200" font-size="36" letter-spacing="3"></text>
+  </g>
+  <rect width="720" height="1280" filter="url(#paper)" style="mix-blend-mode:multiply"/>
+</svg>
+<script>
+const $=id=>document.getElementById(id), A=(e,o)=>{for(const k in o)$(e).setAttribute(k,o[k])};
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)), ease=t=>{t=cl(t);return t*t*(3-2*t)}, lerp=(a,b,t)=>a+(b-a)*t;
+const WAKE=96;
+window.renderFrame=f=>{
+  $('tb').setAttribute('seed',[7,23,41][Math.floor(f/4)%3]);          // traço "fervendo"
+  const w=f-WAKE, awake=w>=0;
+  const spring=awake?Math.exp(-w/9)*Math.cos(w/2.6):0;
+  const jump=awake?-70*Math.max(0,Math.sin(Math.min(w,16)/16*Math.PI)):0;
+  const bob=awake?Math.sin(f/3)*4:Math.sin(f/13)*3;
+  const uy=bob+jump;
+  // pernas: pés fixos no chão, quadril acompanha o corpo
+  const fy=960+Math.min(0,jump)*0.9;
+  A('legs',{d:`M325 ${850+uy} L318 ${fy} M395 ${850+uy} L402 ${fy}`});
+  A('shoeL',{transform:`translate(318,${fy})`}); A('shoeR',{transform:`translate(402,${fy})`});
+  A('shadow',{rx:110+jump*0.5});
+  A('upper',{transform:`translate(0,${uy})`});
+  // gole: sobe a caneca (38-58), bebe (58-82), desce (82-96)
+  const up=ease((f-38)/20)*(1-ease((f-82)/12));
+  const hx=lerp(500,392,up), hy=lerp(792,668,up);
+  A('armR',{d:`M426 715 Q${lerp(490,500,up)} ${lerp(735,760,up)} ${hx} ${hy}`});
+  const sip=ease((f-58)/8)*(1-ease((f-76)/6));
+  A('mug',{transform:`translate(${hx},${hy}) rotate(${-28*sip-8*up})`});
+  const st=f/7; A('steam',{d:`M0 ${-42} q${-16+4*Math.sin(st)} -22 0 -42 q${16+4*Math.cos(st)} -20 0 -42 M30 -40 q${-14+4*Math.cos(st)} -18 0 -34 q14 -16 2 -34`,opacity:awake?0:1-up*0.6});
+  // braço esquerdo: caído, levanta comemorando ao acordar
+  const cheer=awake?ease(w/6):0, lx=lerp(254,196,cheer), ly=lerp(842,600,cheer)+ (awake?Math.sin(f/2)*8:0);
+  A('armL',{d:`M294 715 Q${lerp(238,220,cheer)} ${lerp(760,720,cheer)} ${lx} ${ly}`}); A('handL',{cx:lx,cy:ly});
+  // cabeça
+  const tilt=-10*sip+ (awake?spring*6:Math.sin(f/20)*1.5);
+  A('head',{transform:`translate(0,48) rotate(${tilt} 360 640)`});
+  A('hair',{transform:`translate(360 470) scale(${1+spring*0.12} ${1+spring*0.22+(awake?0.06:0)}) translate(-360 -470)`});
+  // olhos: piscadas, fecham no gole, arregalam ao acordar
+  const blink=[14,15,16,112,113].includes(f)?0.1:1;
+  const open=awake?blink:Math.min(blink,1-0.9*up);
+  const big=awake?1.18+spring*0.25:1;
+  A('eyeL',{rx:38*big,ry:Math.max(3,38*big*open)}); A('eyeR',{rx:42*big,ry:Math.max(3,42*big*open)});
+  const pr=open<0.4?0:(awake?4:6);
+  A('pupL',{r:pr,cx:awake?292:300+Math.sin(f/25)*4,cy:awake?498:502}); A('pupR',{r:pr,cx:awake?420:412+Math.sin(f/25)*4,cy:awake?494:500});
+  $('tired').setAttribute('opacity',awake?0:1);
+  A('brows',{transform:`translate(0,${awake?-34-spring*12:up*4})`});
+  A('mouth', awake
+    ? {d:`M314 588 q46 ${14} 92 0 q-6 ${56+spring*20} -46 ${58+spring*20} q-40 -2 -46 ${-58-spring*20} z`,fill:'#3a1420'}
+    : {d:`M322 596 q40 ${-14+up*10} 78 2`,fill:'none'});
+  // faíscas ao acordar
+  let s=''; if(awake&&w<26){const r=150+w*5; for(let i=0;i<8;i++){const a=i*Math.PI/4+0.3; const x=360+Math.cos(a)*r, y=540+Math.sin(a)*r*0.9;
+    s+=`<path d="M${x} ${y} l${Math.cos(a)*30} ${Math.sin(a)*30}" stroke="#e0a030" opacity="${1-w/26}"/>`;}}
+  $('spark').innerHTML=s;
+  // legenda
+  const c=$('cap'); c.textContent=awake?'DEPOIS DO CAFÉ':'ANTES DO CAFÉ'; c.setAttribute('fill',awake?'#8a1f4a':'#1d6a5c');
+  c.setAttribute('transform',`translate(360 190) scale(${1+(awake?spring*0.25:0)}) translate(-360 -190)`);
+};
+renderFrame(+(new URLSearchParams(location.search).get('f')||0));
+</script></body></html>
