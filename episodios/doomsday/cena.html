@@ -110,7 +110,7 @@ function head(n,title,sub,t,t0){
   return G(pop(t,t0),40,42,`<circle cx="40" cy="42" r="28" fill="${PUR}" stroke="${W}" stroke-width="4"/>`+T(40,54,34,'#fff',n))+
    (t>t0+0.25?T(80,44,title.length>17?24:28,W,title,'start')+(sub?T(80,70,16,YEL,sub,'start','letter-spacing="2"'):''):'');
 }
-const stamp=(t,t0,txt,x=228,y=190,sz=30,col=RED,rot=-7)=>{const s=slam(t,t0);if(!s)return'';const w=txt.length*sz*0.68+30;
+const stamp=(t,t0,txt,x=228,y=190,sz=30,col=RED,rot=-7)=>{const s=slam(t,t0);if(!s)return'';const w=txt.length*sz*0.72+44;
   return G(s,x,y,`<rect x="${x-w/2}" y="${y-sz}" width="${w}" height="${sz+22}" rx="6" stroke="${col}" stroke-width="5" fill="#31485a"/>`+T(x,y+2,sz,col,txt),rot)};
 function stick(x,y,h,col,t,t0,hat){const s=pop(t,t0);const r=h*0.2;
   return G(s,x,y,`<g stroke="${col}" stroke-width="4"><circle cx="${x}" cy="${y-h+r}" r="${r}" fill="#31485a"/><path d="M${x} ${y-h+2*r} v${h*0.35} M${x} ${y-h*0.25} l${-r} ${h*0.25} M${x} ${y-h*0.25} l${r} ${h*0.25} M${x-r*1.3} ${y-h*0.5} h${r*2.6}"/>${hat||''}</g>`)}
@@ -120,20 +120,20 @@ function screen(t){
   if(t<3.5){ s+=`<path d="M200 90 v80 l70 -40 z" fill="${W}" stroke="${W}"/>`; }
   else if(t<7.1){
     s+=G(pop(t,3.55),228,60,T(228,70,30,W,'O QUE ASSISTIR'))+G(pop(t,4.85),228,110,T(228,118,24,YEL,'ANTES DE'))+
-       G(pop(t,5.55),228,180,T(228,176,36,'#fff','VINGADORES')+T(228,222,40,GRN,'DOOMSDAY?'));
+       G(pop(t,5.55),228,180,T(228,174,34,'#fff','VINGADORES')+T(228,218,36,GRN,'DOOMSDAY?'));
   } else if(t<13.35){
     const n=Math.round(lerp(0,567,ease((t-7.6)/1.3)));
     s+=T(228,130,96,W,n+'h')+(t>8.7?T(228,180,22,YEL,'DE FILME E SÉRIE'):'');
     for(let i=0;i<9;i++){const p=pop(t,7.4+i*0.16);s+=G(p,30+i*50,232,`<rect x="${12+i*50}" y="${214-(i%3)*6}" width="40" height="26" rx="3" fill="${['#e0a030',GRN,'#c9a8f0'][i%3]}" stroke-width="3"/>`);}
     if(t>=10.7){ s+=draw('M90 40 L370 200 M370 40 L90 200',(t-10.7)/0.25,`stroke="${RED}" stroke-width="14"`)+
-      G(pop(t,11.0),228,130,`<rect x="108" y="86" width="240" height="80" rx="10" fill="${GRN}" stroke-width="4"/>`+T(228,146,54,INK,'CALMA!'),-5); }
+      G(pop(t,11.0),228,130,`<rect x="108" y="86" width="240" height="80" rx="10" fill="${GRN}" stroke-width="4"/>`+T(228,144,46,INK,'CALMA!'),-5); }
   } else if(t<19.05){
     s+=head('1','VINGADORES: ULTIMATO','',t,13.4);
     if(t>=14.1&&t<15.4) s+=M('ferro',228,246,1.55,t,14.15);
     if(t>=15.4){ const p=pop(t,15.5);
       s+=G(p,228,240,`<path d="M168 240 v-90 q0 -50 60 -50 q60 0 60 50 v90 z" fill="#8795a1" ${st}/>`+T(228,170,26,W,'R.I.P.')+T(228,204,15,W,'T. STARK')+
         `<path d="M120 240 h220" ${st}/><path d="M320 240 v-36" stroke="${GRN}" stroke-width="4"/><circle cx="320" cy="196" r="10" fill="${RED}" stroke-width="3"/><path d="M96 240 q-4 -40 24 -40 q28 0 24 40 z" fill="${RED}" stroke-width="3"/><path d="M106 240 v-18 q14 -8 28 0 v18 z" fill="${GOLD}" stroke-width="3"/><path d="M110 226 h8 M122 226 h8" stroke-width="3"/>`); }
-    if(t>=17.4) s+=G(pop(t,17.46),330,120,`<rect x="250" y="84" width="170" height="84" fill="${YEL}" stroke-width="3" stroke="${INK}"/>`+T(335,120,22,INK,'GUARDA')+T(335,150,24,RED,'ISSO!'),6);
+    if(t>=17.4) s+=G(pop(t,17.46),330,120,`<rect x="250" y="84" width="170" height="84" fill="${YEL}" stroke-width="3" stroke="${INK}"/>`+T(335,120,20,INK,'GUARDA')+T(335,148,22,RED,'ISSO!'),6);
   } else if(t<26.05){
     s+=head('2','LOKI','TEMPORADAS 1 E 2',t,19.1);
     s+=M('loki',52,252,1.0,t,20.0);
@@ -160,7 +160,7 @@ function screen(t){
   } else if(t<44.45){
     s+=head('★','X-MEN 1 E 2','BÔNUS',t,38.7);
     s+=draw('M150 100 L306 240',(t-39.7)/0.25,`stroke="${YEL}" stroke-width="22"`)+draw('M306 100 L150 240',(t-39.95)/0.25,`stroke="${YEL}" stroke-width="22"`);
-    s+=G(pop(t,41.1),380,96,`<rect x="320" y="70" width="120" height="50" rx="6" fill="${W}" stroke="${INK}" stroke-width="3"/>`+T(380,106,22,INK,'ANOS 2000'),8);
+    s+=G(pop(t,41.1),380,96,`<rect x="306" y="72" width="140" height="46" rx="6" fill="${W}" stroke="${INK}" stroke-width="3"/>`+T(376,102,17,INK,'ANOS 2000'),6);
     s+=M('wolv',64,250,1.1,t,40.3)+M('ciclope',396,250,1.1,t,40.6);
     s+=stamp(t,43.4,'VOLTARAM!',228,200,36,GRN,-8);
   } else if(t<45.85){

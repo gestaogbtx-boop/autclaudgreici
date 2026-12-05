@@ -27,17 +27,17 @@ function conteudo(t){
   else if(t<4.9){ const k=1-ease((t-4.75)/0.15);
     s+=G(k,0,0, T(0,-120,30,'#1d6a5c','EU SOU O','middle','letter-spacing="4"')+
       G(pop(t,1.5),0,-40,`<path d="M-210 -92 q210 -26 420 -4 l8 96 q-216 -22 -432 8 z" fill="#c9a8f0" stroke="none" opacity=".9"/>`+T(0,-12,104,INK,'LINKON'))+
-      G(pop(t,2.2),-110,80,`<rect x="-250" y="46" width="280" height="68" rx="10" fill="${GRN}" stroke-width="4"/><rect x="-236" y="62" width="14" height="14" fill="${INK}" stroke="none"/><rect x="-222" y="76" width="14" height="14" fill="${INK}" stroke="none"/><rect x="-236" y="90" width="14" height="14" fill="${INK}" stroke="none"/>`+T(-96,92,30,INK,'SER DIGITAL'),-3)+
-      G(pop(t,3.15),20,170,`<rect x="-230" y="136" width="500" height="68" rx="10" fill="${YEL}" stroke-width="4"/>`+T(20,182,28,INK,'COM MUITA PERSONALIDADE'),2)+
+      G(pop(t,2.2),-110,80,`<rect x="-250" y="46" width="280" height="68" rx="10" fill="${GRN}" stroke-width="4"/><rect x="-236" y="62" width="14" height="14" fill="${INK}" stroke="none"/><rect x="-222" y="76" width="14" height="14" fill="${INK}" stroke="none"/><rect x="-236" y="90" width="14" height="14" fill="${INK}" stroke="none"/>`+T(-96,90,26,INK,'SER DIGITAL'),-3)+
+      G(pop(t,3.15),20,170,`<rect x="-230" y="136" width="500" height="68" rx="10" fill="${YEL}" stroke-width="4"/>`+T(20,180,24,INK,'COM MUITA PERSONALIDADE'),2)+
       G(pop(t,3.6),250,60,`<path transform="translate(250 50) scale(1.2)" d="M0 -30 L8 -8 L30 -8 L12 6 L18 28 L0 14 L-18 28 L-12 6 L-30 -8 L-8 -8 Z" fill="${YEL}"/>`)+
       G(pop(t,3.75),-270,-60,`<path transform="translate(-270 -70) scale(.9)" d="M0 -30 L8 -8 L30 -8 L12 6 L18 28 L0 14 L-18 28 L-12 6 L-30 -8 L-8 -8 Z" fill="#c9a8f0"/>`)); }
   else if(t<7.5){ const k=1-ease((t-7.35)/0.15);
     s+=G(k,0,0, G(pop(t,5.0),0,-90,`<circle cx="0" cy="-90" r="96" fill="${PUR}"/><rect x="-21" y="-156" width="42" height="80" rx="21" fill="#fff"/><path d="M-12 -130 h14 M-12 -114 h14 M-12 -98 h14" stroke-width="3"/><path d="M-38 -100 q0 50 38 50 q38 0 38 -50 M0 -50 v26 M-24 -22 h48" stroke="#fff" stroke-width="8"/>`)+
       G(pop(t,5.3),0,100,`<path d="M-250 56 q250 -30 500 -4 l8 76 q-256 -24 -512 8 z" fill="#c9a8f0" stroke="none" opacity=".9"/>`+T(0,124,88,INK,'RABISCAST'))+
-      G(pop(t,6.4),-230,-110,`<path d="M-300 -150 h130 q14 0 14 14 v44 q0 14 -14 14 h-70 l-30 26 l4 -26 h-34 q-14 0 -14 -14 v-44 q0 -14 14 -14 z" fill="#fff" stroke-width="4"/>`+T(-235,-104,30,INK,'BLÁ BLÁ'),-6)+
-      G(pop(t,6.98),200,-120,`<path d="M130 -160 h140 q14 0 14 14 v44 q0 14 -14 14 h-40 l4 26 l-30 -26 h-74 q-14 0 -14 -14 v-44 q0 -14 14 -14 z" fill="${YEL}" stroke-width="4"/>`+T(200,-114,28,INK,"ALTOS PAPOS"),5)); }
+      G(pop(t,6.4),-230,-110,`<path d="M-300 -150 h130 q14 0 14 14 v44 q0 14 -14 14 h-70 l-30 26 l4 -26 h-34 q-14 0 -14 -14 v-44 q0 -14 14 -14 z" fill="#fff" stroke-width="4"/>`+T(-235,-106,22,INK,'BLÁ BLÁ'),-6)+
+      G(pop(t,6.98),200,-120,`<path d="M130 -160 h140 q14 0 14 14 v44 q0 14 -14 14 h-40 l4 26 l-30 -26 h-74 q-14 0 -14 -14 v-44 q0 -14 14 -14 z" fill="${YEL}" stroke-width="4"/>`+T(200,-116,18,INK,"ALTOS PAPOS"),5)); }
   else if(t<11.1){ const k=1-ease((t-10.95)/0.15);
-    const row=(y,col,ic,txt,t0,r)=>G(pop(t,t0),0,y,`<rect x="-250" y="${y-52}" width="500" height="104" rx="14" fill="${col}"/><g transform="translate(-180 ${y})">${ic}</g>`+T(40,y+14,40,INK,txt),r);
+    const row=(y,col,ic,txt,t0,r)=>G(pop(t,t0),0,y,`<rect x="-250" y="${y-52}" width="500" height="104" rx="14" fill="${col}"/><g transform="translate(-180 ${y})">${ic}</g>`+T(40,y+12,34,INK,txt),r);
     s+=G(k,0,0, row(-130,GRN,`<rect x="-34" y="-12" width="68" height="40" rx="4" fill="${INK}"/><path d="M-34 -30 l68 -10 v16 l-68 10 z" fill="#fff" stroke-width="3"/><path d="M-16 -32 l8 14 M6 -36 l8 14" stroke-width="4"/>`,'FILMES',7.54,-2)+
       row(0,YEL,`<rect x="-13" y="-36" width="26" height="46" rx="13" fill="#fff" stroke-width="4"/><path d="M-24 -6 q0 28 24 28 q24 0 24 -28 M0 22 v14 M-14 38 h28" stroke-width="5"/>`,'ENTREVISTAS',8.3,2)+
       row(130,'#ffc9c2',`<path d="M0 -36 L38 30 H-38 z" fill="${YEL}" stroke-width="4"/><path d="M0 -12 v20" stroke-width="6"/><circle cx="0" cy="20" r="3" fill="${INK}"/>`,'POLÊMICAS',9.46,-2)); }
@@ -46,7 +46,7 @@ function conteudo(t){
     s+=G(pop(t,TB+0.35),w/2-40,70,`<path transform="translate(${w/2-50} ${press<1?52:62}) rotate(-20)" d="M0 0 L0 54 L14 42 L24 64 L34 60 L24 38 L42 38 Z" fill="#fff" stroke-width="4"/>`);
     const ring=t>TBELL?Math.sin(t*26)*16*Math.exp(-(t-TBELL)*1.1):0;
     s+=G(pop(t,TBELL),-200,170,`<g transform="translate(-200 190) rotate(${ring} 0 -50)"><path d="M-44 26 q8 -10 8 -40 q0 -38 36 -38 q36 0 36 38 q0 30 8 40 z" fill="${YEL}"/><circle cx="0" cy="40" r="10" fill="${YEL}"/><path d="M0 -52 v-12"/></g><path d="M-262 150 q-14 20 -8 44 M-138 150 q14 20 8 44" stroke="${PUR}" stroke-width="5"/>`);
-    s+=G(pop(t,TNEXT),40,-170,`<rect x="-190" y="-206" width="460" height="72" rx="10" fill="${YEL}" stroke-width="4"/>`+T(40,-158,32,INK,'PRÓXIMO RABISCO')+`<path d="M-150 -118 q30 -20 60 0 t60 0 t60 0 t60 0 t60 0 t60 0" stroke="${PUR}" stroke-width="6"/>`,-3);
+    s+=G(pop(t,TNEXT),40,-170,`<rect x="-190" y="-206" width="460" height="72" rx="10" fill="${YEL}" stroke-width="4"/>`+T(40,-160,28,INK,'PRÓXIMO RABISCO')+`<path d="M-150 -118 q30 -20 60 0 t60 0 t60 0 t60 0 t60 0 t60 0" stroke="${PUR}" stroke-width="6"/>`,-3);
   }
   return `<g transform="translate(${C[0]} ${C[1]}) scale(${C[2]})">${s}</g>`;
 }
