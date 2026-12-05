@@ -56,7 +56,7 @@ def svg(corpo, texto):
 <rect width="720" height="1280" filter="url(#paper)" style="mix-blend-mode:multiply"/></svg>'''
 
 ficha = svg(f'<rect x="-20" y="976" width="760" height="330" fill="url(#floor)" opacity=".85" stroke="none"/><path d="M-20 976 H740" stroke-width="4"/>' + personagem(),
-            f'<text x="360" y="180" font-size="52" letter-spacing="4" fill="{DPURPLE}">RABISCAST</text><text x="360" y="230" font-size="24" letter-spacing="3" fill="#1d6a5c">O APRESENTADOR</text>')
+            f'<text x="360" y="180" font-size="52" letter-spacing="4" fill="{DPURPLE}">RABISCAST</text><text x="360" y="230" font-size="24" letter-spacing="3" fill="#1d6a5c">LINKON, O APRESENTADOR</text>')
 
 tv = f'''<rect x="150" y="48" width="420" height="58" fill="#fff6b8" transform="rotate(-2 360 77)" stroke-width="3"/><rect x="130" y="40" width="60" height="24" fill="#d9c7f2" opacity=".8" stroke="none" transform="rotate(-28 160 52)"/><rect x="530" y="40" width="60" height="24" fill="#d9c7f2" opacity=".8" stroke="none" transform="rotate(24 560 52)"/>
 <path d="M300 110 l60 44 l60 -44" stroke-width="4"/>
