@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1280" width="720" height="1280">
+  <defs>
+    <filter id="wob" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="9"/>
+    </filter>
+    <filter id="paper" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="3"/>
+      <feColorMatrix values="0 0 0 0 0.35  0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0.22 0"/>
+    </filter>
+    <filter id="blot" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="3" seed="11"/>
+      <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 0.9  0 0 0 0.9 -0.35"/>
+    </filter>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ead9a6"/><stop offset="1" stop-color="#e3c98a"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="720" height="1280" fill="#efecdf"/>
+
+  <g filter="url(#wob)" stroke="#1b1b1b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <!-- chão -->
+    <rect x="-20" y="930" width="760" height="380" fill="url(#floor)" stroke="none"/>
+    <path d="M-20 930 H740" stroke-width="4"/>
+
+    <!-- pernas -->
+    <path d="M325 850 L318 960 M395 850 L402 960" />
+    <path d="M318 960 q-34 -6 -40 14 q22 8 44 2 z" fill="#3d4a8f"/>
+    <path d="M402 960 q34 -6 40 14 q-22 8 -44 2 z" fill="#3d4a8f"/>
+
+    <!-- corpo -->
+    <path d="M290 690 q-14 90 4 165 q66 22 132 0 q18 -75 4 -165 z" fill="#c8383a"/>
+    <path d="M296 835 q64 20 128 0" />
+    <path d="M360 700 v40" stroke-width="3"/>
+
+    <!-- braço esquerdo caído -->
+    <path d="M294 715 q-52 40 -40 118" />
+    <circle cx="254" cy="842" r="13" fill="#f5e6d2"/>
+
+    <!-- braço direito segurando caneca -->
+    <path d="M426 715 q60 20 74 62" />
+    <path d="M478 772 h70 l-8 78 h-54 z" fill="#4fb8a8"/>
+    <path d="M546 788 q34 4 26 30 q-8 20 -30 14" />
+    <circle cx="500" cy="792" r="13" fill="#f5e6d2"/>
+    <!-- vapor -->
+    <path d="M498 750 q-16 -22 0 -42 q16 -20 0 -42 M528 752 q-14 -18 0 -34 q14 -16 2 -34" stroke-width="3.5" stroke="#555"/>
+
+    <g transform="translate(0,48)">
+    <!-- cabelo de trás -->
+    <g fill="#ffffff">
+      <circle cx="222" cy="430" r="52"/><circle cx="262" cy="350" r="58"/>
+      <circle cx="340" cy="306" r="62"/><circle cx="430" cy="320" r="58"/>
+      <circle cx="492" cy="390" r="54"/><circle cx="508" cy="468" r="40"/>
+    </g>
+
+    <!-- cabeça -->
+    <path d="M214 500 q-6 -150 146 -152 q150 2 148 150 q-4 150 -148 152 q-140 -2 -146 -150 z" fill="#f5e6d2"/>
+
+    <!-- franja -->
+    <path d="M232 418 q40 -78 118 -46 q-52 26 -60 62 q-30 -28 -58 -16 z" fill="#ffffff"/>
+    <path d="M350 372 q76 -34 138 50 q-46 -20 -78 4 q-12 -36 -60 -54 z" fill="#ffffff"/>
+    <path d="M300 372 q18 -18 40 -8 M410 366 q26 4 34 26" stroke-width="3"/>
+
+    <!-- olhos -->
+    <circle cx="292" cy="498" r="38" fill="#fff"/>
+    <circle cx="420" cy="494" r="42" fill="#fff"/>
+    <circle cx="300" cy="502" r="6" fill="#1b1b1b"/>
+    <circle cx="412" cy="500" r="6" fill="#1b1b1b"/>
+    <!-- pálpebras cansadas e olheiras -->
+    <path d="M256 484 q36 -16 72 2 M380 478 q40 -16 82 4" stroke-width="4"/>
+    <path d="M266 548 q26 12 52 0 M392 550 q28 12 58 0" stroke-width="3"/>
+    <path d="M274 560 q18 8 36 0 M402 562 q20 8 40 0" stroke-width="2.5"/>
+    <!-- sobrancelhas -->
+    <path d="M254 440 q34 -14 66 2 M388 434 q38 -18 78 6" stroke-width="5"/>
+    <!-- nariz e boca -->
+    <path d="M352 520 q-14 30 10 34" stroke-width="4"/>
+    <path d="M322 596 q40 -14 78 2" />
+    <path d="M330 612 q30 6 58 0" stroke-width="2.5"/>
+    <!-- bochecha -->
+    <path d="M232 574 l10 8 M244 568 l10 8 M470 574 l10 8 M482 568 l10 8" stroke="#d88" stroke-width="3"/>
+    </g>
+  </g>
+
+  <!-- legenda -->
+  <g font-family="'Comic Sans MS','Comic Neue','Chalkboard SE',sans-serif" font-weight="700" text-anchor="middle" filter="url(#wob)">
+    <text x="360" y="200" font-size="34" letter-spacing="3" fill="#1d6a5c">EU ANTES DO CAFÉ</text>
+    <text x="360" y="1110" font-size="26" letter-spacing="2" fill="#8a1f4a">(E DEPOIS TAMBÉM)</text>
+  </g>
+
+  <!-- textura de papel e manchas de aquarela -->
+  <rect width="720" height="1280" filter="url(#blot)" opacity="0.18" style="mix-blend-mode:soft-light"/>
+  <rect width="720" height="1280" filter="url(#paper)" style="mix-blend-mode:multiply"/>
+</svg>
