@@ -34,4 +34,5 @@ banner = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2560 1440" wid
 <text x="1720" y="556" font-size="30" letter-spacing="2" fill="{DPURPLE}">CLICA AQUI</text>
 </g>
 <rect width="2560" height="1440" filter="url(#paper)" style="mix-blend-mode:multiply"/></svg>'''
-open('../canal/perfil.svg', 'w').write(perfil); open('../canal/banner.svg', 'w').write(banner)
+if __name__ == '__main__':
+    open('../canal/perfil.svg', 'w').write(perfil); open('../canal/banner.svg', 'w').write(banner)
