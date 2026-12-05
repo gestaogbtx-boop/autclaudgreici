@@ -1,9 +1,10 @@
-# Gera a ficha do apresentador do Linkoncast e o cenário da mesa com a TV.
+# Gera a ficha do apresentador do Rabiscast e o cenário da mesa com a TV.
 DEFS = '''<defs>
 <filter id="wob" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="7"/></filter>
 <filter id="paper" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="3"/><feColorMatrix values="0 0 0 0 0.35  0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0.22 0"/></filter>
 <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ead9a6"/><stop offset="1" stop-color="#e3c98a"/></linearGradient>
 </defs>'''
+PAUTA = ''.join(f'<path d="M-10 {y} H730" stroke="#a9c4dc" stroke-width="2"/>' for y in range(60,1280,46)) + '<path d="M64 -10 V1290" stroke="#e08a8a" stroke-width="3"/>'
 SKIN, PURPLE, DPURPLE, INK = '#e9b98f', '#7b3fc4', '#5a2a9c', '#1b1b1b'
 
 def personagem(pernas=True, aceno=True):
@@ -48,21 +49,23 @@ def personagem(pernas=True, aceno=True):
 
 def svg(corpo, texto):
     return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1280" width="720" height="1280">{DEFS}
-<rect width="720" height="1280" fill="#efecdf"/>
+<rect width="720" height="1280" fill="#f3f0e4"/>
+<g filter="url(#wob)" fill="none">{PAUTA}</g>
 <g filter="url(#wob)" stroke="{INK}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none">{corpo}</g>
-<g font-family="'Comic Sans MS','Comic Neue',sans-serif" font-weight="700" text-anchor="middle" filter="url(#wob)">{texto}</g>
+<g font-family="'Inter Display','Inter',sans-serif" font-weight="900" text-anchor="middle" filter="url(#wob)">{texto}</g>
 <rect width="720" height="1280" filter="url(#paper)" style="mix-blend-mode:multiply"/></svg>'''
 
-ficha = svg(f'<rect x="-20" y="976" width="760" height="330" fill="url(#floor)" stroke="none"/><path d="M-20 976 H740" stroke-width="4"/>' + personagem(),
-            f'<text x="360" y="180" font-size="52" letter-spacing="4" fill="{DPURPLE}">LINKONCAST</text><text x="360" y="230" font-size="24" letter-spacing="3" fill="#1d6a5c">O APRESENTADOR</text>')
+ficha = svg(f'<rect x="-20" y="976" width="760" height="330" fill="url(#floor)" opacity=".85" stroke="none"/><path d="M-20 976 H740" stroke-width="4"/>' + personagem(),
+            f'<text x="360" y="180" font-size="52" letter-spacing="4" fill="{DPURPLE}">RABISCAST</text><text x="360" y="230" font-size="24" letter-spacing="3" fill="#1d6a5c">O APRESENTADOR</text>')
 
-tv = f'''<path d="M300 110 l60 44 l60 -44" stroke-width="4"/>
+tv = f'''<rect x="150" y="48" width="420" height="58" fill="#fff6b8" transform="rotate(-2 360 77)" stroke-width="3"/><rect x="130" y="40" width="60" height="24" fill="#d9c7f2" opacity=".8" stroke="none" transform="rotate(-28 160 52)"/><rect x="530" y="40" width="60" height="24" fill="#d9c7f2" opacity=".8" stroke="none" transform="rotate(24 560 52)"/>
+<path d="M300 110 l60 44 l60 -44" stroke-width="4"/>
 <rect x="110" y="150" width="500" height="300" rx="18" fill="#2a2a2e"/>
 <rect x="132" y="170" width="456" height="260" rx="8" fill="#31485a"/>
 <path d="M150 190 l60 0 M150 206 l30 0" stroke="#5f7d92" stroke-width="4"/>
 <path d="M330 260 v80 l70 -40 z" fill="#fff" stroke-width="4"/>
 <circle cx="580" cy="440" r="4" fill="#e04848" stroke="none"/>'''
-mesa = f'''<rect x="-20" y="1180" width="760" height="120" fill="url(#floor)" stroke="none"/><path d="M-20 1180 H740" stroke-width="4"/>
+mesa = f'''<rect x="-20" y="1180" width="760" height="120" fill="url(#floor)" opacity=".85" stroke="none"/><path d="M-20 1180 H740" stroke-width="4"/>
 <rect x="60" y="930" width="600" height="250" fill="#c9965c"/>
 <rect x="40" y="890" width="640" height="44" rx="6" fill="#a8733f"/>
 <path d="M90 980 h540 M90 1130 h540" stroke="#a8733f" stroke-width="3"/>
@@ -76,5 +79,14 @@ mesa = f'''<rect x="-20" y="1180" width="760" height="120" fill="url(#floor)" st
 <path d="M120 840 h56 l-6 50 h-44 z" fill="#4fb8a8"/><path d="M176 850 q26 4 20 22 q-6 14 -24 10"/>
 <path d="M140 826 q-10 -14 0 -26 M158 826 q-10 -12 2 -24" stroke="#555" stroke-width="3"/>'''
 cena = svg(tv + f'<g transform="translate(90,300) scale(.75)">{personagem(pernas=False)}</g>' + mesa,
-           f'<text x="360" y="90" font-size="30" letter-spacing="3" fill="#8a1f4a">NO EPISÓDIO DE HOJE</text><text x="360" y="1058" font-size="30" letter-spacing="3" fill="#fff">LINKONCAST</text>')
+           f'<text x="360" y="88" font-size="28" letter-spacing="2" fill="#8a1f4a" transform="rotate(-2 360 77)">NO EPISÓDIO DE HOJE</text><text x="360" y="1058" font-size="30" letter-spacing="3" fill="#fff">RABISCAST</text>')
+logo = svg(f'''<path d="M110 700 q250 -40 500 -6 l6 70 q-256 -30 -508 8 z" fill="#c9a8f0" stroke="none" opacity=".85"/>
+<circle cx="360" cy="400" r="190" fill="{PURPLE}"/>
+<rect x="318" y="270" width="84" height="160" rx="42" fill="#fff"/>
+<path d="M334 320 h30 M334 350 h30 M334 380 h30" stroke-width="4"/>
+<path d="M282 380 q0 100 78 100 q78 0 78 -100 M360 480 v56 M310 540 h100" stroke="#fff" stroke-width="16"/>
+<path d="M560 250 l26 -30 M590 300 l40 -10 M150 250 l-26 -30 M124 300 l-40 -10" stroke="{PURPLE}" stroke-width="7"/>
+<path d="M150 800 q30 -24 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0" stroke="{PURPLE}" stroke-width="6"/>''',
+ f'<text x="360" y="752" font-size="92" letter-spacing="2" fill="{INK}">RABISCAST</text><text x="360" y="880" font-size="26" letter-spacing="4" fill="#1d6a5c">FILMES · ENTREVISTAS · POLÊMICAS</text>')
+open('logo-rabiscast.svg','w').write(logo)
 open('apresentador-ficha.svg','w').write(ficha); open('cenario-mesa.svg','w').write(cena)
