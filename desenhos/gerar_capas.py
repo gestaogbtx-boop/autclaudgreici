@@ -44,12 +44,13 @@ def vertical(yt):
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1280" width="720" height="1280">{DEFS}{EXTRA}{corpo}</svg>'
 def horizontal_yt():
     corpo = f'''<rect width="1280" height="720" fill="#f3f0e4"/><g filter="url(#wob)" fill="none">{pauta(1280, 720, 46, 64)}</g>
-<g {G}>{estrela(110, 110, 1.4, '#ffe27a')}{estrela(1200, 620, 1.4, '#ffe27a')}{estrela(560, 110, 1.0, '#c9a8f0')}<circle cx="1190" cy="90" r="20" fill="#49c58f"/>
-<g transform="translate(0,20) scale(.8)">{personagem(pernas=False, aceno=True)}</g>
-<path d="M610 96 q250 -26 500 -4 l8 164 q-258 -30 -516 10 z" fill="#c9a8f0" stroke="none" opacity=".85"/>
-{logo_yt(860, 410, 0.8)}{pill(860, 620, 360, 'INSCREVA-SE', '#d8433f', 40)}{sino(600, 626)}{cursor(1010, 640)}</g>
-<g {FONT} text-anchor="middle" filter="url(#wob)"><text x="860" y="70" font-size="26" fill="#1d6a5c" letter-spacing="4">CURTIU O RABISCO?</text><text x="860" y="162" font-size="60" fill="{INK}">SE INSCREVE</text><text x="860" y="236" font-size="60" fill="{INK}">NO CANAL!</text></g>
+<g {G}>{estrela(90, 110, 1.3, '#ffe27a')}{estrela(1210, 400, 1.2, '#ffe27a')}{estrela(640, 330, 1.0, '#c9a8f0')}<circle cx="1190" cy="90" r="18" fill="#49c58f"/><circle cx="90" cy="640" r="14" fill="#d8433f"/>
+<g transform="translate(162,30) scale(.55)">{personagem(pernas=False, aceno=True)}</g>{mesa_frente(360, 498)}
+<path d="M690 110 q210 -24 420 -2 l8 170 q-216 -26 -436 8 z" fill="#c9a8f0" stroke="none" opacity=".85"/>
+{logo_yt(900, 430, 0.62)}{pill(930, 600, 360, 'INSCREVA-SE', '#d8433f', 40)}{sino(690, 606)}{cursor(1090, 620)}</g>
+<g {FONT} text-anchor="middle" filter="url(#wob)"><text x="900" y="95" font-size="26" fill="#1d6a5c" letter-spacing="4">CURTIU O RABISCO?</text><text x="900" y="190" font-size="62" fill="{INK}">SE INSCREVE</text><text x="900" y="262" font-size="62" fill="{INK}">NO CANAL!</text></g>
 <rect width="1280" height="720" filter="url(#paper)" style="mix-blend-mode:multiply"/>'''
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">{DEFS}{EXTRA}{corpo}</svg>'
 D = '../capas/'
 open(D+'capa-youtube-vertical.svg','w').write(vertical(True)); open(D+'capa-instagram-vertical.svg','w').write(vertical(False))
+open(D+'capa-youtube-horizontal.svg','w').write(horizontal_yt())
