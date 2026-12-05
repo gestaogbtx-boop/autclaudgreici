@@ -17,19 +17,22 @@ cursor = lambda x, y: f'<path transform="translate({x} {y}) rotate(-20)" d="M0 0
 def pill(x, y, w, txt, col, sz=44):
     return f'<rect x="{x-w/2}" y="{y-44}" width="{w}" height="88" rx="22" fill="{col}"/><text {FONT} x="{x}" y="{y+sz*0.36}" font-size="{sz}" fill="#fff" stroke="none" text-anchor="middle" letter-spacing="1">{txt}</text>'
 def vertical(yt):
-    chave = 'INSCREVA-SE' if yt else 'SEGUE NO INSTAGRAM'
-    logo = logo_yt(360, 520, 0.95) if yt else logo_ig(360, 510, 0.95)
-    botao = pill(400, 790, 360, 'INSCREVA-SE', '#d8433f', 42) + sino(130, 796) + cursor(560, 810) if yt else pill(360, 790, 360, 'SEGUIR', '#d6249f') + f'<text {FONT} x="360" y="716" font-size="34" fill="#7b3fc4" stroke="none" text-anchor="middle" letter-spacing="1">@rabiscast</text>' + cursor(500, 810)
+    # tudo na faixa central segura (y ~200-1090) e centrado em x=360, pois o feed corta o topo e a base
+    logo = logo_yt(360, 470, 0.72) if yt else logo_ig(360, 455, 0.68)
+    if yt:
+        botao = pill(400, 650, 340, 'INSCREVA-SE', '#d8433f', 38) + sino(150, 656) + cursor(540, 668)
+    else:
+        botao = f'<text {FONT} x="360" y="604" font-size="36" fill="#7b3fc4" stroke="none" text-anchor="middle" letter-spacing="1">@rabiscastoficial</text>' + pill(360, 680, 340, 'SEGUIR', '#d6249f', 40) + cursor(490, 698)
     titulo1 = 'SE INSCREVE' if yt else 'SEGUE O'
     titulo2 = 'NO CANAL!' if yt else 'RABISCAST!'
     corpo = f'''<rect width="720" height="1280" fill="#f3f0e4"/><g filter="url(#wob)" fill="none">{pauta(720, 1280, 46, 64)}</g>
-<g {G}>{estrela(120, 470, 1.3, '#ffe27a')}{estrela(610, 440, 1.2, '#c9a8f0')}{estrela(630, 960, 1.4, '#ffe27a')}{estrela(90, 1000, 1.0, '#c9a8f0')}
-<circle cx="640" cy="140" r="20" fill="#49c58f"/><circle cx="80" cy="150" r="16" fill="#d8433f"/>
-<path d="M130 210 q230 -34 460 -4 l8 138 q-236 -26 -476 10 z" fill="#c9a8f0" stroke="none" opacity=".85"/>
+<g {G}>{estrela(80, 560, 1.2, '#ffe27a')}{estrela(640, 540, 1.2, '#c9a8f0')}{estrela(650, 900, 1.3, '#ffe27a')}{estrela(70, 930, 1.0, '#c9a8f0')}
+<circle cx="640" cy="215" r="16" fill="#49c58f"/><circle cx="80" cy="220" r="13" fill="#d8433f"/>
+<path d="M110 232 q250 -28 500 -2 l8 152 q-256 -24 -516 8 z" fill="#c9a8f0" stroke="none" opacity=".85"/>
 {logo}{botao}
-<g transform="translate(101,680) scale(.72)">{personagem(pernas=False, aceno=True)}</g></g>
-<g {FONT} text-anchor="middle" filter="url(#wob)"><text x="360" y="172" font-size="28" fill="#1d6a5c" letter-spacing="4">CURTIU O RABISCO?</text>
-<text x="360" y="262" font-size="60" fill="{INK}">{titulo1}</text><text x="360" y="332" font-size="60" fill="{INK}">{titulo2}</text></g>
+<g transform="translate(187,720) scale(.48)">{personagem(pernas=False, aceno=True)}</g></g>
+<g {FONT} text-anchor="middle" filter="url(#wob)"><text x="360" y="224" font-size="26" fill="#1d6a5c" letter-spacing="4">CURTIU O RABISCO?</text>
+<text x="360" y="296" font-size="54" fill="{INK}">{titulo1}</text><text x="360" y="352" font-size="54" fill="{INK}">{titulo2}</text></g>
 <rect width="720" height="1280" filter="url(#paper)" style="mix-blend-mode:multiply"/>'''
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 1280" width="720" height="1280">{DEFS}{EXTRA}{corpo}</svg>'
 def horizontal_yt():
@@ -42,4 +45,4 @@ def horizontal_yt():
 <rect width="1280" height="720" filter="url(#paper)" style="mix-blend-mode:multiply"/>'''
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">{DEFS}{EXTRA}{corpo}</svg>'
 D = '../capas/'
-open(D+'capa-youtube-vertical.svg','w').write(vertical(True)); open(D+'capa-instagram-vertical.svg','w').write(vertical(False)); open(D+'capa-youtube-horizontal.svg','w').write(horizontal_yt())
+open(D+'capa-youtube-vertical.svg','w').write(vertical(True)); open(D+'capa-instagram-vertical.svg','w').write(vertical(False))
