@@ -1,0 +1,66 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;background:#f3f0e4">
+<svg id="s" xmlns="http://www.w3.org/2000/svg" style="display:block">
+<defs>
+<filter id="wob" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5"/></filter>
+<filter id="paper" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="3"/><feColorMatrix values="0 0 0 0 0.35  0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0.22 0"/></filter>
+<filter id="sticker" x="-25%" y="-25%" width="150%" height="150%">
+ <feMorphology in="SourceAlpha" operator="dilate" radius="9" result="d"/><feFlood flood-color="#fff" result="f"/><feComposite in="f" in2="d" operator="in" result="w"/>
+ <feGaussianBlur in="d" stdDeviation="4" result="sh"/><feOffset in="sh" dx="5" dy="7" result="sho"/><feFlood flood-color="#000" flood-opacity=".28"/><feComposite in2="sho" operator="in" result="shadow"/>
+ <feMerge><feMergeNode in="shadow"/><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feGaussianBlur in="SourceAlpha" stdDeviation="3"/><feOffset dx="4" dy="6"/><feComponentTransfer><feFuncA type="linear" slope=".3"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="2" fill="#000" opacity=".2"/></pattern>
+<pattern id="dotsL" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="3.2" fill="#7b3fc4" opacity=".35"/></pattern>
+</defs>
+<rect id="bg" fill="#f3f0e4"/><g id="root" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" font-family="'Inter Display','Inter',sans-serif" font-weight="900"></g><image id="tex" style="mix-blend-mode:multiply"/>
+</svg>
+<script src="../comum.js"></script><script src="../personagens.js"></script>
+<script>
+const Q=new URLSearchParams(location.search), H=Q.get('fmt')==='h', W_=H?1280:720, H_=H?720:1280, S=document.getElementById('s');
+S.setAttribute('viewBox',`0 0 ${W_} ${H_}`);S.setAttribute('width',W_);S.setAttribute('height',H_);
+for(const k of ['bg']){const e=document.getElementById(k);e.setAttribute('width',W_);e.setAttribute('height',H_);}
+const tx=document.getElementById('tex');tx.setAttribute('width',W_);tx.setAttribute('height',H_);tx.setAttribute('href','paper-'+(H?'h':'v')+'.png');
+if(Q.get('paper')) S.innerHTML='<defs>'+document.querySelector('defs').innerHTML+`</defs><rect width="${W_}" height="${H_}" fill="#fff"/><rect width="${W_}" height="${H_}" filter="url(#paper)"/>`;
+// papel rasgado: retângulo com borda serrilhada irregular
+const rasgo=(x,y,w,h,fill,rot=0,seed=1)=>{let r=seed*9301,rn=()=>(r=(r*9301+49297)%233280)/233280,d=`M${x} ${y}`;
+  for(let i=1;i<=14;i++)d+=` L${(x+w*i/14).toFixed(1)} ${(y+(rn()-.5)*7).toFixed(1)}`;
+  for(let i=1;i<=4;i++)d+=` L${(x+w+(rn()-.5)*6).toFixed(1)} ${(y+h*i/4).toFixed(1)}`;
+  for(let i=13;i>=0;i--)d+=` L${(x+w*i/14).toFixed(1)} ${(y+h+(rn()-.5)*7).toFixed(1)}`;
+  for(let i=3;i>=1;i--)d+=` L${(x+(rn()-.5)*6).toFixed(1)} ${(y+h*i/4).toFixed(1)}`;
+  return `<g transform="rotate(${rot} ${x+w/2} ${y+h/2})" filter="url(#shadow)"><path d="${d} z" fill="${fill}" stroke="none"/></g>`};
+const fita=(x,y,rot,c='#d9c7f2')=>`<rect x="${x-34}" y="${y-12}" width="68" height="24" fill="${c}" opacity=".85" stroke="none" transform="rotate(${rot} ${x} ${y})"/>`;
+const estrela=(x,y,s,c)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 -30 L8 -8 L30 -8 L12 6 L18 28 L0 14 L-18 28 L-12 6 L-30 -8 L-8 -8 Z" fill="${c}"/>`;
+const explosao=(x,y,r,c)=>{let d='';for(let i=0;i<24;i++){const a=i/24*2*Math.PI,rr=i%2?r*0.72:r;d+=(i?'L':'M')+(x+rr*Math.cos(a)).toFixed(1)+' '+(y+rr*Math.sin(a)).toFixed(1)}return `<path d="${d}z" fill="${c}"/>`};
+const TX=(x,y,sz,fill,str,ex='')=>`<text x="${x}" y="${y}" font-size="${sz}" fill="${fill}" stroke="none" text-anchor="middle" ${ex}>${str}</text>`;
+const sticker=(inner)=>`<g filter="url(#sticker)">${inner}</g>`;
+const ch=(n,x,y,sc)=>sticker(`<g transform="translate(${x} ${y}) scale(${sc})" stroke-width="3">${CH[n](5)}</g>`);
+function pagina(){
+  let s=`<g fill="none">${PAUTA}</g>`;
+  if(!H){
+    // faixa de pontinhos + círculo atrás dos personagens
+    s+=`<circle cx="360" cy="880" r="300" fill="#d9c7f2" stroke="none"/><circle cx="360" cy="880" r="300" fill="url(#dotsL)" stroke="none"/>`;
+    s+=`<g filter="url(#wob)">${estrela(70,640,1.5,YEL)}${estrela(660,700,1.2,'#c9a8f0')}${estrela(640,1010,1.3,YEL)}${estrela(60,1060,1.0,'#c9a8f0')}<circle cx="650" cy="90" r="18" fill="${GRN}"/><circle cx="60" cy="110" r="14" fill="${RED}"/></g>`;
+    s+=`<g filter="url(#wob)">`+ch('reed',120,1030,1.9)+ch('yelena',600,1030,1.9)+ch('ferro',150,1250,2.5)+ch('loki',570,1250,2.5)+`</g>`;
+    s+=`<g filter="url(#wob)">`+explosao(360,740,120,YEL)+TX(360,770,100,INK,'?')+`</g>`+`<g filter="url(#wob)">`+ch('destino',360,1255,3.4)+`</g>`;
+    // título em recortes de papel
+    s+=rasgo(150,60,420,56,'#fff',-2,3)+fita(160,64,-30)+fita(560,58,24);
+    s+=`<g filter="url(#wob)">${TX(360,100,28,'#1d6a5c','RESUMÃO RABISCADO','letter-spacing="3" transform="rotate(-2 360 88)"')}</g>`;
+    s+=rasgo(70,140,580,70,'#ffe27a',2,5)+`<g filter="url(#wob)">${TX(360,190,38,INK,'O QUE ASSISTIR ANTES DE','transform="rotate(2 360 175)"')}</g>`;
+    s+=rasgo(40,240,640,120,PUR,-2,7)+fita(70,246,-26,'#fff6b8')+fita(650,352,-24,'#fff6b8')+`<g filter="url(#wob)">${TX(360,328,72,'#fff','VINGADORES','transform="rotate(-2 360 300)"')}</g>`;
+    s+=rasgo(90,380,540,130,RED,2,9)+fita(620,386,26,'#fff6b8')+`<g filter="url(#wob)">${TX(360,478,82,'#fff','DOOMSDAY','transform="rotate(2 360 450)"')}</g>`;
+    s+=`<g filter="url(#wob)">`+`<path d="M110 540 q250 -24 500 0" stroke="${PUR}" stroke-width="7" stroke-dasharray="1 14"/></g>`;
+    // linkon no cantinho
+  } else {
+    s+=`<circle cx="930" cy="400" r="330" fill="#d9c7f2" stroke="none"/><circle cx="930" cy="400" r="330" fill="url(#dotsL)" stroke="none"/>`;
+    s+=`<g filter="url(#wob)">${estrela(70,110,1.5,YEL)}${estrela(560,640,1.3,'#c9a8f0')}${estrela(1220,90,1.2,YEL)}<circle cx="600" cy="90" r="16" fill="${GRN}"/></g>`;
+    s+=`<g filter="url(#wob)">`+ch('reed',700,470,1.9)+ch('yelena',1180,470,1.9)+ch('ferro',740,700,2.3)+ch('loki',1150,700,2.3)+explosao(930,200,100,YEL)+TX(930,228,84,INK,'?')+ch('destino',945,705,3.1)+`</g>`;
+    s+=rasgo(40,50,440,50,'#fff',-2,3)+fita(50,54,-30)+`<g filter="url(#wob)">${TX(260,87,26,'#1d6a5c','RESUMÃO RABISCADO','letter-spacing="3"')}</g>`;
+    s+=rasgo(30,130,520,80,'#ffe27a',2,5)+`<g filter="url(#wob)">${TX(290,184,33,INK,'O QUE ASSISTIR ANTES DE','transform="rotate(1 290 175)"')}</g>`;
+    s+=rasgo(20,240,600,130,PUR,-2,7)+fita(50,246,-26,'#fff6b8')+`<g filter="url(#wob)">${TX(320,338,74,'#fff','VINGADORES','transform="rotate(-2 320 320)"')}</g>`;
+    s+=rasgo(40,400,540,140,RED,2,9)+fita(560,406,26,'#fff6b8')+`<g filter="url(#wob)">${TX(310,500,84,'#fff','DOOMSDAY','transform="rotate(2 310 480)"')}</g>`;
+    s+=`<g filter="url(#sticker)"><g transform="translate(40 410) scale(.42)" stroke-width="5">${linkon({mouth:.6,hr:[548,650]})}</g></g>`;
+  }
+  return s;
+}
+window.ready=Promise.resolve();
+document.getElementById('root').innerHTML=pagina();
+</script></body></html>
