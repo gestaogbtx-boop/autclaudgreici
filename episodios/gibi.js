@@ -2,7 +2,11 @@
 const POPS=new Set(); const P=(t,t0)=>{if(t>=t0)POPS.add(+t0.toFixed(2));return pop(t,t0)};
 const SW=720,SH=1280, PG=[30,168,660,640], PGF=[30,168,660,880];   // página (modo andando) e página cheia (modo quadro)
 const rnd=(i,k=0)=>{const x=Math.sin(i*12.9898+k*78.233)*43758.5453;return x-Math.floor(x)};
-const fit=(txt,maxW,sz)=>Math.min(sz,maxW/(txt.length*0.7));
+const _cv=document.createElement('canvas').getContext('2d');
+const tw=(str,z)=>{_cv.font=`900 ${z}px "Inter Display","Inter",sans-serif`;return _cv.measureText(str).width};
+const fit=(txt,maxW,sz,extra=0)=>{const w=tw(txt,sz)+extra*sz;return w>maxW?sz*maxW/w:sz};
+let CURW=660,CURH=640; const clampv=(v,a,b)=>Math.max(a,Math.min(b,v));
+const SL=(t,t0)=>t<t0?0:1+0.22*Math.max(0,1-(t-t0)/0.12);
 // ---------- fundos de gibi/mangá ----------
 function bgFx(kind,col,W,H,t){
   const cx=W/2,cy=H/2,R=Math.hypot(W,H);let s=`<rect x="-4" y="-4" width="${W+8}" height="${H+8}" fill="${col}" stroke="none"/>`;
@@ -18,10 +22,13 @@ function bgFx(kind,col,W,H,t){
 }
 // ---------- elementos ----------
 const K=(n,x,y,sc,t,t0,flip=1)=>G(P(t,t0),x,y,`<g transform="translate(${x} ${y+Math.sin(t*4+x)*2}) scale(${sc*flip} ${sc})" stroke-width="3">${CH[n](t)}</g>`);
-const CAP=(t,t0,txt,x,y,maxW=300,col='#ffe27a',sz=17)=>{const z=fit(txt,maxW-16,sz),w=txt.length*z*0.7+22;return G(P(t,t0),x,y,`<rect x="${x}" y="${y}" width="${w}" height="${z+16}" fill="${col}" stroke-width="3.5"/>`+T(x+11,y+z+4,z,INK,txt,'start'))};
-const SFX=(t,t0,txt,x,y,sz=60,rot=-8,col=RED,maxW=330)=>{const z=fit(txt,maxW,sz);return G(slam(t,t0),x,y,`<g transform="rotate(${rot} ${x} ${y})"><text x="${x}" y="${y}" font-size="${z}" text-anchor="middle" stroke="${INK}" stroke-width="${z*0.3}" stroke-linejoin="round" fill="${INK}">${txt}</text><text x="${x}" y="${y}" font-size="${z}" text-anchor="middle" stroke="#fff" stroke-width="${z*0.12}" stroke-linejoin="round" fill="${col}">${txt}</text></g>`)};
+const CAP=(t,t0,txt,x,y,maxW=300,col='#ffe27a',sz=17)=>{const z=fit(txt,Math.min(maxW,CURW-20)-22,sz),w=tw(txt,z)+22,h=z+16;x=clampv(x,6,CURW-w-6);y=clampv(y,6,CURH-h-6);
+  return G(P(t,t0),x,y,`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${col}" stroke-width="3.5"/>`+T(x+11,y+z+3,z,INK,txt,'start'))};
+const SFX=(t,t0,txt,x,y,sz=60,rot=-8,col=RED,maxW=330)=>{const z=fit(txt,Math.min(maxW,CURW-40)*0.9,sz,0.3),w=tw(txt,z)+0.3*z,m=w/2+14;x=clampv(x,m,CURW-m);y=clampv(y,z+8,CURH-z*0.4-8);
+  return G(SL(t,t0),x,y,`<g transform="rotate(${rot} ${x} ${y})"><text x="${x}" y="${y}" font-size="${z}" text-anchor="middle" stroke="${INK}" stroke-width="${z*0.3}" stroke-linejoin="round" fill="${INK}">${txt}</text><text x="${x}" y="${y}" font-size="${z}" text-anchor="middle" stroke="#fff" stroke-width="${z*0.12}" stroke-linejoin="round" fill="${col}">${txt}</text></g>`)};
 const BURST=(x,y,r,col,t,t0)=>G(P(t,t0),x,y,`<path d="${[...Array(20)].map((_,i)=>{const a=i/20*2*Math.PI,rr=i%2?r*0.68:r;return(i?'L':'M')+(x+rr*Math.cos(a)).toFixed(1)+' '+(y+rr*Math.sin(a)).toFixed(1)}).join('')}z" fill="${col}" stroke-width="4"/>`);
-const BOX=(t,t0,txt,x,y,sz,col='#fff',tc=INK,rot=0)=>{const z=fit(txt,300,sz),w=txt.length*z*0.7+30;return G(P(t,t0),x,y,`<g transform="rotate(${rot} ${x} ${y})"><rect x="${x-w/2}" y="${y-z*0.9}" width="${w}" height="${z*1.35}" rx="8" fill="${col}" stroke-width="4"/>${T(x,y+z*0.1,z,tc,txt)}</g>`)};
+const BOX=(t,t0,txt,x,y,sz,col='#fff',tc=INK,rot=0)=>{const z=fit(txt,Math.min(300,CURW-60)-30,sz),w=tw(txt,z)+30,m=w/2+10;x=clampv(x,m,CURW-m);y=clampv(y,z*0.9+8,CURH-z*0.5-8);
+  return G(P(t,t0),x,y,`<g transform="rotate(${rot} ${x} ${y})"><rect x="${x-w/2}" y="${y-z*0.9}" width="${w}" height="${z*1.35}" rx="8" fill="${col}" stroke-width="4"/>${T(x,y+z*0.1,z,tc,txt)}</g>`)};
 const stars=(x,y,s=1)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 -14 L3 -3 L14 0 L3 3 L0 14 L-3 3 L-14 0 L-3 -3 Z" fill="#fff" stroke-width="2"/>`;
 // ---------- páginas de quadrinhos ----------
 const LAYOUTS={
@@ -44,7 +51,7 @@ function page(seg,t,R){
     const pts=sh.map(p=>p.join(',')).join(' '),loc=sh.map(p=>(p[0]-bx).toFixed(1)+','+(p[1]-by).toFixed(1)).join(' '),id='cp'+i;
     const shake=pn.shake&&t>t0&&t<t0+0.5?Math.sin(t*70)*5*(1-(t-t0)/0.5):0;
     s+=G(k,bx+W/2,by+H/2,`<g transform="translate(${shake} 0)"><polygon points="${pts}" fill="#1b1b1b" stroke="none" transform="translate(5 6)"/><clipPath id="${id}"><polygon points="${loc}"/></clipPath>
-     <g transform="translate(${bx} ${by})"><g clip-path="url(#${id})">${bgFx(pn.bg[0],pn.bg[1],W,H,t)}${pn.draw(t,t0,W,H)}</g></g><polygon points="${pts}" fill="none" stroke="${INK}" stroke-width="6"/></g>`,pn.rot??0);
+     <g transform="translate(${bx} ${by})"><g clip-path="url(#${id})">${bgFx(pn.bg[0],pn.bg[1],W,H,t)}${(CURW=W,CURH=H,pn.draw(t,t0,W,H))}</g></g><polygon points="${pts}" fill="none" stroke="${INK}" stroke-width="6"/></g>`,pn.rot??0);
   });
   return s;
 }
@@ -62,29 +69,45 @@ function linkonPanel(style,expr,t,W,H){
   if(style==='noir') s+=`<path d="M0 ${H*0.9} L${W} ${H*0.6} V${H} H0 z" fill="#000" opacity=".35" stroke="none"/>`;
   return s;
 }
-// ---------- Linkon andando ----------
-function walker(t,f,pointing){
-  const w=t*5.4,sw=Math.sin(w),m=talk(t),bl=(f%97<3||f%211<3)?0.1:1,bob=Math.abs(Math.sin(w))*-7;
-  const leg=(pa,a)=>`<g transform="rotate(${a} ${pa[0]} 846)"><path d="${pa[1]}" fill="#232323"/>${pa[2]}</g>`;
-  const L=leg([326,'M292 846 h66 l-12 102 h-60 z',`<path d="M276 948 h66 v18 q0 10 -10 10 h-70 q-14 0 -8 -14 q8 -10 22 -14 z" fill="#fff"/><path d="M258 972 h82" stroke="${PUR}" stroke-width="6"/>`],sw*24);
-  const Rr=leg([394,'M362 846 h66 l6 102 h-60 z',`<path d="M444 948 h-66 v18 q0 10 10 10 h70 q14 0 8 -14 q-8 -10 -22 -14 z" fill="#fff"/><path d="M462 972 h-82" stroke="${PUR}" stroke-width="6"/>`],-sw*24);
-  const hr=pointing?[560,690+Math.sin(t*8)*10]:[500+sw*-14,800+Math.cos(w)*-26], hl=[220+sw*14,800+Math.cos(w)*26];
-  return `<g transform="translate(0 ${bob})">${L}${Rr}${linkon({mouth:m,eyeL:bl,eyeR:bl,legs:false,bob:Math.sin(w*2)*2,tilt:Math.sin(w)*2.2,hr,hl,brow:pointing?-6:0})}</g>`;
+// ---------- Linkon andando (chão parado; quem se mexe é ele) ----------
+const CAMS=['full','half','full','face','full','half'], XS=[130,330,540,330,200,470], SPEED=150;
+function planWalk(E){
+  if(E._plan) return E._plan; const moves=[],cams=[];let x=-70,k=0,wi=0,last=-70;
+  E.segs.forEach((sg,i)=>{ if(sg.mode==='page'){cams.push(null);return;}
+    const cam=sg.cam||(i===0?'full':CAMS[(wi++)%CAMS.length]); cams.push(cam);
+    if(cam!=='full'){x=cam==='half'?230:215; return;}
+    const times=[sg.a+0.15]; if(sg.b-sg.a>3.4) times.push((sg.a+sg.b)/2); if(sg.b-sg.a>6.2) times.push(sg.a+(sg.b-sg.a)*0.8);
+    times.forEach(t0=>{let nx=XS[(k++)%XS.length]; if(Math.abs(nx-x)<90) nx=XS[(k++)%XS.length]; const d=Math.abs(nx-x)/SPEED; moves.push({t0,t1:t0+d,x0:x,x1:nx}); x=nx;});
+  });
+  return E._plan={moves,cams};
 }
-function ground(t,title,prog){
-  let s=`<rect x="0" y="838" width="720" height="290" fill="#f7f3e4" stroke="none" opacity=".0"/>`;
-  const sp=t*70;
-  for(let i=-1;i<5;i++){const x=((i*260-sp*0.4)%1040+1040)%1040-260,hh=70+(i&3)*18;
-    s+=`<g opacity=".9"><rect x="${x}" y="${1098-hh}" width="${120+(i&1)*30}" height="${hh}" fill="${['#d9c7f2','#cfe6f2','#ffe0a8','#c7e8c0'][((i%4)+4)%4]}" stroke-width="3"/><path d="M${x} ${1098-hh} h${120+(i&1)*30}" stroke-width="3"/><rect x="${x+18}" y="${1098-hh+16}" width="24" height="22" fill="#fff" stroke-width="2.5"/><rect x="${x+62}" y="${1098-hh+16}" width="24" height="22" fill="#fff" stroke-width="2.5"/></g>`;}
-  for(let i=0;i<3;i++){const x=((i*400-sp*0.15)%1200+1200)%1200-200;s+=`<g stroke-width="3"><path d="M${x} 860 q0 -22 26 -22 q4 -18 30 -10 q24 -4 26 18 q22 2 18 14 z" fill="#fff"/></g>`;}
+function stageState(E,t,seg){
+  const {moves,cams}=planWalk(E),idx=E.segs.indexOf(seg),cam=cams[idx]||'full';
+  let x=moves.length?moves[0].x0:200,dist=0,moving=false,dir=1;
+  for(const m of moves){ if(t>=m.t1){x=m.x1;dist+=Math.abs(m.x1-m.x0);} else if(t>=m.t0){const p=(t-m.t0)/(m.t1-m.t0);x=lerp(m.x0,m.x1,p);dist+=Math.abs(m.x1-m.x0)*p;moving=true;dir=Math.sign(m.x1-m.x0);break;} else {break;} }
+  if(cam==='half')x=230; if(cam==='face')x=215;
+  return {x,dist,moving,dir,cam};
+}
+function walker(t,f,st,pointing){
+  const m=talk(t),bl=(f%97<3||f%211<3)?0.1:1,ph=st.dist/36*Math.PI,sw=st.moving?Math.sin(ph):0,idle=Math.sin(t*2.2);
+  const bob=st.moving?-Math.abs(Math.sin(ph))*6:0;
+  const leg=(hx,pants,shoe,a)=>`<g transform="rotate(${a} ${hx} 846)"><path d="${pants}" fill="#232323"/>${shoe}</g>`;
+  const L=leg(326,'M292 846 h66 l-12 102 h-60 z',`<path d="M276 948 h66 v18 q0 10 -10 10 h-70 q-14 0 -8 -14 q8 -10 22 -14 z" fill="#fff"/><path d="M258 972 h82" stroke="${PUR}" stroke-width="6"/>`,sw*24);
+  const R=leg(394,'M362 846 h66 l6 102 h-60 z',`<path d="M444 948 h-66 v18 q0 10 10 10 h70 q14 0 8 -14 q-8 -10 -22 -14 z" fill="#fff"/><path d="M462 972 h-82" stroke="${PUR}" stroke-width="6"/>`,-sw*24);
+  let hr,hl;
+  if(pointing){hr=[560,690+Math.sin(t*8)*10];hl=[220,800];}
+  else if(st.moving){hr=[500-sw*14,800+Math.cos(ph)*-22];hl=[220+sw*14,800+Math.cos(ph)*22];}
+  else {const g=m>0?1:0;hr=[500+idle*6,790-g*Math.abs(Math.sin(t*5))*60];hl=[220,800+idle*4];}
+  return `<g transform="translate(0 ${bob})">${L}${R}${linkon({mouth:m,eyeL:bl,eyeR:bl,legs:false,bob:Math.sin(t*3)*1.5,tilt:st.moving?Math.sin(ph)*2:idle*1.2,hr,hl,brow:pointing?-6:0})}</g>`;
+}
+function ground(t){ // chão e cenário parados
+  let s='';
+  [[40,96,'#d9c7f2'],[210,70,'#ffe0a8'],[460,110,'#cfe6f2'],[610,80,'#c7e8c0']].forEach(([x,hh,c],i)=>{const w=96;
+    s+=`<g opacity=".92"><rect x="${x}" y="${1098-hh}" width="${w}" height="${hh}" fill="${c}" stroke-width="3"/><rect x="${x+14}" y="${1098-hh+14}" width="22" height="20" fill="#fff" stroke-width="2.5"/><rect x="${x+54}" y="${1098-hh+14}" width="22" height="20" fill="#fff" stroke-width="2.5"/></g>`;});
+  [[110,860],[420,845],[640,868]].forEach(([x,y])=>s+=`<g stroke-width="3"><path d="M${x} ${y} q0 -22 26 -22 q4 -18 30 -10 q24 -4 26 18 q22 2 18 14 z" fill="#fff"/></g>`);
   s+=`<path d="M-20 1100 H740" stroke-width="6"/>`;
-  for(let i=-1;i<9;i++){const x=((i*110-sp)%990+990)%990-110;s+=`<path d="M${x} 1116 h46" stroke-width="5" stroke="#a8733f"/>`;}
+  for(let i=0;i<9;i++)s+=`<path d="M${i*86+10} 1116 h44" stroke-width="5" stroke="#a8733f"/>`;
   return s;
-}
-// selo do episódio + progresso (canto direito embaixo)
-function selo(t,title,dur,col){
-  const p=cl(t/dur);return G(P(t,0.6),520,990,`<path d="M360 930 q160 -22 320 0 l6 78 q-166 -20 -332 4 z" fill="${col}" stroke-width="3.5"/>`+T(522,968,fit(title,260,30),INK,title,'middle','letter-spacing="1"')+T(522,994,15,'#5a2a9c','RESUMÃO RABISCADO','middle','letter-spacing="2"')+
-   `<path d="M390 1050 h260" stroke="#fff" stroke-width="12"/><path d="M390 1050 h${260*p}" stroke="${PUR}" stroke-width="12"/><circle cx="${390+260*p}" cy="1050" r="12" fill="${YEL}" stroke-width="3.5"/>`,-1.5);
 }
 // ---------- encerramento fixo (igual em todos os vídeos) ----------
 function outro(t,f,OUT){
@@ -110,9 +133,15 @@ function cenaGibi(EPD,f){
     const full=seg.mode==='page',R=full?PGF:PG;
     const idx=EPD.segs.indexOf(seg),tin=t-seg.a,tout=seg.b-t,ex=ease(1-tout/0.22),en=ease(tin/0.001);
     s+=`<g transform="translate(${-ex*40} ${-ex*60}) rotate(${-ex*3} 360 500)" opacity="${1-ex*0.6}">${page(seg,t,R)}</g>`;
-    if(!full){ s+=ground(t,EPD.title,0); s+=`<g transform="translate(0 ${(1-ease(tin/0.3+ (idx==0?1:0)))*0})"></g>`;
-      s+=`<g transform="translate(60 ${690})"><g transform="scale(.42)">${walker(t,f,seg.point&&tin<2.2)}</g></g>`; s+=selo(t,EPD.title,EPD.OUT,EPD.selo||'#fff6b8'); }
-    else { s+=G(P(t,seg.a+0.1),620,1090,`<path d="M520 1066 q100 -16 190 0 l4 36 q-100 -12 -196 2 z" fill="#fff6b8" stroke-width="3"/>`+T(612,1090,16,'#5a2a9c',EPD.title,'middle','letter-spacing="1"'),-2); }
+    if(!full){ const st=stageState(EPD,t,seg),pop0=P(t,seg.a+0.02)>0;
+      s+=ground(t);
+      const cfg={full:[0.42,690.2],half:[0.62,644],face:[0.72,609]}[st.cam],[sc,ty]=cfg,mir=st.moving&&st.dir<0;
+      const bw=tin<0.25&&st.cam!=='full'?ease(tin/0.25):1;
+      s+=`<clipPath id="stage"><rect x="0" y="815" width="720" height="${st.cam==='full'?320:293}"/></clipPath><g clip-path="url(#stage)">`;
+      if(st.cam==='face') s+=`<circle cx="${st.x}" cy="960" r="150" fill="#d9c7f2" stroke="none"/><circle cx="${st.x}" cy="960" r="150" fill="url(#dots)" stroke="none"/>`;
+      s+=`<g transform="translate(${st.x} 0) scale(${bw||1}) translate(${-st.x} 0)"><g transform="translate(${st.x} ${ty}) scale(${mir?-sc:sc} ${sc}) translate(-360 0)">${walker(t,f,st,seg.point&&tin<2.2)}</g></g></g>`;
+      if(st.cam!=='full') s+=`<rect x="-10" y="1086" width="740" height="34" fill="#c9965c" stroke-width="5"/><path d="M-10 1100 h740" stroke="#a8733f" stroke-width="3"/>`;
+    }
     return s;
   };
   let s; if(k<=0) s=world(); else if(k>=1) s=outro(t,f,OUT);
