@@ -80,20 +80,8 @@ function linkonPanel(style,expr,t,W,H){
 }
 // ---------- Linkon de meio corpo atrás da escrivaninha fixa; desliza de um lado a outro e se vira ----------
 const XS=[170,360,560,360,240,500], SPEED=120, DESK=1192;
-function planWalk(E){
-  if(E._plan) return E._plan; const moves=[];let x=360,k=0,pd=1;
-  E.segs.forEach(sg=>{ if(sg.mode==='page')return;
-    const times=[sg.a+0.25]; if(sg.b-sg.a>3.6) times.push((sg.a+sg.b)/2); if(sg.b-sg.a>6.4) times.push(sg.a+(sg.b-sg.a)*0.8);
-    times.forEach(t0=>{let nx=XS[(k++)%XS.length]; if(Math.abs(nx-x)<120) nx=XS[(k++)%XS.length]; const d=Math.abs(nx-x)/SPEED,dir=Math.sign(nx-x); moves.push({t0,t1:t0+d,x0:x,x1:nx,dir,pd}); x=nx; pd=dir;});
-  });
-  return E._plan={moves};
-}
-function stageState(E,t){
-  const {moves}=planWalk(E); let x=360,moving=false,dir=1,sx=1,ph=0,lean=0;
-  for(const m of moves){ if(t>=m.t1){x=m.x1;dir=m.dir;sx=m.dir;} else if(t>=m.t0){const p=(t-m.t0)/(m.t1-m.t0),q=Math.min(1,(t-m.t0)/0.22);
-      x=lerp(m.x0,m.x1,ease(p));moving=true;dir=m.dir;sx=lerp(m.pd,m.dir,ease(q));ph=(t-m.t0)*9;lean=m.dir*5*Math.sin(Math.PI*p);break;} else break; }
-  return {x,moving,dir,sx:Math.abs(sx)<0.12?0.12*Math.sign(sx||1):sx,ph,lean};
-}
+function planWalk(E){return {moves:[]}}
+function stageState(E,t){return {x:360,moving:false,dir:1,sx:1,ph:0,lean:0}}
 function walker(t,f,st,pointing){
   const m=talk(t),bl=(f%97<3||f%211<3)?0.1:1,idle=Math.sin(t*2.2),sw=st.moving?Math.sin(st.ph):0;
   let hr,hl;
@@ -102,16 +90,24 @@ function walker(t,f,st,pointing){
   else {const g=m>0?1:0;hr=[500+idle*6,800-g*Math.abs(Math.sin(t*5))*150];hl=[220,812+idle*4];}
   return linkon({mouth:m,eyeL:bl,eyeR:bl,legs:false,bob:Math.sin(t*3)*1.5,tilt:st.moving?st.lean*0.3:idle*1.2,hr,hl,brow:pointing?-6:0});
 }
-function ground(t){ // cenário parado: prédios e nuvens atrás da mesa
+const SEAT=1172, SIDE=1215;
+function ground(t){ // cidade parada: prédios, nuvens e calçada
   let s='';
-  [[34,96,'#d9c7f2'],[150,70,'#ffe0a8'],[470,110,'#cfe6f2'],[600,80,'#c7e8c0']].forEach(([x,hh,c])=>{
-    s+=`<g opacity=".95"><rect x="${x}" y="${DESK+20-hh}" width="96" height="${hh}" fill="${c}" stroke-width="3"/><rect x="${x+14}" y="${DESK+20-hh+14}" width="22" height="20" fill="#fff" stroke-width="2.5"/><rect x="${x+54}" y="${DESK+20-hh+14}" width="22" height="20" fill="#fff" stroke-width="2.5"/></g>`;});
+  [[-20,170,'#d9c7f2'],[95,250,'#ffe0a8'],[215,200,'#cfe6f2'],[330,280,'#c7e8c0'],[445,190,'#f5c6d0'],[560,240,'#d9c7f2'],[660,180,'#cfe6f2']].forEach(([x,hh,c])=>{
+    s+=`<rect x="${x}" y="${SIDE-hh}" width="110" height="${hh}" fill="${c}" stroke-width="3"/>`;
+    for(let r=0;r<Math.floor(hh/52);r++)for(let k=0;k<2;k++)s+=`<rect x="${x+20+k*46}" y="${SIDE-hh+16+r*52}" width="24" height="26" fill="#fff" stroke-width="2.5"/>`;});
   [[90,850],[420,838],[610,860]].forEach(([x,y])=>s+=`<g stroke-width="3"><path d="M${x} ${y} q0 -22 26 -22 q4 -18 30 -10 q24 -4 26 18 q22 2 18 14 z" fill="#fff"/></g>`);
+  s+=`<rect x="-10" y="${SIDE}" width="740" height="90" fill="#dcd5c2" stroke-width="4"/><path d="M-10 ${SIDE+34} H730" stroke="#b9b09a" stroke-width="3"/>`;
+  for(let i=0;i<9;i++)s+=`<path d="M${i*90+30} ${SIDE+34} v56" stroke="#b9b09a" stroke-width="3"/>`;
+  // banco: encosto e assento
+  s+=`<rect x="146" y="1096" width="428" height="22" rx="5" fill="#a8733f"/><rect x="146" y="1128" width="428" height="22" rx="5" fill="#a8733f"/><rect x="156" y="1096" width="14" height="${SIDE-1096}" fill="#7a4f28"/><rect x="550" y="1096" width="14" height="${SIDE-1096}" fill="#7a4f28"/>`;
+  s+=`<rect x="130" y="${SEAT}" width="460" height="24" rx="6" fill="#c9965c"/><rect x="160" y="${SEAT+24}" width="14" height="${SIDE-SEAT-24}" fill="#7a4f28"/><rect x="546" y="${SEAT+24}" width="14" height="${SIDE-SEAT-24}" fill="#7a4f28"/>`;
   return s;
 }
-function desk(){ // balcão baixo e fixo com o símbolo do microfone; o Linkon aparece da cintura pra cima
-  return `<rect x="22" y="${DESK+20}" width="676" height="80" fill="#c9965c"/><rect x="8" y="${DESK}" width="704" height="26" rx="6" fill="#a8733f"/>`+
-   `<circle cx="360" cy="${DESK+50}" r="24" fill="${PUR}"/><rect x="353" y="${DESK+34}" width="14" height="24" rx="7" fill="#fff" stroke-width="2"/><path d="M345 ${DESK+50} q0 17 15 17 q15 0 15 -17 M360 ${DESK+67} v6" stroke="#fff" stroke-width="3.5"/>`;
+function sitLegs(x){ // coxas (em perspectiva), canelas e tênis; sentado no banco
+  const pants='#232323',sh=(cx)=>`<path d="M${cx-34} ${SIDE-6} h68 v8 q0 10 -10 10 h-50 q-10 0 -8 -12 z" fill="#fff"/><path d="M${cx-34} ${SIDE+8} h68" stroke="${PUR}" stroke-width="4"/>`;
+  return `<path d="M${x-78} ${SEAT-12} h156 l12 44 h-180 z" fill="${pants}"/>`+
+   `<rect x="${x-80}" y="${SEAT+30}" width="62" height="${SIDE-SEAT-34}" fill="${pants}"/><rect x="${x+18}" y="${SEAT+30}" width="62" height="${SIDE-SEAT-34}" fill="${pants}"/>`+sh(x-49)+sh(x+49);
 }
 // ---------- encerramento fixo (igual em todos os vídeos) ----------
 function outro(t,f,OUT){
@@ -137,10 +133,9 @@ function cenaGibi(EPD,f){
     const full=false,R=PG;
     const idx=EPD.segs.indexOf(seg),tin=t-seg.a,tout=seg.b-t,ex=ease(1-tout/0.22),en=ease(tin/0.001);
     s+=`<g transform="translate(${-ex*40} ${-ex*60}) rotate(${-ex*3} 360 500)" opacity="${1-ex*0.6}">${page(seg,t,R)}</g>`;
-    if(!full){ const st=stageState(EPD,t),sc=0.62,ty=665,bw=(idx===0&&tin<0.4)?ease(tin/0.4):1;
+    if(!full){ const st=stageState(EPD,t),sc=0.62,ty=645,bw=(idx===0&&tin<0.4)?ease(tin/0.4):1;
       s+=ground(t);
-      s+=`<g transform="translate(${st.x} ${DESK}) scale(${bw||0.01}) translate(${-st.x} ${-DESK})"><g transform="translate(${st.x} ${ty}) rotate(${st.lean*0.4}) scale(${st.sx*sc} ${sc}) translate(-360 0)">${walker(t,f,st,seg.point&&tin<2.2)}</g></g>`;
-      s+=desk();
+      s+=`<g transform="translate(${st.x} ${SIDE}) scale(${bw||0.01}) translate(${-st.x} ${-SIDE})"><g transform="translate(${st.x} ${ty}) scale(${sc} ${sc}) translate(-360 0)">${walker(t,f,st,seg.point&&tin<2.2)}</g>${sitLegs(st.x)}</g>`;
     }
     return s;
   };
