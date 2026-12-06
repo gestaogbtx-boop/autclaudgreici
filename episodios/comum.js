@@ -15,10 +15,15 @@ function linkon(o){
   if(legs) s+=`<path d="M286 846 h148 l6 104 h-60 l-10 -74 h-20 l-10 74 h-60 z" fill="#232323"/>
 <path d="M276 948 h66 v18 q0 10 -10 10 h-70 q-14 0 -8 -14 q8 -10 22 -14 z" fill="#fff"/><path d="M258 972 h82" stroke="${PUR}" stroke-width="6"/><path d="M298 950 l-10 20 M316 950 l-10 20" stroke-width="6"/>
 <path d="M444 948 h-66 v18 q0 10 10 10 h70 q14 0 8 -14 q-8 -10 -22 -14 z" fill="#fff"/><path d="M462 972 h-82" stroke="${PUR}" stroke-width="6"/><path d="M422 950 l10 20 M404 950 l10 20" stroke-width="6"/>`;
-  const arm=(sx,sy,h,side)=>`<path d="M${sx} ${sy} Q${(sx+h[0])/2+side*26} ${(sy+h[1])/2+22} ${h[0]} ${h[1]}"/>`;
-  s+=arm(246,772,hl,-1)+arm(474,772,hr,1);
-  s+=`<path d="M286 702 q-46 12 -58 64 l36 14 q8 -26 22 -34 z" fill="#fbfbf8"/><path d="M434 702 q46 12 58 64 l-36 14 q-8 -26 -22 -34 z" fill="#fbfbf8"/>
-<path d="M282 700 q-8 80 4 150 h148 q12 -70 4 -150 z" fill="#fbfbf8"/><path d="M330 702 q30 26 60 0" stroke-width="4"/>
+  // ombro + manga giram em direção à mão; o braço sai da ponta da manga
+  const PV={l:[290,712],r:[430,712]},RS={l:[220,775],r:[500,775]},EN={l:[264,778],r:[456,778]};
+  const rotp=(p,c,a)=>{const r=a*Math.PI/180,dx=p[0]-c[0],dy=p[1]-c[1];return [c[0]+dx*Math.cos(r)-dy*Math.sin(r),c[1]+dx*Math.sin(r)+dy*Math.cos(r)]};
+  const angD=(sd,h)=>{const P=PV[sd],a=Math.atan2(h[1]-P[1],h[0]-P[0])*180/Math.PI,ar=Math.atan2(RS[sd][1]-P[1],RS[sd][0]-P[0])*180/Math.PI;let d=a-ar;while(d>180)d-=360;while(d<-180)d+=360;return Math.max(-125,Math.min(125,d));};
+  const SD=(sd,h)=>{const P=PV[sd],dx=h[0]-P[0],dy=h[1]-P[1],dist=Math.hypot(dx,dy)||1,L=Math.min(72,dist*0.66);return {P,e:[P[0]+dx/dist*L,P[1]+dy/dist*L]}};
+  const armN=(sd,h)=>{const {e}=SD(sd,h),side=sd==='l'?-1:1;return `<path d="M${e[0].toFixed(1)} ${e[1].toFixed(1)} Q${((e[0]+h[0])/2+side*10).toFixed(1)} ${((e[1]+h[1])/2+12).toFixed(1)} ${h[0]} ${h[1]}"/>`};
+  const slv=(sd,h)=>{const {P,e}=SD(sd,h),d=`M${P[0]} ${P[1]} L${e[0].toFixed(1)} ${e[1].toFixed(1)}`;return `<path d="${d}" fill="none" stroke="#1b1b1b" stroke-width="54" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fbfbf8" stroke-width="45" stroke-linecap="round"/>`};
+  s+=armN('l',hl)+armN('r',hr);
+  s+=`<path d="M282 700 q-8 80 4 150 h148 q12 -70 4 -150 z" fill="#fbfbf8"/><path d="M330 702 q30 26 60 0" stroke-width="4"/>${slv('l',hl)}${slv('r',hr)}
 <path d="M338 668 v44 q22 18 44 0 v-44 z" fill="${SKIN}"/>`;
   const eye=(cx,cy,r,op)=>`<ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${Math.max(3,r*op)}" fill="#fff"/>`+(op>0.35?`<circle cx="${cx+(cx<360?6:-6)+look*8}" cy="${cy+4}" r="7" fill="${INK}"/>`:'')+
     (lids>0&&op>0.35?`<path d="M${cx-r} ${cy-r+2*r*lids*0.55} a${r} ${r} 0 0 1 ${2*r} 0 z" fill="${SKIN}" transform="translate(0 0)"/>`:'');
