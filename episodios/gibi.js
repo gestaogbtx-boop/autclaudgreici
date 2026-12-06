@@ -28,9 +28,8 @@ const K=(n,x,y,sc,t,t0,flip=1)=>G(P(t,t0),x,y,`<g transform="translate(${x} ${y+
 const CAP=(t,t0,txt,x,y,maxW=300,col='#ffe27a',sz=17)=>{const z=fitBox(z=>tw(txt,z)+26,z=>z+20,sz,0,maxW),w=tw(txt,z)+22,h=z+16;
   const [cx,cy]=place(x+w/2,y+h/2,w+4,h+4);x=cx-w/2;y=cy-h/2;
   return G(P(t,t0),x,y,`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${col}" stroke-width="3.5"/>`+T(x+11,y+z+3,z,INK,txt,'start'))};
-const SFX=(t,t0,txt,x,y,sz=60,rot=-8,col=RED,maxW=330)=>{const z=fitBox(z=>tw(txt,z)+0.6*z,z=>1.3*z,sz,rot,maxW),w=tw(txt,z)+0.6*z,h=1.3*z;
-  const [bw,bh]=rbox(w,h,rot),[cx,cy]=place(x,y-0.3*z,bw,bh),by=cy+0.3*z;
-  return G(SL(t,t0),cx,cy,`<g transform="rotate(${rot} ${cx} ${cy})"><text x="${cx}" y="${by}" font-size="${z}" text-anchor="middle" stroke="${INK}" stroke-width="${z*0.3}" stroke-linejoin="round" fill="${INK}">${txt}</text><text x="${cx}" y="${by}" font-size="${z}" text-anchor="middle" stroke="#fff" stroke-width="${z*0.12}" stroke-linejoin="round" fill="${col}">${txt}</text></g>`)};
+// palavra de efeito: etiqueta branca limpa, fonte normal reta, sem contorno nem rotação (o fundo do quadro já é cheio)
+const SFX=(t,t0,txt,x,y,sz=60,rot=0,col=RED,maxW=330)=>BOX(t,t0,txt,x,y,Math.min(sz*0.62,30),'#fff',INK,0);
 const BURST=(x,y,r,col,t,t0)=>G(P(t,t0),x,y,`<path d="${[...Array(20)].map((_,i)=>{const a=i/20*2*Math.PI,rr=i%2?r*0.68:r;return(i?'L':'M')+(x+rr*Math.cos(a)).toFixed(1)+' '+(y+rr*Math.sin(a)).toFixed(1)}).join('')}z" fill="${col}" stroke-width="4"/>`);
 const BOX=(t,t0,txt,x,y,sz,col='#fff',tc=INK,rot=0)=>{const z=fitBox(z=>tw(txt,z)+34,z=>1.35*z+4,sz,rot,300),w=tw(txt,z)+30,h=1.35*z;
   const [bw,bh]=rbox(w+4,h+4,rot),[cx,cy]=place(x,y-0.225*z,bw,bh);
