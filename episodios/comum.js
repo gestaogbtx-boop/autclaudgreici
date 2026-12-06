@@ -21,12 +21,12 @@ function linkon(o){
   const angD=(sd,h)=>{const P=PV[sd],a=Math.atan2(h[1]-P[1],h[0]-P[0])*180/Math.PI,ar=Math.atan2(RS[sd][1]-P[1],RS[sd][0]-P[0])*180/Math.PI;let d=a-ar;while(d>180)d-=360;while(d<-180)d+=360;return Math.max(-125,Math.min(125,d));};
   const SD=(sd,h)=>{const P=PV[sd],dx=h[0]-P[0],dy=h[1]-P[1],dist=Math.hypot(dx,dy)||1,L=Math.min(66,dist*0.55);return {P,e:[P[0]+dx/dist*L,P[1]+dy/dist*L]}};
   const RH={l:[198,826],r:[522,826]};
-  const ang=(sd,h)=>{const P=PV[sd],a=Math.atan2(h[1]-P[1],h[0]-P[0]),r=Math.atan2(RH[sd][1]-P[1],RH[sd][0]-P[0]);let d=(a-r)*180/Math.PI;while(d>180)d-=360;while(d<-180)d+=360;return Math.max(-125,Math.min(125,d))};
+  const ang=(sd,h)=>{const P=PV[sd],a=Math.atan2(h[1]-P[1],h[0]-P[0]),r=Math.atan2(RH[sd][1]-P[1],RH[sd][0]-P[0]);let d=(a-r)*180/Math.PI;while(d>180)d-=360;while(d<-180)d+=360;return Math.max(-22,Math.min(22,d))};
   const armN=(sd,h)=>{const A=ang(sd,h),st=rotp(sd==='l'?[246,772]:[474,772],PV[sd],A),side=sd==='l'?-1:1;
     return `<path d="M${st[0].toFixed(1)} ${st[1].toFixed(1)} Q${((st[0]+h[0])/2+side*26).toFixed(1)} ${((st[1]+h[1])/2+22).toFixed(1)} ${h[0]} ${h[1]}"/>`};
   const slv=(sd,h)=>{const A=ang(sd,h);return `<g transform="rotate(${A.toFixed(1)} ${PV[sd][0]} ${PV[sd][1]})"><path d="${sd==='l'?'M286 702 q-46 12 -58 64 l36 14 q8 -26 22 -34 z':'M434 702 q46 12 58 64 l-36 14 q-8 -26 -22 -34 z'}" fill="#fbfbf8"/></g>`};
-  s+=armN('l',hl)+armN('r',hr);
-  s+=`<path d="M282 700 q-8 80 4 150 h148 q12 -70 4 -150 z" fill="#fbfbf8"/><path d="M330 702 q30 26 60 0" stroke-width="4"/>${slv('l',hl)}${slv('r',hr)}
+  s+=armN('l',hl)+armN('r',hr)+slv('l',hl)+slv('r',hr);
+  s+=`<path d="M282 700 q-8 80 4 150 h148 q12 -70 4 -150 z" fill="#fbfbf8"/><path d="M330 702 q30 26 60 0" stroke-width="4"/>
 <path d="M338 668 v44 q22 18 44 0 v-44 z" fill="${SKIN}"/>`;
   const eye=(cx,cy,r,op)=>`<ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${Math.max(3,r*op)}" fill="#fff"/>`+(op>0.35?`<circle cx="${cx+(cx<360?6:-6)+look*8}" cy="${cy+4}" r="7" fill="${INK}"/>`:'')+
     (lids>0&&op>0.35?`<path d="M${cx-r} ${cy-r+2*r*lids*0.55} a${r} ${r} 0 0 1 ${2*r} 0 z" fill="${SKIN}" transform="translate(0 0)"/>`:'');
