@@ -103,7 +103,7 @@ function ground(t){ // cidade parada: prédios, nuvens e calçada
   [[-20,170,'#d9c7f2'],[95,250,'#ffe0a8'],[215,200,'#cfe6f2'],[330,280,'#c7e8c0'],[445,190,'#f5c6d0'],[560,240,'#d9c7f2'],[660,180,'#cfe6f2']].forEach(([x,hh,c])=>{
     s+=`<rect x="${x}" y="${SIDE-hh}" width="110" height="${hh}" fill="${c}" stroke-width="3"/>`;
     for(let r=0;r<Math.floor(hh/52);r++)for(let k=0;k<2;k++)s+=`<rect x="${x+20+k*46}" y="${SIDE-hh+16+r*52}" width="24" height="26" fill="#fff" stroke-width="2.5"/>`;});
-  [[90,850],[420,838],[610,860]].forEach(([x,y])=>s+=`<g stroke-width="3"><path d="M${x} ${y} q0 -22 26 -22 q4 -18 30 -10 q24 -4 26 18 q22 2 18 14 z" fill="#fff"/></g>`);
+  [[90,850,9,1],[420,838,6,1.25],[610,860,12,0.85]].forEach(([x0,y,v,k])=>{const x=((x0+t*v+120)%900)-120;s+=`<g stroke-width="3" transform="translate(${x.toFixed(1)} ${y}) scale(${k}) translate(0 ${-y})"><path d="M0 ${y} q0 -22 26 -22 q4 -18 30 -10 q24 -4 26 18 q22 2 18 14 z" fill="#fff"/></g>`});
   s+=`<rect x="-10" y="${SIDE}" width="740" height="90" fill="#dcd5c2" stroke-width="4"/><path d="M-10 ${SIDE+34} H730" stroke="#b9b09a" stroke-width="3"/>`;
   for(let i=0;i<9;i++)s+=`<path d="M${i*90+30} ${SIDE+34} v56" stroke="#b9b09a" stroke-width="3"/>`;
   // banco: encosto e assento
