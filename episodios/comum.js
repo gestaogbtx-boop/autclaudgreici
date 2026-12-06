@@ -10,7 +10,7 @@ let WORDS=[];
 const PAUTA=(()=>{let s='';for(let y=-400;y<1800;y+=46)s+=`<path d="M-500 ${y} H1300" stroke="#a9c4dc" stroke-width="2"/>`;return s+'<path d="M64 -500 V1900" stroke="#e08a8a" stroke-width="3"/>'})();
 
 function linkon(o){
-  const {mouth=0,eyeL=1,eyeR=1,lids=0,brow=0,browTilt=0,tilt=0,bob=0,hr=[500,775],hl=[220,775],legs=false,look=0}=o;
+  const {mouth=0,eyeL=1,eyeR=1,lids=0,brow=0,browTilt=0,tilt=0,bob=0,hr=[522,826],hl=[198,826],legs=false,look=0}=o;
   let s='';
   if(legs) s+=`<path d="M286 846 h148 l6 104 h-60 l-10 -74 h-20 l-10 74 h-60 z" fill="#232323"/>
 <path d="M276 948 h66 v18 q0 10 -10 10 h-70 q-14 0 -8 -14 q8 -10 22 -14 z" fill="#fff"/><path d="M258 972 h82" stroke="${PUR}" stroke-width="6"/><path d="M298 950 l-10 20 M316 950 l-10 20" stroke-width="6"/>
@@ -19,7 +19,7 @@ function linkon(o){
   const PV={l:[290,712],r:[430,712]},RS={l:[220,775],r:[500,775]},EN={l:[264,778],r:[456,778]};
   const rotp=(p,c,a)=>{const r=a*Math.PI/180,dx=p[0]-c[0],dy=p[1]-c[1];return [c[0]+dx*Math.cos(r)-dy*Math.sin(r),c[1]+dx*Math.sin(r)+dy*Math.cos(r)]};
   const angD=(sd,h)=>{const P=PV[sd],a=Math.atan2(h[1]-P[1],h[0]-P[0])*180/Math.PI,ar=Math.atan2(RS[sd][1]-P[1],RS[sd][0]-P[0])*180/Math.PI;let d=a-ar;while(d>180)d-=360;while(d<-180)d+=360;return Math.max(-125,Math.min(125,d));};
-  const SD=(sd,h)=>{const P=PV[sd],dx=h[0]-P[0],dy=h[1]-P[1],dist=Math.hypot(dx,dy)||1,L=Math.min(72,dist*0.66);return {P,e:[P[0]+dx/dist*L,P[1]+dy/dist*L]}};
+  const SD=(sd,h)=>{const P=PV[sd],dx=h[0]-P[0],dy=h[1]-P[1],dist=Math.hypot(dx,dy)||1,L=Math.min(50,dist*0.45);return {P,e:[P[0]+dx/dist*L,P[1]+dy/dist*L]}};
   const armN=(sd,h)=>{const {e}=SD(sd,h),side=sd==='l'?-1:1;return `<path d="M${e[0].toFixed(1)} ${e[1].toFixed(1)} Q${((e[0]+h[0])/2+side*10).toFixed(1)} ${((e[1]+h[1])/2+12).toFixed(1)} ${h[0]} ${h[1]}"/>`};
   const slv=(sd,h)=>{const {P,e}=SD(sd,h),d=`M${P[0]} ${P[1]} L${e[0].toFixed(1)} ${e[1].toFixed(1)}`;return `<path d="${d}" fill="none" stroke="#1b1b1b" stroke-width="54" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fbfbf8" stroke-width="45" stroke-linecap="round"/>`};
   s+=armN('l',hl)+armN('r',hr);
