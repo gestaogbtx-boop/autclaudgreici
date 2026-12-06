@@ -17,6 +17,6 @@ if(Q.get('paper')){document.getElementById('s').innerHTML='<defs>'+document.quer
 else document.getElementById('tex').innerHTML='<image href="paper.png" width="720" height="1280" style="mix-blend-mode:multiply"/>';
 let EPD;
 window.ready=Promise.all([fetch(EP+'/words.json').then(r=>r.json()).then(w=>{WORDS=w}),new Promise(r=>{const s=document.createElement('script');s.src=EP+'/ep.js';s.onload=r;document.body.appendChild(s)})]).then(()=>{EPD=window.EPD;});
-window.renderFrame=f=>cenaGibi(EPD,f);
+window.renderFrame=f=>{window.__t=f/30;cenaGibi(EPD,f)};
 window.getPops=()=>[...POPS].sort((a,b)=>a-b);
 </script></body></html>

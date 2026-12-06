@@ -31,7 +31,7 @@ window.EPD={title:'QUARTETO FANTÁSTICO',OUT:80.5,selo:'#cfe6f2',segs:[
    {bg:['dots','#c9a8f0'],t0:42.5,draw:(t,t0,W,H)=>K('galactus',W*0.7,fy(H),1.5,t,42.6)+contrato(W*0.3,H*0.5,1.8,t,43.4)+CAP(t,43.3,'UMA PROPOSTA',14,12,260,'#fff')}]},
  {a:44.5,b:47.6,mode:'walk',layout:'L2',panels:[
    {bg:['sun','#ffe27a'],t0:44.6,draw:(t,t0,W,H)=>globo(W*0.28,H*0.5,Math.min(W,H)*0.22,t)+T(W*0.5,H*0.58,60,INK,'=')+K('bebe',W*0.74,fy(H),2.4,t,46.1)+CAP(t,44.9,'POUPA A TERRA',14,12,260)},
-   {bg:['dots','#ffc9c2'],t0:46.5,draw:(t,t0,W,H)=>K('bebe',W*0.5,fy(H),3.0,t,46.8)+SFX(t,47.0,'O FRANKLIN!',W*0.5,H*0.18,44,-4,RED,W-20)+coracoes(W*0.5,H*0.6,t,4)}]},
+   {bg:['dots','#ffc9c2'],t0:46.5,draw:(t,t0,W,H)=>K('bebe',W*0.5,fy(H),3.0,t,46.8)+SFX(t,47.0,'O FRANKLIN!',W*0.5,H*0.18,44,-4,RED,W-20)+coracoes(W*0.5,H*0.78,t,4)}]},
  {a:47.6,b:51.8,mode:'walk',layout:'L2',panels:[
    {bg:['speed','#ffe27a'],t0:47.7,shake:1,draw:(t,t0,W,H)=>['reed','sue','johnny','ben'].map((n,i)=>K(n,W*(0.14+i*0.24),fy(H),1.3,t,47.8+i*0.08)).join('')+SFX(t,48.2,'NÃO!',W*0.5,H*0.22,70,-4,RED,W-30)},
    {bg:['dots','#f6a39f'],t0:49.0,draw:(t,t0,W,H)=>['mobius','valentina','kang','ravonna','bucky'].map((n,i)=>K(n,W*(0.12+i*0.19),fy(H),1.15,t,49.2+i*0.12)+raiva(W*(0.12+i*0.19)+14,H*0.35,1.3)).join('')+CAP(t,49.5,'O MUNDO INTEIRO BRAVO',14,12,330)}]},

@@ -10,7 +10,7 @@ window.EPD={title:'THUNDERBOLTS*',OUT:74.2,selo:'#fff6b8',segs:[
    {bg:['sun','#d9c7f2'],t0:7.0,draw:(t,t0,W,H)=>SFX(t,7.1,'DOOMSDAY',W/2,H*0.62,70,-4,RED,W-50)+CAP(t,7.1,'VINGADORES',W*0.5-70,H*0.12,200,'#fff')}]},
  {a:7.9,b:16.6,mode:'walk',layout:'L3',point:true,panels:[
    {l:0,bg:['dots','#d5d9e0'],t0:8.0,draw:(t,t0,W,H)=>K('valentina',W*0.5,fy(H),2.1,t,8.1)+CAP(t,8.9,'VALENTINA',16,12,300)+BOX(t,9.6,'CIA',W*0.82,H*0.34,50,'#2b2b33','#fff',6)},
-   {l:1,bg:['dots','#f6a39f'],t0:12.1,draw:(t,t0,W,H)=>pasta(W*0.5,H*0.55,W*0.7,H*0.5,'SERVIÇO SUJO',RED,t,12.4)+G(slam(t,13.1),W*0.78,H*0.2,T(W*0.78,H*0.2,24,INK,'CONFIDENCIAL','middle','transform="rotate(-12)"'))},
+   {l:1,bg:['dots','#f6a39f'],t0:12.1,draw:(t,t0,W,H)=>pasta(W*0.5,H*0.55,W*0.7,H*0.5,'SERVIÇO SUJO',RED,t,12.4)+BOX(t,13.1,'CONFIDENCIAL',W*0.5,H*0.16,22,'#fff',RED,-8)},
    {l:2,bg:['speed','#ffe27a'],t0:14.2,draw:(t,t0,W,H)=>K('fantasma',W*0.28,fy(H),1.35,t,14.4)+K('walker',W*0.6,fy(H),1.35,t,14.7)+K('yelena',W*0.88,fy(H),1.35,t,15.0)+SFX(t,15.6,'SABEM DEMAIS',W*0.5,H*0.2,36,-6,RED,W-20)}]},
  {a:16.6,b:21.3,mode:'page',layout:'L3b',panels:[
    {l:0,bg:['x','#fff'],t0:16.7,draw:(t,t0,W,H)=>linkonPanel('manga','cool',t,W,H)+SFX(t,17.2,'A SOLUÇÃO?',W*0.5,H*0.9,38,-3,PUR,W-20)},
@@ -29,7 +29,7 @@ window.EPD={title:'THUNDERBOLTS*',OUT:74.2,selo:'#fff6b8',segs:[
  {a:43.0,b:50.1,mode:'page',layout:'L3',panels:[
    {l:0,bg:['x','#fff'],t0:43.1,draw:(t,t0,W,H)=>linkonPanel('manga','shock',t,W,H)+SFX(t,43.6,'A VIRADA!',W*0.74,H*0.88,44,-5,RED,W*0.5)},
    {l:1,bg:['dots','#cfe6f2'],t0:44.5,draw:(t,t0,W,H)=>K('bob',W*0.5,fy(H),2.0,t,44.6)+CAP(t,45.1,'COBAIA',14,12,200)+`<path d="M${W*0.8} ${H*0.2} l12 -14 l12 14 v28 q-12 8 -24 0 z" fill="#9ae68a" stroke-width="3"/>`},
-   {l:2,bg:['sun','#ffe27a'],t0:47.0,draw:(t,t0,W,H)=>K('sentinela',W*0.5,fy(H),2.1,t,47.1)+CAP(t,47.1,'SENTINELA',12,12,260,'#fff',16)+SFX(t,48.8,'MAIS FORTE!',W*0.5,H*0.2,34,-5,RED,W-20)}]},
+   {l:2,bg:['sun','#ffe27a'],t0:47.0,draw:(t,t0,W,H)=>K('sentinela',W*0.5,fy(H),2.1,t,47.1)+CAP(t,47.1,'SENTINELA',12,H-44,260,'#fff',16)+SFX(t,48.8,'MAIS FORTE!',W*0.5,H*0.2,34,-5,RED,W-20)}]},
  {a:50.1,b:55.7,mode:'walk',layout:'L2',panels:[
    {bg:['night','#2a2a33'],t0:50.2,draw:(t,t0,W,H)=>K('bob',W*0.3,fy(H),1.7,t,50.3)+`<g opacity=".85">${nuvemEscura(W*0.72,H*0.55,60,t)}</g>`+CAP(t,51.2,'O LADO SOMBRIO',14,12,300)+SFX(t,52.6,'O VÁCUO',W*0.7,H*0.18,34,6,'#c9a8f0',200)},
    {bg:['dots','#cfe6f2'],t0:53.3,draw:(t,t0,W,H)=>skyline(W,H*0.9,'#6b7f92',t)+`<g opacity="${cl((t-53.8)/1.2)}">${nuvemEscura(W*0.5,H*0.35,cl((t-53.8)/1.5)*W*0.5,t)}</g>`+CAP(t,53.8,'NOVA YORK',14,H-40,220,'#fff',15)}]},
