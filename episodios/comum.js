@@ -20,7 +20,8 @@ function linkon(o){
   const rotp=(p,c,a)=>{const r=a*Math.PI/180,dx=p[0]-c[0],dy=p[1]-c[1];return [c[0]+dx*Math.cos(r)-dy*Math.sin(r),c[1]+dx*Math.sin(r)+dy*Math.cos(r)]};
   const angD=(sd,h)=>{const P=PV[sd],a=Math.atan2(h[1]-P[1],h[0]-P[0])*180/Math.PI,ar=Math.atan2(RS[sd][1]-P[1],RS[sd][0]-P[0])*180/Math.PI;let d=a-ar;while(d>180)d-=360;while(d<-180)d+=360;return Math.max(-125,Math.min(125,d));};
   const SD=(sd,h)=>{const P=PV[sd],dx=h[0]-P[0],dy=h[1]-P[1],dist=Math.hypot(dx,dy)||1,L=Math.min(66,dist*0.55);return {P,e:[P[0]+dx/dist*L,P[1]+dy/dist*L]}};
-  const armN=(sd,h)=>{const {e}=SD(sd,h),side=sd==='l'?-1:1;return `<path d="M${e[0].toFixed(1)} ${e[1].toFixed(1)} Q${((e[0]+h[0])/2+side*10).toFixed(1)} ${((e[1]+h[1])/2+12).toFixed(1)} ${h[0]} ${h[1]}"/>`};
+  const armN=(sd,h)=>{const {e}=SD(sd,h),side=sd==='l'?-1:1,d=`M${e[0].toFixed(1)} ${e[1].toFixed(1)} Q${((e[0]+h[0])/2+side*10).toFixed(1)} ${((e[1]+h[1])/2+12).toFixed(1)} ${h[0]} ${h[1]}`;
+    return `<path d="${d}" fill="none" stroke="#1b1b1b" stroke-width="25" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${SKIN}" stroke-width="16" stroke-linecap="round"/>`};
   const slv=(sd,h)=>{const {P,e}=SD(sd,h),dx=e[0]-P[0],dy=e[1]-P[1],n=Math.hypot(dx,dy)||1,ux=dx/n,uy=dy/n,px=-uy,py=ux,w=21,b=16;
     const q=(a,k)=>[(a[0]+px*k).toFixed(1),(a[1]+py*k).toFixed(1)],S=[P[0]-ux*b,P[1]-uy*b],pts=[q(S,w),q(e,w),q(e,-w),q(S,-w)].map(p=>p.join(',')).join(' ');
     return `<polygon points="${pts}" fill="#fbfbf8" stroke-linejoin="miter"/>`};
