@@ -71,8 +71,14 @@ function linkonPanel(style,expr,t,W,H){
   const E={shock:{mouth:.9,brow:-14,lids:0},grin:{mouth:.55,brow:-4,lids:0},cool:{mouth:.15,brow:2,lids:.5},laugh:{mouth:1,brow:-8,lids:0},dead:{mouth:0,brow:0,lids:.45},think:{mouth:.1,brow:-6,lids:.2,tilt:-6}}[expr||'grin'];
   const st={manga:['speed','#fff6e0'],gibi:['dots','#ffe27a'],pop:['checks','#f59a8f'],noir:['vlines','#2a2a33']}[style];
   let s=bgFx(st[0],st[1],W,H,t);
-  const sc=H/500,ox=W*0.5-360*sc,oy=H*0.04-300*sc;
-  s+=`<g transform="translate(${ox} ${oy}) scale(${sc})" stroke-width="${5/sc*0.8}">${linkon({mouth:Math.max(E.mouth*0.4,m)*(expr==='dead'?0.6:1),brow:E.brow,lids:E.lids,tilt:(E.tilt||0)+Math.sin(t*2)*1.5,eyeL:bl,eyeR:bl,hr:[470,820],hl:[250,820]})}</g>`;
+  const cx=W*0.5,cy=H*0.46,R=Math.min(W,H)*0.3,wob=Math.sin(t*4)*3;
+  const big=(txt,col,sz)=>`<text x="${cx}" y="${cy+R*0.42}" font-size="${sz}" fill="${col}" stroke="${INK}" stroke-width="9" paint-order="stroke" text-anchor="middle" font-weight="bold">${txt}</text>`;
+  if(expr==='shock'){ const pts=[...Array(16)].map((_,i)=>{const r=i%2?R*0.62:R*1.05,a=i*Math.PI/8+t*0.3;return (cx+Math.cos(a)*r).toFixed(1)+','+(cy+Math.sin(a)*r).toFixed(1)}).join(' ');
+    s+=`<g transform="translate(0 ${wob})"><polygon points="${pts}" fill="${YEL}" stroke-width="6"/>${big('!?',RED,R*1.1)}</g>`; }
+  else if(expr==='cool'){ s+=lampada(cx,cy,R/55,t); }
+  else if(expr==='think'){ s+=`<g transform="translate(0 ${wob})"><path d="M${cx-R} ${cy} q-20 -${R*0.7} ${R*0.5} -${R*0.7} q${R*0.2} -${R*0.5} ${R*0.7} -${R*0.2} q${R*0.6} -${R*0.2} ${R*0.7} ${R*0.5} q${R*0.4} ${R*0.6} -${R*0.3} ${R*0.9} q-${R*0.3} ${R*0.5} -${R*0.9} ${R*0.2} q-${R*0.7} ${R*0.3} -${R*0.7} -${R*0.7} z" fill="#fff" stroke-width="6"/>${big('?',PUR,R*1.3)}<circle cx="${cx-R*0.55}" cy="${cy+R*1.0}" r="${R*0.1}" fill="#fff" stroke-width="5"/><circle cx="${cx-R*0.8}" cy="${cy+R*1.25}" r="${R*0.06}" fill="#fff" stroke-width="4"/></g>`; }
+  else { // dead / fim: claquete de cinema
+    s+=`<g transform="translate(${cx} ${cy}) rotate(${-6+Math.sin(t*2)*2})"><rect x="${-R*0.9}" y="${-R*0.45}" width="${R*1.8}" height="${R*1.15}" fill="#2b2b33" stroke-width="6"/><path d="M${-R*0.9} ${-R*0.45} h${R*1.8} v${-R*0.28} h${-R*1.8} z" fill="#fff" stroke-width="6"/>${[...Array(5)].map((_,i)=>`<path d="M${-R*0.9+i*R*0.36} ${-R*0.73} l${R*0.2} 0 l${-R*0.16} ${R*0.28} h${-R*0.2} z" fill="#2b2b33" stroke="none"/>`).join('')}<text y="${R*0.3}" font-size="${R*0.5}" fill="#fff" stroke="none" text-anchor="middle" font-weight="bold">CORTA!</text></g>`; }
   if(style==='manga'){ if(expr==='shock'||expr==='laugh') s+=`<g stroke-width="2">${stars(W*0.18,H*0.25,1.6)}${stars(W*0.82,H*0.3,1.2)}${stars(W*0.78,H*0.7,0.9)}</g>`+T(W*0.84,H*0.2,50,RED,'!!','middle',`transform="rotate(10 ${W*0.84} ${H*0.2})"`);
     else s+=`<path d="M${W*0.8} ${H*0.2} q10 20 0 28 q-10 -8 0 -28" fill="#7ec8f0" stroke-width="2.5"/>`; }
   if(style==='pop'){ s+=T(W*0.82,H*0.25,40,'#fff','POW!','middle',`stroke="${INK}" stroke-width="8" paint-order="stroke" transform="rotate(8 ${W*0.82} ${H*0.25})"`); }
