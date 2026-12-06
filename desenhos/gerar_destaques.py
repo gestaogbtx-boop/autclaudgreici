@@ -26,6 +26,17 @@ def fogo():
 <path d="M0 26 C28 60 58 80 58 116 C58 150 30 166 0 166 C-30 166 -58 150 -58 116 C-58 80 -28 60 0 26 z" fill="#ffe27a"/>
 <path d="M-150 -90 l-30 -30 M150 -90 l30 -30 M-170 20 l-40 0 M170 20 l40 0" stroke="{PURPLE}" stroke-width="9"/>'''
 
+
+def tv():
+    return f'''<path d="M-40 -150 L-90 -215 M40 -150 L90 -215" stroke-width="9"/>
+<circle cx="-90" cy="-215" r="9" fill="{INK}"/><circle cx="90" cy="-215" r="9" fill="{INK}"/>
+<rect x="-165" y="-150" width="330" height="250" rx="34" fill="#fff"/>
+<rect x="-135" y="-120" width="200" height="190" rx="24" fill="#ffe27a"/>
+<path d="M-70 -70 v90 l78 -45 z" fill="#d8433f" stroke-width="5"/>
+<circle cx="112" cy="-70" r="14" fill="{PURPLE}"/><circle cx="112" cy="-20" r="14" fill="#f08a3c"/>
+<path d="M92 20 h40 M92 36 h40 M92 52 h40" stroke-width="4"/>
+<path d="M-100 100 L-115 150 M100 100 L115 150" stroke-width="10"/>'''
+
 def capa(nome, icone, cor_circulo, extras):
     corpo = f'''<rect width="720" height="1280" fill="#f3f0e4"/><g filter="url(#wob)" fill="none">{pauta(720, 1280, 46, 64)}</g>
 <circle cx="360" cy="640" r="300" fill="{cor_circulo}" stroke="none"/><circle cx="360" cy="640" r="300" fill="url(#dotsL)" stroke="none"/>
@@ -39,3 +50,4 @@ os.makedirs('../destaques', exist_ok=True)
 capa('filmes', claquete(), '#ffe27a', estrela(150, 430, 1.1, '#fff') + estrela(580, 880, 1.0, '#c9a8f0'))
 capa('entrevistas', microfone(), '#c9a8f0', estrela(160, 860, 1.0, '#ffe27a') + estrela(575, 440, 1.1, '#fff'))
 capa('polemicas', fogo(), '#f6a39f', estrela(170, 450, 1.0, '#ffe27a') + estrela(570, 870, 1.1, '#fff'))
+capa('series', tv(), '#9fd3e8', estrela(165, 440, 1.1, '#fff') + estrela(570, 880, 1.0, '#ffe27a'))
