@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8"></head><body style="margin:0;background:#f3f0e4">
+<svg id="s" xmlns="http://www.w3.org/2000/svg" style="display:block">
+<defs>
+<filter id="wob" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5"/></filter>
+<filter id="paper" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="3"/><feColorMatrix values="0 0 0 0 0.35  0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0.22 0"/></filter>
+<filter id="sticker" x="-25%" y="-25%" width="150%" height="150%">
+ <feMorphology in="SourceAlpha" operator="dilate" radius="9" result="d"/><feFlood flood-color="#fff" result="f"/><feComposite in="f" in2="d" operator="in" result="w"/>
+ <feGaussianBlur in="d" stdDeviation="4" result="sh"/><feOffset in="sh" dx="5" dy="7" result="sho"/><feFlood flood-color="#000" flood-opacity=".28"/><feComposite in2="sho" operator="in" result="shadow"/>
+ <feMerge><feMergeNode in="shadow"/><feMergeNode in="w"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feGaussianBlur in="SourceAlpha" stdDeviation="3"/><feOffset dx="4" dy="6"/><feComponentTransfer><feFuncA type="linear" slope=".3"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="2" fill="#000" opacity=".2"/></pattern>
+<pattern id="dotsL" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="3.2" fill="#7b3fc4" opacity=".35"/></pattern>
+</defs>
+<rect id="bg" fill="#f3f0e4"/><g id="root" stroke="#1b1b1b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" font-family="'Inter Display','Inter',sans-serif" font-weight="900"></g><image id="tex" style="mix-blend-mode:multiply"/>
+</svg>
+<script src="../comum.js"></script><script src="../personagens.js"></script><script src="../personagens2.js"></script>
+<script>
+const Q=new URLSearchParams(location.search), H=Q.get('fmt')==='h', W_=H?1280:720, H_=H?720:1280, S=document.getElementById('s');
+S.setAttribute('viewBox',`0 0 ${W_} ${H_}`);S.setAttribute('width',W_);S.setAttribute('height',H_);
+for(const k of ['bg']){const e=document.getElementById(k);e.setAttribute('width',W_);e.setAttribute('height',H_);}
+const tx=document.getElementById('tex');tx.setAttribute('width',W_);tx.setAttribute('height',H_);tx.setAttribute('href','paper-'+(H?'h':'v')+'.png');
+if(Q.get('paper')) S.innerHTML='<defs>'+document.querySelector('defs').innerHTML+`</defs><rect width="${W_}" height="${H_}" fill="#fff"/><rect width="${W_}" height="${H_}" filter="url(#paper)"/>`;
+// papel rasgado: retângulo com borda serrilhada irregular
+const rasgo=(x,y,w,h,fill,rot=0,seed=1)=>{let r=seed*9301,rn=()=>(r=(r*9301+49297)%233280)/233280,d=`M${x} ${y}`;
+  for(let i=1;i<=14;i++)d+=` L${(x+w*i/14).toFixed(1)} ${(y+(rn()-.5)*7).toFixed(1)}`;
+  for(let i=1;i<=4;i++)d+=` L${(x+w+(rn()-.5)*6).toFixed(1)} ${(y+h*i/4).toFixed(1)}`;
+  for(let i=13;i>=0;i--)d+=` L${(x+w*i/14).toFixed(1)} ${(y+h+(rn()-.5)*7).toFixed(1)}`;
+  for(let i=3;i>=1;i--)d+=` L${(x+(rn()-.5)*6).toFixed(1)} ${(y+h*i/4).toFixed(1)}`;
+  return `<g transform="rotate(${rot} ${x+w/2} ${y+h/2})" filter="url(#shadow)"><path d="${d} z" fill="${fill}" stroke="none"/></g>`};
+const fita=(x,y,rot,c='#d9c7f2')=>`<rect x="${x-34}" y="${y-12}" width="68" height="24" fill="${c}" opacity=".85" stroke="none" transform="rotate(${rot} ${x} ${y})"/>`;
+const estrela=(x,y,s,c)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 -30 L8 -8 L30 -8 L12 6 L18 28 L0 14 L-18 28 L-12 6 L-30 -8 L-8 -8 Z" fill="${c}"/>`;
+const explosao=(x,y,r,c)=>{let d='';for(let i=0;i<24;i++){const a=i/24*2*Math.PI,rr=i%2?r*0.72:r;d+=(i?'L':'M')+(x+rr*Math.cos(a)).toFixed(1)+' '+(y+rr*Math.sin(a)).toFixed(1)}return `<path d="${d}z" fill="${c}"/>`};
+const TX=(x,y,sz,fill,str,ex='')=>`<text x="${x}" y="${y}" font-size="${sz}" fill="${fill}" stroke="none" text-anchor="middle" ${ex}>${str}</text>`;
+const sticker=(inner)=>`<g filter="url(#sticker)">${inner}</g>`;
+const ch=(n,x,y,sc)=>sticker(`<g transform="translate(${x} ${y}) scale(${sc})" stroke-width="3">${CH[n](5)}</g>`);
+const EPS={
+ quarteto:{k:'FILME · RESUMÃO RABISCADO',l1:'QUARTETO',l2:'FANTÁSTICO',c1:PUR,c2:RED,q:'PASSOU DESPERCEBIDO?',big:'surfista',bigs:2.3,a:['reed','sue','johnny','ben'],halo:'#d9c7f2'},
+ loki:{k:'SÉRIE · RESUMÃO RABISCADO',l1:'LOKI',l2:'2 TEMPORADAS',c1:'#1d6a5c',c2:PUR,q:'EM 3 MINUTOS',big:'loki',bigs:2.6,a:['mobius','sylvie','kang','ravonna'],halo:'#c7e8c0'},
+ vingadores:{k:'FILME · RESUMÃO RABISCADO',l1:'OS 4',l2:'VINGADORES',c1:RED,c2:PUR,q:'O QUE VEM AÍ?',big:'cap',bigs:2.5,a:['thor','hulk','viuva','arqueiro'],halo:'#ffe0a8'},
+ bolts:{k:'FILME · RESUMÃO RABISCADO',l1:'THUNDERBOLTS*',l2:'EM 2 MINUTOS',c1:'#2a2a2e',c2:RED,q:'QUEM SÃO ELES?',big:'yelena',bigs:2.5,a:['walker','bob','valentina','sentinela'],halo:'#cfe6f2'}};
+function pagina(){
+  const E=EPS[Q.get('ep')||'quarteto'];
+  let s=`<g fill="none">${PAUTA}</g>`;
+  s+=`<circle cx="360" cy="840" r="250" fill="${E.halo}" stroke="none"/><circle cx="360" cy="840" r="250" fill="url(#dotsL)" stroke="none"/>`;
+  s+=`<g filter="url(#wob)">${estrela(70,700,1.3,YEL)}${estrela(650,700,1.3,'#c9a8f0')}${estrela(75,1010,1.0,'#c9a8f0')}${estrela(645,1010,1.0,YEL)}<circle cx="640" cy="215" r="14" fill="${GRN}"/><circle cx="80" cy="215" r="12" fill="${RED}"/></g>`;
+  s+=`<g filter="url(#wob)">`+ch(E.a[0],140,880,1.5)+ch(E.a[1],580,880,1.5)+ch(E.a[2],150,1085,1.7)+ch(E.a[3],570,1085,1.7)+`</g>`;
+  s+=`<g filter="url(#wob)">`+ch(E.big,360,1090,E.bigs)+explosao(360,640,64,YEL)+TX(360,666,76,INK,'?')+`</g>`;
+  s+=rasgo(120,190,480,48,'#fff',-2,3)+fita(135,194,-30)+fita(585,188,24);
+  s+=`<g filter="url(#wob)">${TX(360,224,24,'#1d6a5c',E.k,'letter-spacing="2" transform="rotate(-2 360 214)"')}</g>`;
+  s+=rasgo(70,258,580,108,E.c1,-2,7)+fita(95,264,-26,'#fff6b8')+fita(625,360,-24,'#fff6b8');
+  const f1=E.l1.length>10?52:68;
+  s+=`<g filter="url(#wob)">${TX(360,336,f1,'#fff',E.l1,'transform="rotate(-2 360 315)"')}</g>`;
+  s+=rasgo(90,386,540,98,E.c2,2,9)+fita(605,390,26,'#fff6b8');
+  const f2=E.l2.length>11?50:66;
+  s+=`<g filter="url(#wob)">${TX(360,455,f2,'#fff',E.l2,'transform="rotate(2 360 435)"')}</g>`;
+  s+=rasgo(150,504,420,50,'#ffe27a',1,5)+`<g filter="url(#wob)">${TX(360,539,26,INK,E.q)}</g>`;
+  return s;
+}
+window.ready=Promise.resolve();
+document.getElementById('root').innerHTML=pagina();
+</script></body></html>
