@@ -1,62 +1,95 @@
-# Estúdio de vídeo
+# Estúdio central de vídeos
 
-Pasta de produção de vídeos com aparência de cinema, no Windows. Meta: pelo menos
-1 vídeo por dia (formato de referência: 23 cenas, cerca de 2 min 30 s) sem gastar
-crédito pago.
+Ambiente único para produzir todos os vídeos da usuária, no Windows. Cada vídeo é um
+**projeto** com um **estilo**. A voz é **sempre a da Microsoft** (edge-tts, grátis):
+nunca usar ElevenLabs ou outra voz paga para narração.
 
-## Regra principal: grátis primeiro
+Fale com a usuária em português simples, um passo de cada vez. Ela não é programadora.
 
-Gerar cada cena na opção gratuita que atende, nesta ordem:
+## Primeira vez neste computador
 
-1. **PC local, sem limite de cota**
-   - Blender: cenário, objetos, câmera precisa, mesmo personagem ou lugar em várias cenas.
-     Rodar por script: `blender --background --python cena.py`.
-   - ComfyUI + modelo de vídeo aberto (Wan): pessoas e movimentos naturais.
-     Depende da placa NVIDIA; conferir com `nvidia-smi`.
-   - Voz: `scripts/voz.py` (edge-tts, grátis). Gera também a legenda `.srt`.
-   - Montagem: `scripts/montar.py` (FFmpeg).
-2. **Cotas gratuitas que renovam** (complemento, poucas cenas por dia)
-   - Hugging Face, conta gratuita: 5 min de placa por dia (cerca de 2 a 5 clipes curtos).
-3. **Créditos pagos ou limitados: só com aprovação do usuário, cena a cena**
-   - vidIQ: MiniMax H3 = 60 créditos por clipe de 8 s; Veo 3.1 Lite = 80; Veo 3.1 = 640.
-   - ElevenLabs (plano gratuito, 10 mil caracteres por mês): só para uma voz especial.
-     A narração comum vai pelo edge-tts.
-   - Picsart: 5 créditos que renovam; não usar para geração em série.
+1. Rodar `instalar.bat` (instala Python, FFmpeg e a voz grátis). Se ele pedir, rodar de novo.
+2. Testar a voz: `py scripts\estudio.py vozes` deve listar as vozes em português.
+3. Conferir a placa de vídeo com `nvidia-smi` e contar o nome e a memória para a usuária.
+   - 12 GB ou mais: oferecer instalar o ComfyUI portátil (download oficial:
+     `https://github.com/Comfy-Org/ComfyUI/releases/latest/download/ComfyUI_windows_portable_nvidia.7z`)
+     e um modelo de vídeo aberto (Wan) para gerar cenas de graça no PC.
+   - Menos que isso: as cenas vêm das ferramentas online; o PC faz voz e montagem.
+4. Opcional: Blender (`winget install -e --id BlenderFoundation.Blender`), para cenários,
+   objetos e câmera precisa, rodado por script (`blender --background --python cena.py`).
 
-Antes de qualquer gasto pago, informar o preço e esperar o "sim" do usuário.
-Consultar o saldo antes (vidIQ: `vidiq_balance`; ElevenLabs: `account_get_usage`;
-Picsart: `picsart_balance`).
-
-## Manter o mesmo estilo entre ferramentas
-
-- Escrever um bloco fixo de estilo (lente, luz, paleta, textura, movimento de câmera)
-  e repetir igual em todos os prompts.
-- Preferir imagem primeiro e animação depois: gerar o quadro no estilo certo
-  (Blender ou modelo de imagem) e animar a partir dele.
-- Na montagem, usar `--cinema` para aplicar a mesma cor, faixas 2.39:1 e granulação
-  em todas as cenas.
-
-## Pastas
-
-- `roteiro/` texto da narração e prompts das cenas
-- `cenas/` clipes ou imagens na ordem: `01.mp4`, `02.mp4`, ...
-- `audio/` narração, legenda e trilha
-- `saida/` vídeo final
-
-## Comandos
+## Como funciona
 
 ```
-python scripts\voz.py roteiro\narracao.txt --saida audio\narracao.mp3
-python scripts\voz.py --listar
-python scripts\montar.py --cinema --musica audio\trilha.mp3 --legenda audio\narracao.srt
-python scripts\montar.py --vertical
+estudio/
+  estilos/        um .json por estilo (cor, voz, legenda, bloco de prompt)
+  projetos/<nome>/
+    projeto.json  título, estilo, música, ajustes só deste vídeo
+    roteiro.md    as cenas
+    prompts.md    gerado: prompt pronto de cada cena, já com o estilo
+    cenas/        o vídeo ou a imagem de cada cena: 01.mp4, 02.png, ...
+    audio/        narração por cena (gerada) e trilha.mp3 (opcional)
+    saida/        vídeo final
+  scripts/estudio.py
 ```
 
-## Ainda falta configurar no PC
+Comandos (rodar dentro da pasta `estudio`):
 
-- Instalar Python, FFmpeg, Blender, edge-tts.
-- Conferir a placa de vídeo e, se tiver memória suficiente (12 GB ou mais), instalar
-  o ComfyUI portátil e o modelo Wan.
-- Opcional: Blender MCP (projeto da comunidade) para controlar o Blender aberto na tela.
-  Conferir o código antes de instalar.
-- Testar `voz.py` (não foi testado na nuvem porque a rede bloqueava o servidor de vozes).
+```
+py scripts\estudio.py estilos                         lista os estilos
+py scripts\estudio.py vozes                           lista as vozes da Microsoft em português
+py scripts\estudio.py novo "Título" --estilo NOME     cria o projeto
+py scripts\estudio.py prompts NOME-DO-PROJETO         gera prompts.md
+py scripts\estudio.py voz NOME-DO-PROJETO             gera a narração de cada cena
+py scripts\estudio.py montar NOME-DO-PROJETO          monta o vídeo final
+py scripts\estudio.py tudo NOME-DO-PROJETO            voz + montagem
+   --rascunho   montagem rápida para conferir
+   --refazer    refaz a narração mesmo se já existir
+```
+
+O nome do projeto é o título sem acentos e com hífens (ex.: "Cidade à Noite" vira
+`cidade-a-noite`).
+
+## Fluxo de um vídeo novo
+
+1. Perguntar o tema e o estilo (mostrar a lista com `estilos`). Se nenhum servir, criar
+   um estilo novo copiando o mais parecido em `estilos/` e ajustando.
+2. `novo`, depois escrever o `roteiro.md` com a usuária. Formato de cada cena:
+   ```
+   ## Cena 1
+   Visual: o que aparece
+   Câmera: movimento ou enquadramento (opcional)
+   Narração: o que é falado nesta cena
+   Duração: segundos (só para cena sem narração)
+   ```
+3. `voz`: cada cena passa a durar o tempo da sua narração.
+4. `prompts`: gera o prompt de cada cena com o bloco do estilo. O mesmo prompt serve
+   para qualquer ferramenta, o que mantém o estilo igual entre elas.
+5. Gerar as cenas (ordem abaixo) e salvar em `cenas/` com o número da cena.
+6. `montar --rascunho` para a usuária conferir. Depois `montar` para a versão final.
+   Cena sem arquivo vira tela cinza e aparece no aviso no final.
+
+## Onde gerar cada cena: grátis primeiro
+
+1. **PC local** (sem cota): ComfyUI com modelo aberto, se a placa aguentar; Blender para
+   cenários, objetos e o mesmo personagem ou lugar em várias cenas.
+2. **Cotas gratuitas**: Hugging Face (conta gratuita, cerca de 5 min de placa por dia).
+3. **Ferramentas da usuária fora do Claude**: Google Flow (Veo, pela assinatura Google) e
+   Genspark. Ela gera lá colando o texto de `prompts.md` e salva o arquivo em `cenas/`.
+4. **Créditos pagos ou limitados** (vidIQ, OpenArt, Picsart e outros conectores): só com
+   o "sim" dela, cena a cena, informando o preço antes.
+
+Para o estilo ficar igual entre ferramentas: gerar primeiro a imagem da cena e animar a
+partir dela. A montagem aplica a mesma cor, granulação e faixas em todas as cenas.
+
+## Ajustes por vídeo
+
+Em `projeto.json`, `"ajustes"` sobrescreve qualquer campo do estilo só para aquele vídeo.
+Exemplos:
+
+```json
+"ajustes": {"voz": {"nome": "pt-BR-FranciscaNeural", "velocidade": "-5%"},
+            "visual": {"faixas_cinema": false}, "legenda": {"ativa": false}}
+```
+
+`"musica": "audio/trilha.mp3"` põe música de fundo (ou basta salvar `audio/trilha.mp3`).

@@ -1,0 +1,32 @@
+{
+  "nome": "Cinema noturno",
+  "descricao": "Noite, neon, chuva, contraste alto, tons frios",
+  "formato": "horizontal",
+  "fps": 24,
+  "voz": {
+    "nome": "pt-BR-AntonioNeural",
+    "velocidade": "-8%",
+    "tom": "-2Hz"
+  },
+  "visual": {
+    "contraste": 1.12,
+    "saturacao": 0.85,
+    "brilho": -0.02,
+    "gama": 1.0,
+    "temperatura": "fria",
+    "vinheta": true,
+    "granulacao": 6,
+    "faixas_cinema": true,
+    "movimento_imagem": true
+  },
+  "legenda": {
+    "ativa": true,
+    "fonte": "Arial",
+    "tamanho": 15,
+    "contorno": 2,
+    "margem": 50
+  },
+  "musica_volume": 0.15,
+  "prompt_estilo": "cinematic night scene, anamorphic 35mm lens, shallow depth of field, neon reflections on wet streets, teal and orange color grade, volumetric haze, soft film grain, moody low-key lighting, slow deliberate camera movement",
+  "prompt_negativo": "cartoon, flat lighting, oversaturated colors, text, watermark, logo, distorted faces, extra fingers"
+}

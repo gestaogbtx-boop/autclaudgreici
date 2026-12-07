@@ -1,0 +1,34 @@
+{
+  "nome": "Reels vertical",
+  "descricao": "9:16 para Reels, TikTok e Shorts, ritmo rapido",
+  "formato": "vertical",
+  "fps": 30,
+  "voz": {
+    "nome": "pt-BR-FranciscaNeural",
+    "velocidade": "+8%",
+    "tom": "+0Hz"
+  },
+  "visual": {
+    "contraste": 1.08,
+    "saturacao": 1.1,
+    "brilho": 0.0,
+    "gama": 1.0,
+    "temperatura": "neutra",
+    "vinheta": false,
+    "granulacao": 0,
+    "faixas_cinema": false,
+    "movimento_imagem": true
+  },
+  "legenda": {
+    "ativa": true,
+    "fonte": "Arial",
+    "tamanho": 11,
+    "negrito": true,
+    "contorno": 3,
+    "margem": 60
+  },
+  "musica_volume": 0.18,
+  "respiro_segundos": 0.2,
+  "prompt_estilo": "vertical 9:16 cinematic shot, vibrant but natural colors, dynamic camera movement, shallow depth of field, crisp detail",
+  "prompt_negativo": "cartoon, text, watermark, logo, distorted faces, extra fingers"
+}

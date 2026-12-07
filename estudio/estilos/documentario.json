@@ -1,0 +1,32 @@
+{
+  "nome": "Documentario natural",
+  "descricao": "Luz natural, cores reais, tom sobrio",
+  "formato": "horizontal",
+  "fps": 24,
+  "voz": {
+    "nome": "pt-BR-FranciscaNeural",
+    "velocidade": "-3%",
+    "tom": "+0Hz"
+  },
+  "visual": {
+    "contraste": 1.04,
+    "saturacao": 0.95,
+    "brilho": 0.0,
+    "gama": 1.0,
+    "temperatura": "neutra",
+    "vinheta": false,
+    "granulacao": 0,
+    "faixas_cinema": false,
+    "movimento_imagem": true
+  },
+  "legenda": {
+    "ativa": true,
+    "fonte": "Arial",
+    "tamanho": 15,
+    "contorno": 2,
+    "margem": 22
+  },
+  "musica_volume": 0.12,
+  "prompt_estilo": "documentary footage, natural daylight, realistic colors, handheld 50mm lens, authentic textures, gentle camera movement, high detail",
+  "prompt_negativo": "cartoon, CGI look, oversaturated colors, text, watermark, logo, distorted faces"
+}

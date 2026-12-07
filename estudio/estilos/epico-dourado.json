@@ -1,0 +1,32 @@
+{
+  "nome": "Epico dourado",
+  "descricao": "Hora dourada, grandioso, tons quentes",
+  "formato": "horizontal",
+  "fps": 24,
+  "voz": {
+    "nome": "pt-BR-AntonioNeural",
+    "velocidade": "-10%",
+    "tom": "-4Hz"
+  },
+  "visual": {
+    "contraste": 1.1,
+    "saturacao": 1.05,
+    "brilho": 0.0,
+    "gama": 0.97,
+    "temperatura": "quente",
+    "vinheta": true,
+    "granulacao": 4,
+    "faixas_cinema": true,
+    "movimento_imagem": true
+  },
+  "legenda": {
+    "ativa": true,
+    "fonte": "Georgia",
+    "tamanho": 15,
+    "contorno": 2,
+    "margem": 50
+  },
+  "musica_volume": 0.2,
+  "prompt_estilo": "epic cinematic shot, golden hour sunlight, wide angle anamorphic lens, sweeping crane or drone movement, warm amber and gold color grade, light rays through dust, majestic scale, film grain",
+  "prompt_negativo": "cartoon, flat lighting, dull colors, text, watermark, logo, distorted faces"
+}

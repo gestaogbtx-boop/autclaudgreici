@@ -1,0 +1,32 @@
+{
+  "nome": "Suspense",
+  "descricao": "Escuro, dessaturado, sombras fortes",
+  "formato": "horizontal",
+  "fps": 24,
+  "voz": {
+    "nome": "pt-BR-FranciscaNeural",
+    "velocidade": "-12%",
+    "tom": "-3Hz"
+  },
+  "visual": {
+    "contraste": 1.18,
+    "saturacao": 0.6,
+    "brilho": -0.04,
+    "gama": 0.95,
+    "temperatura": "fria",
+    "vinheta": true,
+    "granulacao": 8,
+    "faixas_cinema": true,
+    "movimento_imagem": true
+  },
+  "legenda": {
+    "ativa": true,
+    "fonte": "Arial",
+    "tamanho": 15,
+    "contorno": 2,
+    "margem": 50
+  },
+  "musica_volume": 0.18,
+  "prompt_estilo": "suspense thriller cinematography, desaturated cold palette, deep shadows, single hard light source, fog, slow push-in camera, 35mm film grain, tense atmosphere",
+  "prompt_negativo": "bright colors, cheerful, cartoon, text, watermark, logo, distorted faces"
+}
