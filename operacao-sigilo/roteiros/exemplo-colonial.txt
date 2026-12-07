@@ -1,0 +1,38 @@
+# titulo: Colonial Pipeline
+# tema: exemplo-colonial
+# voz: pt-BR-AntonioNeural
+# velocidade: +0%
+# capa_titulo: Oleoduto parado
+# capa_faixa: Ransomware • Maio/2021
+# capa_topo: Dossiê • 2021
+# capa_carimbo: Resgate pago
+# capa_rodape: Colonial Pipeline • DarkSide
+
+## data :: 7|MAIO 2021 :: redbold,zoom,push,top,slam
+*7 de maio de 2021*
+uma empresa desliga | o _próprio oleoduto_
+
+## oleoduto
+Mais de *8 mil km* | de dutos
+*45%* do combustível | da costa leste dos EUA
+O motivo: um _ataque hacker_
+
+## resgate
+*Ransomware*: dados | sequestrados e _resgate_
+O grupo: *DarkSide*
+
+## moedas :: 75 BITCOINS
+Para voltar, a empresa pagou | *75 bitcoins* => Para voltar, a empresa pagou 75 bitcoins
+
+## carimbo :: RANSOMWARE|SEM PLANO
+O presidente admitiu | que _não havia plano_
+
+## pastas
+Esse é só um dos | muitos *arquivos*
+que abrimos por aqui
+
+## cta2
+Se você gosta | desse tipo de conteúdo
+*segue o Operação Sigilo*
+e vem ver os *mistérios*, | as *operações secretas*
+e os casos reais que | tentaram _esconder_

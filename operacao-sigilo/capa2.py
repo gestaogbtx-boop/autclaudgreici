@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 W, H, K = 1080, 1920, 2
 OUT = os.path.dirname(os.path.abspath(__file__))
 BLACK, RED, BLUE2, CREAM, WHITE, CARD = (10, 10, 10), (229, 19, 24), (105, 135, 240), (232, 226, 214), (255, 255, 255), (14, 17, 28)
-FB = "/usr/share/fonts/opentype/inter/InterDisplay-Black.otf"; FM = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
+FB = os.path.join(OUT, "fonts", "InterDisplay-Black.otf"); FM = os.path.join(OUT, "fonts", "DejaVuSansMono-Bold.ttf")
 font = lambda s: ImageFont.truetype(FB, int(s * K)); mono = lambda s: ImageFont.truetype(FM, int(s * K))
 OY = (1920 - 1350) // 2   # 285: faixa central visível no feed (4:5)
 P = lambda *a: [(v if i % 2 == 0 else v + OY) * K for i, v in enumerate(a)]

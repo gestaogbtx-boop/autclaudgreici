@@ -17,9 +17,10 @@ YEL, RED, WHITE = (255, 210, 31), (255, 52, 72), (255, 255, 255)
 DARK, SKIN = (10, 14, 34), (205, 222, 255)
 if "ataque" in os.environ.get("CENAS", ""):  # identidade da marca (do final padrão): preto, vermelho, azul, creme
     RED = (229, 19, 24); BLUE = (50, 80, 220); BLUE2 = (105, 135, 240); YEL = (236, 230, 216); DARK = (14, 17, 28); NAVY, NAVY2 = (10, 10, 10), (16, 16, 22)
-FB = "/usr/share/fonts/opentype/inter/InterDisplay-Black.otf"
-if not os.path.exists(FB): FB = "/usr/share/fonts/opentype/inter/InterDisplay-Bold.otf"
-FM = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
+_FD = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts")
+FB = os.path.join(_FD, "InterDisplay-Black.otf")
+if not os.path.exists(FB): FB = os.path.join(_FD, "InterDisplay-Bold.otf")
+FM = os.path.join(_FD, "DejaVuSansMono-Bold.ttf")
 _fc = {}
 def bf(s):
     s = int(s)
@@ -1725,7 +1726,7 @@ def main():
            "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
            os.path.join(OUT, PREFIX + "-SEM-AUDIO.mp4")]
     p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
-    with Pool(4) as pool:
+    with Pool(int(os.environ.get("PROCS", os.cpu_count() or 4))) as pool:
         for b in pool.imap(render_frame, range(nframes), chunksize=6): p.stdin.write(b)
     p.stdin.close(); p.wait()
     aud = os.environ.get("AUDIO")
