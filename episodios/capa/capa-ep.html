@@ -77,7 +77,7 @@ const EPS={
  jv:{k:'RESUMÃO · RABISCAST',l1:'JOGOS VORAZES',l2:'A ORDEM CERTA',c1:'#2b2f36',c2:'#c8742a',q:'COM SPOILER DE TUDO',big:'katniss',bigs:2.5,a:['peeta','haymitch','snow','coin'],halo:'#ffd9a0'},
  ab:{k:'RANKING · RABISCAST',l1:'AÇÃO NAS',l2:'BILHETERIAS 2026',c1:'#1b1b22',c2:'#c0392b',q:'COM SPOILER DE TUDO',big:'peter',bigs:2.5,a:['din','katniss','hulk','grogu'],halo:'#ffd9a0'},
  te:{k:'RANKING · RABISCAST',l1:'TERROR DE 2026',l2:'3 SUSTOS',c1:'#14141c',c2:'#5a2a9c',lay:'c',q:'VOCÊ VERIA SOZINHO?',big:'clarkp',bigs:2.5,a:['clark','mary','brian','nick'],halo:'#cdb4f0'},
- lk:{k:'SÉRIE · RABISCAST',l1:'LOKI',l2:'2 TEMPORADAS',c1:'#1d6a5c',c2:PUR,lay:'d',q:'EM MENOS DE 2 MINUTOS',big:'loki',bigs:2.6,a:['mobius','sylvie','kang','ravonna'],halo:'#c7e8c0'},
+ lk:{k:'SÉRIE · RABISCAST',l1:'LOKI',l2:'RESUMÃO DO RABISCADO',c1:'#1d6a5c',c2:PUR,lay:'d',q:'SE NÃO VIU PRECISA VER!',big:'loki',bigs:2.6,a:['mobius','sylvie','kang','ravonna'],halo:'#c7e8c0'},
  bolts:{k:'FILME · RESUMÃO RABISCADO',l1:'THUNDERBOLTS*',l2:'EM 2 MINUTOS',c1:'#2a2a2e',c2:RED,q:'QUEM SÃO ELES?',big:'yelena',bigs:2.5,a:['walker','bob','valentina','sentinela'],halo:'#cfe6f2'}};
 function pagina(){
   const E=EPS[Q.get('ep')||'quarteto'];
@@ -93,7 +93,7 @@ function pagina(){
    s=`<g fill="none">${PAUTA}</g>`;
    s+=rasgo(120,70,480,50,'#fff',-1,3)+fita(135,74,-30)+fita(585,68,24)+`<g filter="url(#wob)">${TX(360,105,24,'#1d6a5c',E.k,'letter-spacing="2"')}</g>`;
    s+=rasgo(150,300,420,130,E.c1,-3,7)+fita(170,306,-26,'#fff6b8')+`<g filter="url(#wob)">${TX(360,402,112,'#fff',E.l1,'transform="rotate(-3 360 380)"')}</g>`;
-   s+=rasgo(100,444,520,84,E.c2,2,9)+fita(600,448,26,'#fff6b8')+`<g filter="url(#wob)">${TX(360,505,54,'#fff',E.l2,'transform="rotate(2 360 490)"')}</g>`;
+   s+=rasgo(100,444,520,84,E.c2,2,9)+fita(600,448,26,'#fff6b8')+`<g filter="url(#wob)">${TX(360,500,E.l2.length>14?35:54,'#fff',E.l2,'transform="rotate(2 360 490)"')}</g>`;
    const L=(d,c)=>`<path d="${d}" stroke="${c}" stroke-width="10" fill="none"/>`, N=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="15" fill="${c}"/>`;
    s+=`<g filter="url(#wob)">`+L('M360 980 V860 M360 860 Q300 790 200 700 M360 860 Q420 790 520 700 M360 860 V650 M200 700 Q160 650 130 590 M200 700 L240 610 M520 700 Q560 650 590 590 M520 700 L480 610 M360 650 Q330 610 300 575 M360 650 Q390 610 420 575','#1d6a5c')+N(130,590,'#e9b23c')+N(240,610,PUR)+N(590,590,'#e9b23c')+N(480,610,PUR)+N(300,575,RED)+N(420,575,'#4fb0e8')+N(360,650,GRN)+`</g>`;
    s+=`<g filter="url(#wob)">`+ch('loki',190,1010,2.2)+ch('sylvie',530,1010,2.2)+`</g>`;
