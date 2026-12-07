@@ -94,7 +94,8 @@ function walker(t,f,st,pointing){
   let hr,hl;
   if(pointing){hr=[560,690+Math.sin(t*8)*10];hl=[220,820];}
   else if(st.moving){hr=[522,826];hl=[198,826];}
-  else {const g=m>0?1:0;hr=[522+idle*6,826-g*Math.abs(Math.sin(t*5))*170];hl=[198,826+idle*4];}
+  else {let act=0;for(let i=0;i<6;i++)if(talk(t-i*0.1)>0)act++;act/=6;const ea=act*act*(3-2*act);
+    hr=[522+Math.sin(t*1.7)*16*ea,826-ea*(78+Math.sin(t*2.3)*40)];hl=[198-Math.sin(t*1.3+1)*10*ea,826-ea*(34+Math.max(0,Math.sin(t*1.9+2))*44)+idle*4];}
   return linkon({mouth:m,eyeL:bl,eyeR:bl,legs:false,bob:Math.sin(t*3)*1.5,tilt:st.moving?st.lean*0.3:idle*1.2,hr,hl,brow:pointing?-6:0});
 }
 const SEAT=1172, SIDE=1215;
