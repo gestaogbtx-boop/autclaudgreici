@@ -1,0 +1,9 @@
+OPERAÇÃO SIGILO — GERADOR DE VÍDEOS (voz grátis da Microsoft)
+
+1) Extraia este ZIP em uma pasta (clique direito > Extrair tudo).
+2) Dê dois cliques em  INICIAR.bat  (Mac: INICIAR.command).
+   Na primeira vez ele instala tudo sozinho (precisa de internet; pode demorar uns minutos).
+3) O navegador abre numa página. Cole o texto, clique em "Gerar vídeo" e espere.
+4) Quando terminar, aparece o vídeo na tela com o botão "Baixar vídeo".
+
+Se aparecer erro, copie o texto da caixa preta e mande para o Claude.

@@ -9,6 +9,7 @@ Uso:   python gerar.py roteiros/meu-tema.txt
 Formato do roteiro: veja GUIA.md e roteiros/exemplo-colonial.txt
 """
 import argparse, asyncio, json, os, re, subprocess, sys, wave
+import ambiente; ambiente.garantir_ffmpeg()
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 AUDIO = os.path.join(AQUI, "audio")
@@ -34,7 +35,7 @@ def parse_roteiro(path):
     for n, raw in enumerate(open(path, encoding="utf-8").read().splitlines(), 1):
         ln = raw.strip()
         if not ln or ln.startswith("//"): continue
-        m = re.match(r"^#\s*(\w+)\s*:\s*(.+)$", ln)
+        m = re.match(r"^#\s*(\w+)\s*:\s*(.*)$", ln)
         if m and not ln.startswith("##"):
             meta[m.group(1).lower()] = m.group(2).strip(); continue
         if ln.startswith("##"):
