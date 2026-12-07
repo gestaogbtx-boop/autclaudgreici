@@ -1,0 +1,10 @@
+#!/bin/bash
+# renderizar <ep>  — monta o ep.js (mk.sh), renderiza (~7-10 min), comprime abaixo de 100 MB e põe a capa nos 0,3 s iniciais.
+# precisa de: episodios/<ep>/{segs.js,extra.json,words.js,mk.sh} e (opcional) episodios/capa/capa-<ep>-vertical.png
+set -e; EP=$1; cd /home/user/autclaudgreici/episodios
+[ -f $EP/mk.sh ] && bash $EP/mk.sh
+./run_epf.sh $EP
+V=$EP/rabiscast-$EP.mp4; MB=$(( $(stat -c%s $V)/1048576 ))
+if [ $MB -gt 95 ]; then echo "comprimindo ($MB MB)"; ffmpeg -y -loglevel error -i $V -c:v libx264 -crf 27 -preset medium -c:a copy -movflags +faststart $EP/_s.mp4 && mv $EP/_s.mp4 $V; fi
+if [ -f capa/capa-$EP-vertical.png ]; then ./addcover.sh $EP; else echo "sem capa: episodios/capa/capa-$EP-vertical.png (rode: capa $EP)"; fi
+ls -la $V

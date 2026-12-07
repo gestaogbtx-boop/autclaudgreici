@@ -1,0 +1,5 @@
+#!/bin/bash
+# capa <ep>  — gera episodios/capa/capa-<ep>-vertical.png a partir da entrada <ep> em episodios/capa/capa-ep.html (dicionário EPS)
+set -e; cd /home/user/autclaudgreici/episodios/capa
+node render1.js "file://$PWD/capa-ep.html?ep=$1&v=1" capa-$1-vertical.png 720 1280 paper-v.png
+echo "ok: episodios/capa/capa-$1-vertical.png"

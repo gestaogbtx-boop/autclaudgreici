@@ -1,0 +1,20 @@
+#!/bin/bash
+# preparar <ep> [arquivo.mp3]   — converte a narração, transcreve (Whisper) e mostra as palavras com o tempo de cada uma.
+# Se passar um mp3 (de qualquer origem, não só edge-tts), ele é copiado para a pasta de trabalho.
+set -e; EP=$1; S=/home/user/shorts/$EP; mkdir -p $S; cd $S
+[ -n "$2" ] && cp "$2" voice.mp3
+[ -f voice.mp3 ] || { echo "falta $S/voice.mp3 (use: narrar $EP roteiro.txt)"; exit 1; }
+ffmpeg -y -loglevel error -i voice.mp3 -ar 44100 -ac 2 voice.wav
+ffmpeg -y -loglevel error -i voice.mp3 -ar 16000 -ac 1 voice16.wav
+python3 - <<PY
+import json,wave,numpy as np
+from faster_whisper import WhisperModel
+w=wave.open('$S/voice16.wav');a=np.frombuffer(w.readframes(w.getnframes()),dtype=np.int16).astype(np.float32)/32768
+seg,_=WhisperModel('small',compute_type='int8').transcribe(a,language='pt',word_timestamps=True)
+ws=[[round(x.start,2),round(x.end,2),x.word.strip()] for s in seg for x in s.words]
+json.dump(ws,open('$S/words.json','w'),ensure_ascii=False)
+d='/home/user/autclaudgreici/episodios/$EP'; import os; os.makedirs(d,exist_ok=True)
+open(d+'/words.js','w').write('window.WORDS_DATA='+json.dumps(ws,ensure_ascii=False)+';')
+print('duração do áudio: %.2f s'%(w.getnframes()/w.getframerate())); print(' '.join(f'{x[0]}:{x[2]}' for x in ws))
+PY
+echo "Pronto. Corrija nomes errados em episodios/$EP/words.js se precisar e escreva episodios/$EP/segs.js (veja estudio/COMO-FAZER-UM-EPISODIO.md)."

@@ -1,0 +1,12 @@
+services:
+  studio:
+    build:
+      context: ..
+      dockerfile: estudio/Dockerfile
+    image: rabiscast-studio
+    volumes:
+      - ..:/home/user/autclaudgreici        # o projeto (vídeos saem em episodios/<ep>/rabiscast-<ep>.mp4)
+      - ./trabalho:/home/user/shorts        # áudios, transcrições e quadros temporários
+    working_dir: /home/user/autclaudgreici/episodios
+    stdin_open: true
+    tty: true
