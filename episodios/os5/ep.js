@@ -13,6 +13,7 @@ const trofeu=(x,y,s,t)=>`<g transform="translate(${x} ${y+Math.sin(t*4)*2}) scal
 const numero=(t,t0,n,x,y,sz)=>G(P(t,t0),x,y,`<text x="${x}" y="${y}" font-size="${sz}" fill="#fff6dc" stroke="${INK}" stroke-width="8" paint-order="stroke" text-anchor="middle" font-weight="bold">${n}</text>`);
 const lupa=(x,y,s,t)=>`<g transform="translate(${x+Math.sin(t*3)*8} ${y}) scale(${s})" stroke-width="${4/s}"><circle r="40" fill="#cfe9f5" opacity=".7"/><path d="M28 28 L62 62" stroke-width="${12/s}"/></g>`;
 const soco=(x,y,s,t)=>`<g transform="translate(${x+Math.sin(t*14)*6} ${y}) scale(${s})" stroke-width="${4/s}"><circle r="30" fill="#e0a87a"/><path d="M-30 -10 h-30 M-30 10 h-30" /><path d="M-10 -14 v28 M6 -14 v28" stroke-width="${3/s}"/></g>`;
+CH.grogu=t=>mini({suit:'#b8946a',limb:'#b8946a',boot:'#8a6a45',skin:'#9fcf8a',glove:'#9fcf8a',backHead:`<path d="M-24 -78 q-44 -6 -52 -34 q34 -2 54 14z M24 -78 q44 -6 52 -34 q-34 -2 -54 14z" fill="#9fcf8a"/>`,hair:`<path d="M-4 -98 q4 -8 8 0" stroke="#7aa86a" stroke-width="3"/>`,mouth:'M-5 -57 q5 5 10 0'},t);
 window.EPD={title:'OS 5 QUE ESTÃO EM TUDO',OUT:107.8,introEnd:2.5,segs:[
  {a:0,b:2.7,mode:'walk',layout:'L1',panels:[{bg:['dots','#ffe27a'],draw:()=>''}]},
  {a:2.7,b:9.2,mode:'walk',layout:'L2',panels:[
