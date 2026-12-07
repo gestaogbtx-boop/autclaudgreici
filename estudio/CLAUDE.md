@@ -1,7 +1,8 @@
 # Estúdio central de vídeos
 
-Ambiente único para produzir todos os vídeos da usuária, no Windows. Cada vídeo é um
-**projeto** com um **estilo**. A voz é **sempre a da Microsoft** (edge-tts, grátis):
+Ambiente único para produzir os vídeos de todos os canais da usuária, no Windows. Cada
+**canal** tem tema, público, tom e **estilo** próprios; cada vídeo é um **projeto** de um
+canal e herda tudo dele. Nunca misturar o estilo de um canal com o de outro. A voz é **sempre a da Microsoft** (edge-tts, grátis):
 nunca usar ElevenLabs ou outra voz paga para narração.
 
 Fale com a usuária em português simples, um passo de cada vez. Ela não é programadora.
@@ -22,8 +23,9 @@ Fale com a usuária em português simples, um passo de cada vez. Ela não é pro
 
 ```
 estudio/
+  canais/         um .json por canal (tema, público, tom, estilo, ajustes)
   estilos/        um .json por estilo (cor, voz, legenda, bloco de prompt)
-  projetos/<nome>/
+  projetos/<canal>/<video>/
     projeto.json  título, estilo, música, ajustes só deste vídeo
     roteiro.md    as cenas
     prompts.md    gerado: prompt pronto de cada cena, já com o estilo
@@ -36,9 +38,11 @@ estudio/
 Comandos (rodar dentro da pasta `estudio`):
 
 ```
+py scripts\estudio.py canais                          lista os canais
 py scripts\estudio.py estilos                         lista os estilos
 py scripts\estudio.py vozes                           lista as vozes da Microsoft em português
-py scripts\estudio.py novo "Título" --estilo NOME     cria o projeto
+py scripts\estudio.py novo "Título" --canal CANAL     cria um vídeo do canal
+py scripts\estudio.py novo "Título" --estilo NOME     cria um vídeo avulso
 py scripts\estudio.py prompts NOME-DO-PROJETO         gera prompts.md
 py scripts\estudio.py voz NOME-DO-PROJETO             gera a narração de cada cena
 py scripts\estudio.py montar NOME-DO-PROJETO          monta o vídeo final
@@ -50,11 +54,27 @@ py scripts\estudio.py tudo NOME-DO-PROJETO            voz + montagem
 O nome do projeto é o título sem acentos e com hífens (ex.: "Cidade à Noite" vira
 `cidade-a-noite`).
 
+## Canais
+
+`canais/exemplo-misterios.json` é um modelo. Para cada canal da usuária, criar um arquivo
+`canais/<nome-do-canal>.json` com:
+
+- `nome`, `tema`, `publico`, `tom`: o que o canal é e para quem fala.
+- `estilo`: um arquivo de `estilos/`. Se nenhum servir, criar um estilo novo copiando o
+  mais parecido e ajustando cor, voz, legenda e `prompt_estilo`.
+- `instrucoes_roteiro`: como os roteiros desse canal são escritos (gancho, ritmo, final).
+- `prompt_extra`: o que aparece em toda cena do canal (personagem fixo, época, cenário).
+  Entra no começo de todos os prompts.
+- `ajustes`: muda campos do estilo só para esse canal (ex.: outra voz da Microsoft).
+
+Ao criar um canal, perguntar à usuária: nome, tema, público, formato (horizontal ou
+vertical), clima visual, voz masculina ou feminina, e um vídeo de referência se houver.
+
 ## Fluxo de um vídeo novo
 
-1. Perguntar o tema e o estilo (mostrar a lista com `estilos`). Se nenhum servir, criar
-   um estilo novo copiando o mais parecido em `estilos/` e ajustando.
-2. `novo`, depois escrever o `roteiro.md` com a usuária. Formato de cada cena:
+1. Perguntar de qual canal é o vídeo (mostrar a lista com `canais`) e o tema.
+2. `novo --canal`, depois escrever o `roteiro.md` com a usuária, seguindo o tema, o tom e
+   as instruções do canal, que aparecem no topo do roteiro. Formato de cada cena:
    ```
    ## Cena 1
    Visual: o que aparece
@@ -84,7 +104,8 @@ partir dela. A montagem aplica a mesma cor, granulação e faixas em todas as ce
 
 ## Ajustes por vídeo
 
-Em `projeto.json`, `"ajustes"` sobrescreve qualquer campo do estilo só para aquele vídeo.
+A ordem é: estilo, depois os ajustes do canal, depois os ajustes do vídeo. Em
+`projeto.json`, `"ajustes"` sobrescreve qualquer campo só para aquele vídeo.
 Exemplos:
 
 ```json

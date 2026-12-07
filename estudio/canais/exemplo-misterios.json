@@ -1,0 +1,14 @@
+{
+  "nome": "Exemplo: Mistérios da História",
+  "tema": "Casos misteriosos e pouco conhecidos da história",
+  "publico": "Adultos curiosos, 25 a 45 anos",
+  "tom": "Narrador sério e envolvente, frases curtas, suspense crescente",
+  "estilo": "suspense",
+  "instrucoes_roteiro": "Abrir com uma pergunta que prenda nos primeiros 5 segundos. Revelar o caso aos poucos. Fechar convidando a comentar.",
+  "prompt_extra": "historical setting, period-accurate costumes and props",
+  "ajustes": {
+    "voz": {
+      "nome": "pt-BR-AntonioNeural"
+    }
+  }
+}

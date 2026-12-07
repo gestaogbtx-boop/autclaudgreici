@@ -1,12 +1,15 @@
 """Estudio central de videos.
 
-Cada video e um projeto em projetos/<nome>/, ligado a um estilo de estilos/<estilo>.json.
+Cada canal (canais/<canal>.json) tem tema, tom e estilo proprios. Cada video e um projeto
+em projetos/<canal>/<video>/ e herda o estilo do canal (estilos/<estilo>.json).
 A voz e sempre a da Microsoft (edge-tts), de graca.
 
 Comandos:
+  python scripts/estudio.py canais                       lista os canais
   python scripts/estudio.py estilos                      lista os estilos
   python scripts/estudio.py vozes                        lista as vozes em portugues
-  python scripts/estudio.py novo "Titulo" --estilo X     cria um projeto
+  python scripts/estudio.py novo "Titulo" --canal X      cria um video do canal X
+  python scripts/estudio.py novo "Titulo" --estilo X     cria um video avulso com o estilo X
   python scripts/estudio.py prompts <projeto>            gera os prompts das cenas
   python scripts/estudio.py voz <projeto>                gera a narracao de cada cena
   python scripts/estudio.py montar <projeto>             monta o video final
@@ -25,6 +28,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 ESTILOS = RAIZ / "estilos"
+CANAIS = RAIZ / "canais"
 PROJETOS = RAIZ / "projetos"
 VIDEOS = {".mp4", ".mov", ".webm", ".mkv"}
 IMAGENS = {".png", ".jpg", ".jpeg", ".webp"}
@@ -79,13 +83,36 @@ def carregar_estilo(nome):
     return json.loads(arq.read_text(encoding="utf-8"))
 
 
-def carregar_projeto(nome):
-    pasta = Path(nome) if Path(nome).is_dir() else PROJETOS / nome
-    arq = pasta / "projeto.json"
+def carregar_canal(nome):
+    arq = CANAIS / f"{nome}.json"
     if not arq.exists():
+        nomes = ", ".join(sorted(p.stem for p in CANAIS.glob("*.json"))) or "nenhum"
+        erro(f'canal "{nome}" nao existe. Canais: {nomes}')
+    return json.loads(arq.read_text(encoding="utf-8"))
+
+
+def achar_projeto(nome):
+    if Path(nome).is_dir():
+        return Path(nome)
+    candidatos = [PROJETOS / nome, *PROJETOS.glob(f"*/{nome}")]
+    achados = [c for c in candidatos if (c / "projeto.json").exists()]
+    if not achados:
         erro(f'projeto "{nome}" nao encontrado em {PROJETOS}')
-    projeto = json.loads(arq.read_text(encoding="utf-8"))
-    cfg = mesclar(carregar_estilo(projeto["estilo"]), projeto.get("ajustes", {}))
+    if len(achados) > 1:
+        erro(f'ha mais de um projeto "{nome}": use canal/{nome}')
+    return achados[0]
+
+
+def carregar_projeto(nome):
+    """Junta as configuracoes: estilo, depois ajustes do canal, depois ajustes do video."""
+    pasta = achar_projeto(nome)
+    projeto = json.loads((pasta / "projeto.json").read_text(encoding="utf-8"))
+    canal = carregar_canal(projeto["canal"]) if projeto.get("canal") else {}
+    cfg = carregar_estilo(projeto.get("estilo") or canal["estilo"])
+    cfg = mesclar(cfg, canal.get("ajustes", {}))
+    cfg = mesclar(cfg, projeto.get("ajustes", {}))
+    if canal.get("prompt_extra"):
+        cfg["prompt_estilo"] = f'{canal["prompt_extra"]}, {cfg.get("prompt_estilo", "")}'
     return pasta.resolve(), projeto, cfg
 
 
@@ -118,10 +145,20 @@ def ler_roteiro(pasta):
         })
     if not cenas:
         erro("o roteiro nao tem nenhum bloco '## Cena 1'")
+    numeros = [c["numero"] for c in cenas]
+    repetidos = sorted({n for n in numeros if numeros.count(n) > 1})
+    if repetidos:
+        erro("o roteiro tem cenas com numero repetido: " + ", ".join(map(str, repetidos)))
     return cenas
 
 
 # ---------------------------------------------------------------- comandos simples
+
+def cmd_canais(_):
+    for arq in sorted(CANAIS.glob("*.json")):
+        c = json.loads(arq.read_text(encoding="utf-8"))
+        print(f'{arq.stem:22} estilo: {c.get("estilo", ""):16} {c.get("tema", "")}')
+
 
 def cmd_estilos(_):
     for arq in sorted(ESTILOS.glob("*.json")):
@@ -140,7 +177,7 @@ def cmd_vozes(_):
 
 
 MODELO_ROTEIRO = """# {titulo}
-
+{guia}
 <!--
 Escreva uma cena por bloco. Campos:
   Visual:   o que aparece (pode ser em portugues)
@@ -164,16 +201,30 @@ Narracao:
 
 
 def cmd_novo(a):
-    carregar_estilo(a.estilo)
-    pasta = PROJETOS / slug(a.titulo)
+    if bool(a.canal) == bool(a.estilo):
+        erro("informe --canal OU --estilo")
+    guia = ""
+    if a.canal:
+        canal = carregar_canal(a.canal)
+        carregar_estilo(canal["estilo"])
+        pasta = PROJETOS / a.canal / slug(a.titulo)
+        projeto = {"titulo": a.titulo, "canal": a.canal, "musica": "", "ajustes": {}}
+        itens = [("Canal", canal.get("nome", a.canal)), ("Tema", canal.get("tema")),
+                 ("Publico", canal.get("publico")), ("Tom", canal.get("tom")),
+                 ("Como escrever", canal.get("instrucoes_roteiro"))]
+        guia = "\n<!--\n" + "\n".join(f"{k}: {v}" for k, v in itens if v) + "\n-->\n"
+    else:
+        carregar_estilo(a.estilo)
+        pasta = PROJETOS / "avulsos" / slug(a.titulo)
+        projeto = {"titulo": a.titulo, "estilo": a.estilo, "musica": "", "ajustes": {}}
     if pasta.exists():
         erro(f"ja existe um projeto em {pasta}")
     for sub in ("cenas", "audio", "saida"):
         (pasta / sub).mkdir(parents=True)
-    projeto = {"titulo": a.titulo, "estilo": a.estilo, "musica": "", "ajustes": {}}
     (pasta / "projeto.json").write_text(
         json.dumps(projeto, ensure_ascii=False, indent=2), encoding="utf-8")
-    (pasta / "roteiro.md").write_text(MODELO_ROTEIRO.format(titulo=a.titulo), encoding="utf-8")
+    (pasta / "roteiro.md").write_text(MODELO_ROTEIRO.format(titulo=a.titulo, guia=guia),
+                                      encoding="utf-8")
     print(f"Projeto criado: {pasta}\nEscreva o roteiro em roteiro.md")
 
 
@@ -184,7 +235,7 @@ def cmd_prompts(a):
     estilo = cfg.get("prompt_estilo", "")
     evitar = cfg.get("prompt_negativo", "")
     linhas = [f"# Prompts: {projeto['titulo']}", "",
-              f"Estilo: {cfg.get('nome', projeto['estilo'])}. Formato: {proporcao}.", "",
+              f"Canal: {projeto.get('canal') or 'avulso'}. Estilo: {cfg.get('nome', '')}. Formato: {proporcao}.", "",
               "Use o mesmo bloco de estilo em todas as cenas e em todas as ferramentas.",
               "Salve cada resultado em cenas/ com o numero da cena (01.mp4, 02.png, ...).", ""]
     for c in cenas:
@@ -414,11 +465,13 @@ def cmd_tudo(a):
 def main():
     p = argparse.ArgumentParser(description="Estudio central de videos")
     sub = p.add_subparsers(dest="comando", required=True)
+    sub.add_parser("canais").set_defaults(f=cmd_canais)
     sub.add_parser("estilos").set_defaults(f=cmd_estilos)
     sub.add_parser("vozes").set_defaults(f=cmd_vozes)
     s = sub.add_parser("novo")
     s.add_argument("titulo")
-    s.add_argument("--estilo", required=True)
+    s.add_argument("--canal")
+    s.add_argument("--estilo")
     s.set_defaults(f=cmd_novo)
     for nome, func in (("prompts", cmd_prompts), ("voz", cmd_voz),
                        ("montar", cmd_montar), ("tudo", cmd_tudo)):
