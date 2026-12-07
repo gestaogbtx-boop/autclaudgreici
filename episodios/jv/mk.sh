@@ -1,0 +1,1 @@
+cd "$(dirname "$0")/.."; cat jv/head.js jv/ilu_base.js jv/ilu_new.js jv/segs.js ../episodios/mando/outro.js > jv/ep.js 2>/dev/null || cat jv/head.js jv/ilu_base.js jv/ilu_new.js jv/segs.js mando/outro.js > jv/ep.js
