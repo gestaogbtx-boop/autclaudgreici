@@ -1,7 +1,7 @@
 # Mixa voz + música + efeitos + plateia, só com ganho linear; a voz não é alterada.
 # Níveis em dB relativos ao RMS (com gate) da voz. Uso: python3 mix.py voice.wav music.wav sfx.wav crowd.wav out.wav
 import numpy as np, wave, sys
-MUSICA_DB, EFEITOS_DB, PLATEIA_DB, PICO = -16.0, -12.0, -13.0, 0.4     # "sempre baixinho"
+MUSICA_DB, EFEITOS_DB, PLATEIA_DB, PICO = -23.0, -12.0, -13.0, 0.4     # "sempre baixinho"
 def rd(p):
     w=wave.open(p); x=np.frombuffer(w.readframes(w.getnframes()),dtype=np.int16).astype(np.float64)/32768
     if w.getnchannels()==2: x=x.reshape(-1,2).mean(1)
