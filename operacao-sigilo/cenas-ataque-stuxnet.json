@@ -1,0 +1,341 @@
+[
+ {
+  "kind": "data",
+  "start": 0.0,
+  "dur": 9.32,
+  "chunks": [
+   {
+    "start": 0.0,
+    "wstart": 0.0,
+    "wdur": 2.04,
+    "text": "Junho de *2010*"
+   },
+   {
+    "start": 2.03,
+    "wstart": 2.09,
+    "wdur": 4.29,
+    "text": "uma empresa de segurança | analisa um programa _estranho_"
+   },
+   {
+    "start": 6.37,
+    "wstart": 6.43,
+    "wdur": 2.14,
+    "text": "Parecia mais um vírus"
+   },
+   {
+    "start": 8.56,
+    "wstart": 8.62,
+    "wdur": 0.43,
+    "text": "Não era"
+   }
+  ],
+  "etext": "JUN|2010",
+  "cfg": [
+   "redbold",
+   "zoom",
+   "push",
+   "top",
+   "slam"
+  ]
+ },
+ {
+  "kind": "zeroday",
+  "start": 9.32,
+  "dur": 10.16,
+  "chunks": [
+   {
+    "start": 9.32,
+    "wstart": 9.54,
+    "wdur": 4.9,
+    "text": "Ele usava *4 falhas inéditas* | do Windows"
+   },
+   {
+    "start": 14.43,
+    "wstart": 14.49,
+    "wdur": 2.74,
+    "text": "algo _raríssimo_ | num único ataque"
+   },
+   {
+    "start": 17.22,
+    "wstart": 17.28,
+    "wdur": 1.98,
+    "text": "Não queria roubar | senha nem dinheiro"
+   }
+  ],
+  "etext": "",
+  "cfg": [
+   "blueprint",
+   "glitch",
+   "pan",
+   "bottom",
+   "drop"
+  ]
+ },
+ {
+  "kind": "scan",
+  "start": 19.48,
+  "dur": 5.36,
+  "chunks": [
+   {
+    "start": 19.48,
+    "wstart": 19.65,
+    "wdur": 5.0,
+    "text": "Procurava sistemas | industriais da *Siemens*"
+   }
+  ],
+  "etext": "SISTEMAS INDUSTRIAIS SIEMENS",
+  "cfg": [
+   "radar",
+   "punch",
+   "pull",
+   "top",
+   "slide"
+  ]
+ },
+ {
+  "kind": "pendrive",
+  "start": 24.84,
+  "dur": 14.14,
+  "chunks": [
+   {
+    "start": 24.84,
+    "wstart": 24.99,
+    "wdur": 4.34,
+    "text": "O alvo: *Natanz*, | usina de urânio do Irã"
+   },
+   {
+    "start": 29.32,
+    "wstart": 29.38,
+    "wdur": 3.97,
+    "text": "isolada da internet | para ninguém entrar"
+   },
+   {
+    "start": 33.34,
+    "wstart": 33.4,
+    "wdur": 3.02,
+    "text": "Mas o vírus _entrou_"
+   },
+   {
+    "start": 36.41,
+    "wstart": 36.47,
+    "wdur": 2.33,
+    "text": "Provavelmente por | um *pendrive*"
+   }
+  ],
+  "etext": "",
+  "cfg": [
+   "datarain",
+   "flash",
+   "rot",
+   "bottom",
+   "pop"
+  ]
+ },
+ {
+  "kind": "centrifuga",
+  "start": 38.98,
+  "dur": 13.04,
+  "chunks": [
+   {
+    "start": 38.98,
+    "wstart": 39.11,
+    "wdur": 3.46,
+    "text": "Fazia as centrífugas | girarem _fora do controle_"
+   },
+   {
+    "start": 42.56,
+    "wstart": 42.62,
+    "wdur": 2.81,
+    "text": "enquanto os painéis | mostravam *tudo normal*"
+   },
+   {
+    "start": 45.42,
+    "wstart": 45.48,
+    "wdur": 6.34,
+    "text": "De *mil* destruídas | a quase *duas mil* paradas"
+   }
+  ],
+  "etext": "",
+  "cfg": [
+   "split",
+   "zoom",
+   "push",
+   "top",
+   "slam"
+  ]
+ },
+ {
+  "kind": "espalha",
+  "start": 52.02,
+  "dur": 5.84,
+  "chunks": [
+   {
+    "start": 52.02,
+    "wstart": 52.17,
+    "wdur": 2.41,
+    "text": "Mas o vírus _escapou_ | de Natanz"
+   },
+   {
+    "start": 54.57,
+    "wstart": 54.63,
+    "wdur": 2.99,
+    "text": "e foi assim que | foi *descoberto*"
+   }
+  ],
+  "etext": "",
+  "cfg": [
+   "noir",
+   "glitch",
+   "pan",
+   "top",
+   "drop"
+  ]
+ },
+ {
+  "kind": "carimbo",
+  "start": 57.87,
+  "dur": 8.03,
+  "chunks": [
+   {
+    "start": 57.87,
+    "wstart": 58.06,
+    "wdur": 1.54,
+    "text": "Quem criou? | Nenhum país _assumiu_"
+   },
+   {
+    "start": 59.6,
+    "wstart": 59.66,
+    "wdur": 6.06,
+    "text": "Em 2012, o *New York Times* | citou EUA e Israel"
+   }
+  ],
+  "etext": "STUXNET|AUTORIA NÃO ASSUMIDA",
+  "cfg": [
+   "redbold",
+   "punch",
+   "pull",
+   "bottom",
+   "slide"
+  ]
+ },
+ {
+  "kind": "carimbo",
+  "start": 65.89,
+  "dur": 4.82,
+  "chunks": [
+   {
+    "start": 65.89,
+    "wstart": 66.02,
+    "wdur": 2.45,
+    "text": "Operação *Jogos Olímpicos*"
+   },
+   {
+    "start": 68.46,
+    "wstart": 68.52,
+    "wdur": 2.02,
+    "text": "Mas nunca foi _confirmado_"
+   }
+  ],
+  "etext": "OPERAÇÃO JOGOS OLÍMPICOS|NUNCA CONFIRMADO",
+  "cfg": [
+   "blueprint",
+   "flash",
+   "rot",
+   "top",
+   "pop"
+  ]
+ },
+ {
+  "kind": "carimbo",
+  "start": 70.72,
+  "dur": 8.37,
+  "chunks": [
+   {
+    "start": 70.72,
+    "wstart": 70.84,
+    "wdur": 4.3,
+    "text": "A *primeira arma* | *cibernética* conhecida"
+   },
+   {
+    "start": 75.13,
+    "wstart": 75.19,
+    "wdur": 3.69,
+    "text": "Código que _quebra máquinas_"
+   }
+  ],
+  "etext": "STUXNET • 2010|1ª ARMA CIBERNÉTICA",
+  "cfg": [
+   "radar",
+   "zoom",
+   "push",
+   "bottom",
+   "slam"
+  ]
+ },
+ {
+  "kind": "pastas",
+  "start": 79.08,
+  "dur": 3.48,
+  "chunks": [
+   {
+    "start": 79.08,
+    "wstart": 79.24,
+    "wdur": 1.99,
+    "text": "Esse é só um dos | muitos *arquivos*"
+   },
+   {
+    "start": 81.22,
+    "wstart": 81.28,
+    "wdur": 1.08,
+    "text": "que abrimos por aqui"
+   }
+  ],
+  "etext": "",
+  "cfg": [
+   "datarain",
+   "glitch",
+   "pan",
+   "top",
+   "drop"
+  ]
+ },
+ {
+  "kind": "cta2",
+  "start": 82.56,
+  "dur": 9.81,
+  "chunks": [
+   {
+    "start": 82.56,
+    "wstart": 82.72,
+    "wdur": 2.54,
+    "text": "Se você gosta | desse tipo de conteúdo"
+   },
+   {
+    "start": 85.25,
+    "wstart": 85.31,
+    "wdur": 1.85,
+    "text": "*segue o Operação Sigilo*"
+   },
+   {
+    "start": 87.15,
+    "wstart": 87.21,
+    "wdur": 2.8,
+    "text": "e vem ver os *mistérios*, | as *operações secretas*"
+   },
+   {
+    "start": 90.0,
+    "wstart": 90.06,
+    "wdur": 2.26,
+    "text": "e os casos reais que | tentaram _esconder_"
+   }
+  ],
+  "etext": "",
+  "cfg": [
+   "split",
+   "punch",
+   "pull",
+   "bottom",
+   "slide"
+  ]
+ }
+]

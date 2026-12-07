@@ -34,7 +34,7 @@ def mf(s):
 SCENES = []
 WPS = 2.55
 SPEED = dict(lupa=.55, cta=.9, relogio2=1.0)
-IMPACTS = dict(contador5=[0, .5, 1.0, 1.5, 2.0], padrao=[], tesouro=[1.0], pix=[1.0], caixa=[1.6], petrobras=[1.8], enem=[2.2], cinco=[], porta=[3.0], chave=[3.0], testes=[4.2, 5.0], misterio=[], ataque=[2.8], relogio2=[.2], calmar=[1.2], alvo=[3.3], cadeado=[1.1], entrev=[1.3], entrev2=[1.3], malic=[.5], codigo=[3.4, 6.6], arquivos=[.4],
+IMPACTS = dict(numero=[.2], carimbo=[.6], data=[.5], oleoduto=[1.8], zeroday=[.7, 1.3, 1.9, 2.5], pendrive=[2.0], centrifuga=[3.0], vaga=[1.2], resgate=[2.8], estados=[], contador5=[0, .5, 1.0, 1.5, 2.0], padrao=[], tesouro=[1.0], pix=[1.0], caixa=[1.6], petrobras=[1.8], enem=[2.2], cinco=[], porta=[3.0], chave=[3.0], testes=[4.2, 5.0], misterio=[], ataque=[2.8], relogio2=[.2], calmar=[1.2], alvo=[3.3], cadeado=[1.1], entrev=[1.3], entrev2=[1.3], malic=[.5], codigo=[3.4, 6.6], arquivos=[.4],
                relogio=[.2], calend=[1.9], escudo=[.5], download=[1.2], cta=[4.4], app=[1.6], app2=[.3])
 
 def parse(t):
@@ -55,6 +55,7 @@ for c in json.load(open(os.path.join(OUT, CENAS))):
     for i, ch in enumerate(chs):
         ch["dur"] = (chs[i + 1]["start"] if i + 1 < len(chs) else end) - ch["start"]; ch["words"] = parse(ch["text"])
     timeline.append(dict(kind=c["kind"], tag="", words=chs[0]["words"], chunks=chs, start=c["start"], dur=c["dur"], speed=(max(.6, min(3.0, ORIG[c["kind"]][1] * ORIG[c["kind"]][0] / c["dur"])) if "hacker" in CENAS and c["kind"] in ORIG else SPEED.get(c["kind"], 1.0))))
+    timeline[-1]["etext"] = c.get("etext", ""); timeline[-1]["cfg"] = c.get("cfg")
     t0 = end
 TOTAL = t0
 
@@ -1394,19 +1395,19 @@ def camera_v3(img, cam, lt, dur, sc_kind, slt, speed):
 _fit = {}
 def stage_fit(sc):
     """escala/centro do palco para que tudo caiba na área segura (margem) e fique centralizado."""
-    k = sc["kind"]
-    if k in _fit: return _fit[k]
+    k = sc["kind"]; fk = (k, sc.get("etext", ""))
+    if fk in _fit: return _fit[fk]
     boxes = []
     for frac in (.88, .94, .99):
         lt = sc["dur"] * frac; slt = lt * sc["speed"]; gt = sc["start"] + lt
-        st = alpha_layer(); fxx = dict(bolts=[], flash=None, dur=sc["dur"], cs=[c["start"] - sc["start"] for c in sc["chunks"]])
+        st = alpha_layer(); fxx = dict(bolts=[], flash=None, dur=sc["dur"], cs=[c["start"] - sc["start"] for c in sc["chunks"]], etext=sc.get("etext", ""))
         SCENE_FN[k](st, OD(ImageDraw.Draw(st)), slt, gt, fxx)
         bb = st.getchannel("A").point(lambda v: 255 if v > 60 else 0).getbbox()
         if bb: boxes.append(bb)
-    if not boxes: _fit[k] = (1.0, 300.0, 300.0); return _fit[k]
+    if not boxes: _fit[fk] = (1.0, 300.0, 300.0); return _fit[fk]
     x0 = min(b_[0] for b_ in boxes) / S - OFF; y0 = min(b_[1] for b_ in boxes) / S - OFF; x1 = max(b_[2] for b_ in boxes) / S - OFF; y1 = max(b_[3] for b_ in boxes) / S - OFF
-    s = min(1.0, 540 / max(1, x1 - x0), 520 / max(1, y1 - y0)); _fit[k] = (s, (x0 + x1) / 2, (y0 + y1) / 2)
-    return _fit[k]
+    s = min(1.0, 540 / max(1, x1 - x0), 520 / max(1, y1 - y0)); _fit[fk] = (s, (x0 + x1) / 2, (y0 + y1) / 2)
+    return _fit[fk]
 
 def hud_v3(frame, bgk, gt):
     d = ImageDraw.Draw(frame); col = WHITE if bgk in ("redbold", "blueprint") else CREAM
@@ -1431,9 +1432,9 @@ def render_v3(f):
     gt = f / FPS; si = 0
     while si < len(timeline) - 1 and gt >= timeline[si + 1]["start"]: si += 1
     sc = timeline[si]; lt = gt - sc["start"]; slt = lt * sc["speed"]
-    bgk, trn, cam, tpos, tanim = CFG.get(sc["kind"], ("noir", "glitch", "push", "top", "pop"))
+    bgk, trn, cam, tpos, tanim = sc.get("cfg") or CFG.get(sc["kind"], ("noir", "glitch", "push", "top", "pop"))
     frame = bg_v3(bgk, gt)
-    fx = dict(bolts=[], flash=None, dur=sc["dur"], cs=[c["start"] - sc["start"] for c in sc["chunks"]])
+    fx = dict(bolts=[], flash=None, dur=sc["dur"], cs=[c["start"] - sc["start"] for c in sc["chunks"]], etext=sc.get("etext", ""))
     stage = alpha_layer(); SCENE_FN[sc["kind"]](stage, OD(ImageDraw.Draw(stage)), slt, gt, fx)
     fs_, fcx, fcy = stage_fit(sc); ds = fs_ * (.92 + .08 * bk(lt / .35))        # escala de exibição (1 lógico = 1 px)
     n = int(stage.width / S * ds); stg = stage.resize((n, n), Image.BILINEAR)
@@ -1470,6 +1471,221 @@ def sc_cta2(im, d, lt, gt, fx):  # registrada em SCENE_FN logo abaixo
     sk = bk((lt - t3 - .5) / .3)
     if sk > 0: stamp(im, "CONFIDENCIAL", 36, 300, 580, sk, rot=-5, col=RED, w=340, h=60)
 
+# ================================================================ CENAS GENÉRICAS (temas: bets, Stuxnet, Colonial)
+import re as _re
+def _et(fx, default=""): return (fx.get("etext") or default)
+def _fit_txt(d, text, size, maxw, mono=False):
+    f = mf if mono else bf
+    while size > 14 and f(int(size * S)).getlength(text) / S > maxw: size -= 3
+    return size
+
+def sc_numero(im, d, lt, gt, fx):
+    items = [it.split("|") for it in _et(fx, "30 MIL|CADASTROS").split(";")]; n = len(items); h = 520 / n
+    for i, it in enumerate(items):
+        big = it[0].strip(); lab = it[1].strip() if len(it) > 1 else ""; t0 = .1 + i * .5; b = bk((lt - t0) / .35)
+        if b <= 0: continue
+        cy = 40 + h * (i + .5); circ(d, 300, cy, h * .55 * (.96 + .05 * pulse(gt, 2)), fill=RED + (46,))
+        m = _re.match(r"^(R\$\s*)?([\d.,]+)(.*)$", big); shown = big
+        if m:
+            raw = m.group(2); num = float(raw.replace(".", "").replace(",", ".")) if _re.match(r"^[\d.,]+$", raw) else None
+            if num is not None and "," not in raw:
+                v = int(round(num * eo(ep(lt, t0 + .1, t0 + 1.3)))); shown = (m.group(1) or "") + (f"{v:,}".replace(",", ".") if "." in raw else str(v)) + m.group(3)
+        size = _fit_txt(d, shown, (170 if n == 1 else 120) * (.6 + .4 * b), 520)
+        txt(d, (300, cy - (h * .1 if lab else 0)), shown, int(size), WHITE)
+        if lab: txt(d, (300, cy + h * .33), lab, int(_fit_txt(d, lab, 34 if n == 1 else 28, 520, True)), YEL, mono=True)
+
+def sc_carimbo(im, d, lt, gt, fx):
+    parts = _et(fx, "DOCUMENTO|CONFIDENCIAL").split("|"); head = parts[0].strip(); st = (parts[1] if len(parts) > 1 else parts[0]).strip(); k = appear(lt); oy = (1 - k) * 220
+    rr(d, (90, 60 + oy, 510, 540 + oy), 14, YEL); txt(d, (300, 105 + oy), head, int(_fit_txt(d, head, 36, 360, True)), DARK, mono=True)
+    for i in range(9): rr(d, (130, 150 + oy + i * 38, 130 + (330 if i % 3 != 2 else 200), 166 + oy + i * 38), 6, (40, 40, 52, 120))
+    sk = bk((lt - .6) / .3)
+    if sk > 0: stamp(im, st, int(_fit_txt(d, st, 52, 440)), 300, 340 + oy, sk, rot=-8, col=RED, w=500, h=120)
+
+def sc_data(im, d, lt, gt, fx):
+    parts = _et(fx, "24|NOVEMBRO 2026").split("|"); day = parts[0].strip(); mon = (parts[1] if len(parts) > 1 else "").strip(); k = appear(lt); oy = (1 - k) * 220
+    rr(d, (110, 70 + oy, 490, 510 + oy), 24, WHITE); rr(d, (110, 70 + oy, 490, 170 + oy), 24, RED); d.rectangle(P(110, 130 + oy, 490, 170 + oy), fill=RED)
+    txt(d, (300, 120 + oy), mon, int(_fit_txt(d, mon, 46, 340)), WHITE); txt(d, (300, 335 + oy), day, int(_fit_txt(d, day, 210, 340)), DARK)
+    for x in (170, 430): rr(d, (x - 14, 48 + oy, x + 14, 100 + oy), 8, BLUE2)
+    r = (lt - .5) * 420
+    if lt > .5: circ(d, 300, 300, r, outline=RED + (int(255 * max(0, 1 - r / 300)),), w=5)
+
+def sc_cadeia(im, d, lt, gt, fx):
+    nodes = [x.strip() for x in _et(fx, "A>B>C").split(">")]; n = len(nodes); step = 500 / n; ph = ((lt - .6) * .5) % 1 if lt > .6 else 0
+    for i, lab in enumerate(nodes):
+        b = bk((lt - .1 - i * .3) / .35)
+        if b <= 0: continue
+        y = 50 + step * i; hot = ph * n > i + .2 and lt > .6
+        rr(d, (80, y, 520, y + step * .72 * b), 14, RED if hot else (14, 17, 28), WHITE if hot else BLUE2, 4)
+        txt(d, (300, y + step * .36 * b), lab, int(_fit_txt(d, lab, 30, 400, True)), WHITE, mono=True)
+        if i < n - 1: poly(d, [(280, y + step * .76), (320, y + step * .76), (300, y + step * .95)], BLUE2)
+    if lt > .6:
+        cy = 50 + step * n * ph; circ(d, 300, min(cy, 520), 13, fill=YEL, outline=DARK, w=3); txt(d, (300, min(cy, 520)), "$", 18, DARK)
+
+def sc_estados(im, d, lt, gt, fx):
+    k = appear(lt); sc_ = .85 + .15 * k; f = lambda x, y: (300 + (x - 300) * sc_, 300 + (y - 300) * sc_)
+    poly(d, [f(*ll(*p)) for p in BR], (22, 52, 150), BLUE2, 4)
+    pins = [("SP", (-47.0, -23.2)), ("PE", (-34.9, -8.0)), ("GO / DF", (-47.9, -16.0)), ("RS", (-51.2, -30.0))]
+    for i, (lab, (lo, la)) in enumerate(pins):
+        t0 = cs_(fx, 1, 1.0) + .1 + i * .35; b = bk((lt - t0) / .35)
+        if b <= 0: continue
+        x, y = f(*ll(lo, la)); r = (lt - t0) * 90 % 70; circ(d, x, y, r, outline=RED + (int(220 * (1 - r / 70)),), w=3); circ(d, x, y, 12 * b, fill=RED, outline=WHITE, w=3)
+        w_ = len(lab) * 12 + 22; bx = x + 28 if lab not in ("RS", "SP") else x - 28 - w_; rr(d, (bx, y - 16, bx + w_, y + 16), 9, DARK + (235,), RED, 2); txt(d, (bx + w_ / 2, y), lab, 17, WHITE)
+    parts = _et(fx, "72|MANDADOS").split("|")
+    bb = bk((lt - .3) / .4)
+    if bb > 0: rr(d, (160, 500, 440, 580), 16, DARK, RED, 4); txt(d, (300, 540), (parts[0] + " " + (parts[1] if len(parts) > 1 else "")).strip(), int(34 * bb) + 1, WHITE)
+
+def sc_deposito(im, d, lt, gt, fx):
+    k = appear(lt); oy = (1 - k) * 200
+    rr(d, (150, 40 + oy, 450, 560 + oy), 36, (14, 17, 28), BLUE2, 6); rr(d, (170, 90 + oy, 430, 520 + oy), 16, (10, 26, 90))
+    txt(d, (300, 125 + oy, ), "BET", 34, WHITE); rr(d, (190, 160 + oy, 410, 220 + oy), 12, (8, 14, 44), BLUE2, 2); txt(d, (300, 190 + oy), "SALDO", 22, BLUE2, mono=True)
+    press = ep(lt, 1.0, 1.15) * (1 - ep(lt, 1.15, 1.4)); bar = ep(lt, 1.2, 2.0)
+    rr(d, (200 + press * 6, 250 + oy + press * 4, 400 - press * 6, 310 + oy + press * 4), 26, YEL); txt(d, (300, 280 + oy + press * 4), "DEPOSITAR", 26, DARK)
+    if bar > 0: rr(d, (195, 330 + oy, 195 + 210 * bar, 346 + oy), 8, BLUE2)
+    cur = eo(ep(lt, .2, 1.0)); cursor(d, 460 - 150 * cur, 520 - 230 * cur + oy, press)
+    if lt > 2.2:
+        rr(d, (200, 380 + oy, 400, 440 + oy), 26, (60, 60, 80)); txt(d, (300, 410 + oy), "SACAR", 26, (150, 150, 170))
+        a = (gt * 420) % 360; d.arc(P(268, 455 + oy, 332, 519 + oy), a, a + 250, fill=RED, width=7 * S)
+        if int(gt * 3) % 2 == 0: txt(d, (300, 540 + oy), "PROCESSANDO...", 20, RED, mono=True)
+
+def sc_vaga(im, d, lt, gt, fx):
+    k = appear(lt); oy = (1 - k) * 220
+    rr(d, (90, 80 + oy, 510, 520 + oy), 20, WHITE, DARK, 5); rr(d, (90, 80 + oy, 510, 170 + oy), 20, BLUE); d.rectangle(P(92, 130 + oy, 508, 170 + oy), fill=BLUE)
+    txt(d, (300, 125 + oy), "VAGA NO EXTERIOR", 34, WHITE)
+    px = 160 + 60 * ep(lt, .2, 1.6); poly(d, [(px, 255 + oy), (px + 90, 235 + oy), (px + 40, 275 + oy), (px + 60, 310 + oy), (px + 20, 285 + oy), (px - 20, 300 + oy)], BLUE, DARK, 3)
+    for i in range(4): rr(d, (130, 350 + oy + i * 38, 130 + (330 if i != 3 else 200), 368 + oy + i * 38), 8, (40, 40, 52, 140))
+    sk = bk((lt - 1.2) / .3)
+    if sk > 0: stamp(im, "FALSA", 66, 300, 330 + oy, sk, rot=-12, col=RED, w=300, h=110)
+
+def sc_pendrive(im, d, lt, gt, fx):
+    k = appear(lt); rr(d, (230, 120, 540, 470), 18, (14, 17, 28), BLUE2, 5); rr(d, (250, 140, 520, 400), 8, (10, 26, 90))
+    circ(d, 385, 270, 130 + 6 * math.sin(gt * 4), outline=BLUE2 + (120,), w=3)
+    for dx in range(-3, 4): d.line(P(385 + dx * 34, 140, 385 + dx * 34, 160), fill=BLUE2 + (90,), width=2 * S)
+    wy = 400; txt(d, (385, 438), "SEM INTERNET", 20, BLUE2, mono=True)
+    t_ = eo(ep(lt, .8, 2.0)); ux = 80 + 190 * t_; uy = 520 - 190 * t_
+    rr(d, (ux - 40, uy - 22, ux + 40, uy + 22), 6, YEL); rr(d, (ux + 40, uy - 14, ux + 64, uy + 14), 4, WHITE); txt(d, (ux - 4, uy), "USB", 20, DARK)
+    if lt > 2.0:
+        r = (lt - 2.0) * 300; circ(d, 385, 270, r, outline=RED + (int(255 * max(0, 1 - r / 220)),), w=5)
+        txt(d, (385, 270), "INVADIDO", 30, RED if int(gt * 4) % 2 == 0 else WHITE)
+    x0, y0 = 90, 190; arc_r = 46; d.arc(P(x0 - arc_r, y0 - arc_r, x0 + arc_r, y0 + arc_r), 200, 340, fill=BLUE2, width=5 * S); circ(d, x0, y0 + 18, 7, fill=BLUE2)
+    line(d, [(x0 - 52, y0 - 40), (x0 + 52, y0 + 56)], RED, 8); line(d, [(x0 + 52, y0 - 40), (x0 - 52, y0 + 56)], RED, 8)
+
+def sc_zeroday(im, d, lt, gt, fx):
+    for i in range(4):
+        x0 = 60 + (i % 2) * 250; y0 = 70 + (i // 2) * 230; t0 = .3 + i * .6; b = bk((lt - t0 + .3) / .35)
+        if b <= 0: continue
+        cr = ep(lt, t0 + .4, t0 + .8)
+        rr(d, (x0, y0, x0 + 230, y0 + 200), 16, (14, 17, 28), RED if cr > 0 else BLUE2, 4)
+        txt(d, (x0 + 115, y0 + 34), f"FALHA {i + 1}", 22, YEL, mono=True)
+        circ(d, x0 + 115, y0 + 112, 38, fill=WHITE if cr == 0 else RED); rr(d, (x0 + 100, y0 + 112, x0 + 130, y0 + 145), 4, DARK)
+        d.arc(P(x0 + 92, y0 + 62, x0 + 138, y0 + 118), 180, 360, fill=DARK, width=7 * S)
+        if cr > 0: line(d, [(x0 + 60, y0 + 70), (x0 + 120, y0 + 120 * (.6 + .4 * cr)), (x0 + 175, y0 + 150)], YEL, 5)
+    if lt > 2.6: txt(d, (300, 555), "4 FALHAS INÉDITAS", 30, RED if int(gt * 3) % 2 == 0 else WHITE)
+
+def sc_scan(im, d, lt, gt, fx):
+    label = _et(fx, "VARREDURA")
+    for r in range(4):
+        for c in range(5):
+            x, y = 70 + c * 100, 120 + r * 100; hot = (r, c) == (2, 3) and lt > 2.2
+            rr(d, (x, y, x + 80, y + 80), 10, RED if hot else (14, 17, 28), WHITE if hot else BLUE2, 3); rr(d, (x + 14, y + 20, x + 66, y + 46), 4, BLUE2 if not hot else WHITE); circ(d, x + 40, y + 62, 5, fill=YEL)
+    bx = 50 + ((lt * 0.28) % 1) * 500 if lt < 2.2 else 350
+    line(d, [(bx, 100), (bx, 520)], BLUE2, 5); d.rectangle(P(bx - 24, 100, bx + 24, 520), fill=BLUE2 + (40,))
+    if lt > 2.2:
+        r_ = (lt - 2.2) * 250; circ(d, 350, 360, r_, outline=RED + (int(255 * max(0, 1 - r_ / 180)),), w=4)
+    txt(d, (300, 70), label, int(_fit_txt(d, label, 34, 480, True)), YEL, mono=True)
+    if lt > 2.2: txt(d, (300, 555), "ALVO ENCONTRADO", 30, RED if int(gt * 3) % 2 == 0 else WHITE)
+
+def sc_centrifuga(im, d, lt, gt, fx):
+    sp = min(1.0, lt / 2.5); wob = max(0, sp - .5) * 2
+    for i in range(5):
+        x = 60 + i * 96; sh = math.sin(gt * 35 + i) * 5 * wob; hot = lt > 2.2
+        rr(d, (x + sh, 90, x + 70 + sh, 360), 16, (RED if hot else (20, 28, 70)), WHITE, 4)
+        for j in range(6): yy = 110 + ((j * 42 + gt * 140 * sp) % 230); d.rectangle(P(x + 12 + sh, yy, x + 58 + sh, yy + 8), fill=WHITE + (150,))
+        if lt > 3.0 and i == 2: line(d, [(x + 35, 90), (x + 20, 200), (x + 50, 260), (x + 30, 360)], BLACK_C, 6)
+    rr(d, (90, 410, 510, 540), 14, (14, 17, 28), BLUE2, 4); txt(d, (300, 450), "PAINEL DE CONTROLE", 18, BLUE2, mono=True)
+    txt(d, (300, 500), "TUDO NORMAL", 44, WHITE); circ(d, 140, 500, 9, fill=BLUE2)
+BLACK_C = (10, 10, 10)
+
+def sc_espalha(im, d, lt, gt, fx):
+    rnd = random.Random(12); nodes = [(70 + rnd.uniform(0, 460), 80 + rnd.uniform(0, 440)) for _ in range(30)]; org = (110, 300)
+    R = lt * 130; inf = [math.hypot(x - org[0], y - org[1]) < R for x, y in nodes]
+    for i, (x, y) in enumerate(nodes):
+        for j in (i + 1, i + 2, i + 5):
+            if j < len(nodes): line(d, [(x, y), nodes[j]], (RED if inf[i] and inf[j] else BLUE) + (110,), 2)
+    for i, (x, y) in enumerate(nodes): circ(d, x, y, 10 + 3 * pulse(gt * 2 + i, 1.2), fill=RED if inf[i] else BLUE2)
+    circ(d, org[0], org[1], 30, fill=RED, outline=WHITE, w=4); txt(d, (org[0], org[1] + 52), "NATANZ", 20, WHITE, mono=True)
+
+def sc_oleoduto(im, d, lt, gt, fx):
+    k = appear(lt); closed = lt > 1.8
+    rr(d, (30, 250, 570, 330), 40, (30, 40, 90), BLUE2, 4); rr(d, (30, 262, 570, 318), 30, (10, 26, 90))
+    if not closed or True:
+        for i in range(9):
+            x = ((i * 70 + gt * 120) % 540) + 30
+            if closed and x > 300: continue
+            circ(d, x, 290, 10, fill=YEL)
+    for x in (110, 490): rr(d, (x - 14, 235, x + 14, 345), 6, BLUE2)
+    cr = 40 if closed else 26; circ(d, 300, 290, cr, fill=RED if closed else YEL, outline=WHITE, w=5)
+    if closed:
+        line(d, [(280, 270), (320, 310)], WHITE, 7); line(d, [(320, 270), (280, 310)], WHITE, 7); txt(d, (300, 410), "OLEODUTO PARADO", 40, RED if int(gt * 3) % 2 == 0 else WHITE)
+        r_ = (lt - 1.8) * 420; circ(d, 300, 290, r_, outline=RED + (int(255 * max(0, 1 - r_ / 260)),), w=5)
+    else: txt(d, (300, 410), "COMBUSTÍVEL FLUINDO", 30, YEL, mono=True)
+    txt(d, (80, 220), "TEXAS", 20, BLUE2, mono=True); txt(d, (520, 220), "COSTA LESTE", 20, BLUE2, mono=True)
+
+def sc_resgate(im, d, lt, gt, fx):
+    k = appear(lt); oy = (1 - k) * 200
+    rr(d, (60, 60 + oy, 540, 440 + oy), 18, (14, 17, 28), BLUE2, 5); rr(d, (76, 76 + oy, 524, 424 + oy), 8, (10, 26, 90))
+    for i in range(12):
+        c, r_ = i % 4, i // 4; x, y = 110 + c * 105, 105 + oy + r_ * 105; lk = lt > .5 + i * .18
+        rr(d, (x, y, x + 78, y + 86), 8, RED if lk else WHITE, DARK, 3)
+        if lk: circ(d, x + 39, y + 36, 14, outline=WHITE, w=5); rr(d, (x + 22, y + 40, x + 56, y + 68), 4, WHITE)
+        else: line(d, [(x + 14, y + 26), (x + 64, y + 26)], DARK, 5); line(d, [(x + 14, y + 46), (x + 56, y + 46)], DARK, 5)
+    bb = bk((lt - 2.8) / .35)
+    if bb > 0: rr(d, (80, 470 + oy, 520, 550 + oy), 14, RED, WHITE, 4); txt(d, (300, 510 + oy), "DADOS SEQUESTRADOS", int(32 * bb) + 1, WHITE)
+
+def sc_autent(im, d, lt, gt, fx):
+    k = appear(lt); oy = (1 - k) * 200
+    rr(d, (80, 60 + oy, 520, 500 + oy), 20, (14, 17, 28), BLUE2, 5); txt(d, (300, 110 + oy), "VPN", 54, WHITE); txt(d, (300, 160 + oy), "ACESSO REMOTO", 18, BLUE2, mono=True)
+    rr(d, (130, 205 + oy, 470, 255 + oy), 10, (8, 14, 44), WHITE, 2); n_ = min(8, max(0, int((lt - .6) * 6)))
+    for i in range(n_): circ(d, 160 + i * 28, 230 + oy, 7, fill=WHITE)
+    rr(d, (130, 290 + oy, 470, 340 + oy), 10, None, RED, 3); txt(d, (300, 315 + oy), "2º FATOR: AUSENTE" if lt > 1.4 else "2º fator", 22, RED if lt > 1.4 else (120, 130, 160), mono=True)
+    if lt > 2.4:
+        rr(d, (150, 390 + oy, 450, 450 + oy), 14, BLUE, WHITE, 3); txt(d, (300, 420 + oy), "ACESSO LIBERADO", 26, WHITE)
+        r_ = (lt - 2.4) * 300; circ(d, 300, 420 + oy, r_, outline=BLUE2 + (int(255 * max(0, 1 - r_ / 200)),), w=4)
+
+def sc_moedas(im, d, lt, gt, fx):
+    rr(d, (30, 200, 190, 400), 16, (14, 17, 28), BLUE2, 4); txt(d, (110, 300), "EMPRESA", 24, WHITE, mono=True)
+    rr(d, (410, 200, 570, 400), 16, (14, 17, 28), RED, 4); txt(d, (490, 300), "DARKSIDE", 22, WHITE, mono=True)
+    for i in range(6):
+        t_ = ((lt * .5) - i * .12) % 1 if lt > .3 else -1
+        if t_ < 0: continue
+        x = 200 + 200 * t_; y = 300 - 90 * math.sin(t_ * math.pi); circ(d, x, y, 22, fill=YEL, outline=DARK, w=3); txt(d, (x, y), "B", 24, DARK)
+    k = bk(lt / .4); txt(d, (300, 500), _et(fx, "75 BITCOINS"), int(_fit_txt(d, _et(fx, "75 BITCOINS"), 54, 520) * max(.1, k)), WHITE); txt(d, (300, 90), "RESGATE PAGO", 30, YEL, mono=True)
+
+def sc_postos(im, d, lt, gt, fx):
+    k = appear(lt); oy = (1 - k) * 200
+    rr(d, (200, 110 + oy, 400, 500 + oy), 18, BLUE, WHITE, 5); rr(d, (225, 140 + oy, 375, 210 + oy), 8, (10, 26, 90)); txt(d, (300, 175 + oy), "0,00", 40, YEL, mono=True)
+    d.arc(P(380, 260 + oy, 500, 400 + oy), 270, 90, fill=WHITE, width=8 * S); rr(d, (470, 380 + oy, 520, 420 + oy), 8, RED)
+    sw = math.sin(gt * 2.5) * 8; line(d, [(300, 30), (300, 80 + oy)], WHITE, 4); poly(d, [(180 + sw, 80 + oy), (420 + sw, 80 + oy), (420 + sw, 160 + oy), (180 + sw, 160 + oy)], RED, WHITE, 4)
+    txt(d, (300 + sw, 108 + oy), "SEM", 30, WHITE); txt(d, (300 + sw, 140 + oy), "GASOLINA", 32, WHITE)
+    for i in range(4):
+        x = 40 + ((i * 140 + gt * 30) % 560) if False else 40 + i * 130; rr(d, (x, 520 + oy, x + 100, 560 + oy), 10, WHITE if i % 2 else YEL, DARK, 3); circ(d, x + 22, 562 + oy, 9, fill=DARK); circ(d, x + 78, 562 + oy, 9, fill=DARK)
+
+def sc_dicas(im, d, lt, gt, fx):
+    items = [x.strip() for x in _et(fx, "DICA 1;DICA 2;DICA 3").split(";")]; n = len(items); h = 520 / n
+    for i, tx in enumerate(items):
+        t0 = cs_(fx, i, .3 + i * .9) if i < len(fx.get("cs", [])) else .3 + i * .9; b = bk((lt - t0 - .1) / .4)
+        if b <= 0: continue
+        y = 40 + h * i; off = (1 - b) * 500 * (-1 if i % 2 else 1)
+        rr(d, (40 + off, y, 560 + off, y + h - 18), 18, (14, 17, 28), RED, 4); circ(d, 95 + off, y + (h - 18) / 2, 28, fill=RED); txt(d, (95 + off, y + (h - 18) / 2), "!", 40, WHITE)
+        words = tx.split(); l1, l2 = [], []; cur = l1
+        for w_ in words:
+            if sum(len(x) + 1 for x in cur) + len(w_) > 20 and cur is l1: cur = l2
+            cur.append(w_)
+        sz = 26 if l2 else 30
+        if l2: txt(d, (150 + off, y + (h - 18) / 2 - 18), " ".join(l1), sz, WHITE, anchor="lm"); txt(d, (150 + off, y + (h - 18) / 2 + 18), " ".join(l2), sz, YEL, anchor="lm")
+        else: txt(d, (150 + off, y + (h - 18) / 2), " ".join(l1), sz, WHITE, anchor="lm")
+
+
+SCENE_FN.update(numero=sc_numero, carimbo=sc_carimbo, data=sc_data, cadeia=sc_cadeia, estados=sc_estados, deposito=sc_deposito, vaga=sc_vaga, pendrive=sc_pendrive, zeroday=sc_zeroday, scan=sc_scan, centrifuga=sc_centrifuga, espalha=sc_espalha, oleoduto=sc_oleoduto, resgate=sc_resgate, autent=sc_autent, moedas=sc_moedas, postos=sc_postos, dicas=sc_dicas)
 SCENE_FN["cta2"] = sc_cta2
 
 def render_frame(f):

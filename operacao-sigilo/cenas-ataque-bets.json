@@ -1,0 +1,443 @@
+[
+ {
+  "kind": "numero",
+  "start": 0.0,
+  "dur": 10.9,
+  "chunks": [
+   {
+    "start": 0.0,
+    "wstart": 0.0,
+    "wdur": 4.02,
+    "text": "*R$ 4,3 bilhões*"
+   },
+   {
+    "start": 4.01,
+    "wstart": 4.07,
+    "wdur": 6.54,
+    "text": "movimentados com golpes | digitais, _bets_ e _cripto_"
+   }
+  ],
+  "etext": "R$ 4,3 BI|MOVIMENTADOS",
+  "cfg": [
+   "redbold",
+   "zoom",
+   "push",
+   "top",
+   "slam"
+  ]
+ },
+ {
+  "kind": "data",
+  "start": 10.9,
+  "dur": 6.5,
+  "chunks": [
+   {
+    "start": 10.9,
+    "wstart": 11.1,
+    "wdur": 3.11,
+    "text": "Em 24 de novembro | de 2026"
+   },
+   {
+    "start": 14.2,
+    "wstart": 14.26,
+    "wdur": 2.88,
+    "text": "a PF faz *3 operações* | ao mesmo tempo"
+   }
+  ],
+  "etext": "24|NOVEMBRO 2026",
+  "cfg": [
+   "blueprint",
+   "glitch",
+   "pan",
+   "bottom",
+   "drop"
+  ]
+ },
+ {
+  "kind": "dicas",
+  "start": 17.4,
+  "dur": 4.2,
+  "chunks": [
+   {
+    "start": 17.4,
+    "wstart": 17.63,
+    "wdur": 2.25,
+    "text": "*Narco Azimut III*, | *Narco Oriente*"
+   },
+   {
+    "start": 19.87,
+    "wstart": 19.93,
+    "wdur": 1.44,
+    "text": "e *Narco Alicerce*"
+   }
+  ],
+  "etext": "NARCO AZIMUT III;NARCO ORIENTE;NARCO ALICERCE",
+  "cfg": [
+   "radar",
+   "punch",
+   "pull",
+   "top",
+   "slide"
+  ]
+ },
+ {
+  "kind": "estados",
+  "start": 21.6,
+  "dur": 6.9,
+  "chunks": [
+   {
+    "start": 21.6,
+    "wstart": 21.85,
+    "wdur": 2.34,
+    "text": "Cerca de *130 agentes*"
+   },
+   {
+    "start": 24.18,
+    "wstart": 24.24,
+    "wdur": 3.99,
+    "text": "e *72 mandados* | em vários estados e no DF"
+   }
+  ],
+  "etext": "72|MANDADOS",
+  "cfg": [
+   "datarain",
+   "flash",
+   "rot",
+   "bottom",
+   "pop"
+  ]
+ },
+ {
+  "kind": "deposito",
+  "start": 28.5,
+  "dur": 12.5,
+  "chunks": [
+   {
+    "start": 28.5,
+    "wstart": 28.68,
+    "wdur": 3.66,
+    "text": "O começo de tudo | é um _golpe_"
+   },
+   {
+    "start": 32.33,
+    "wstart": 32.39,
+    "wdur": 4.04,
+    "text": "Vítimas depositavam | em *bets*"
+   },
+   {
+    "start": 36.42,
+    "wstart": 36.48,
+    "wdur": 4.21,
+    "text": "e tinham dificuldade | para _sacar_"
+   }
+  ],
+  "etext": "",
+  "cfg": [
+   "split",
+   "zoom",
+   "push",
+   "top",
+   "slam"
+  ]
+ },
+ {
+  "kind": "vaga",
+  "start": 41.0,
+  "dur": 3.6,
+  "chunks": [
+   {
+    "start": 41.0,
+    "wstart": 41.26,
+    "wdur": 3.09,
+    "text": "Outras caíam em falsas vagas | de trabalho no *exterior*"
+   }
+  ],
+  "etext": "",
+  "cfg": [
+   "noir",
+   "glitch",
+   "pan",
+   "top",
+   "drop"
+  ]
+ },
+ {
+  "kind": "cadeia",
+  "start": 44.6,
+  "dur": 12.7,
+  "chunks": [
+   {
+    "start": 44.6,
+    "wstart": 44.7,
+    "wdur": 2.79,
+    "text": "Depois, o dinheiro | precisava _sumir_"
+   },
+   {
+    "start": 47.48,
+    "wstart": 47.54,
+    "wdur": 5.98,
+    "text": "*Empresas de fachada*, | transferências e *cripto*"
+   },
+   {
+    "start": 53.51,
+    "wstart": 53.57,
+    "wdur": 3.54,
+    "text": "no Brasil | e no exterior"
+   }
+  ],
+  "etext": "GOLPE>CONTA>EMPRESA DE FACHADA>CRIPTO>EXTERIOR",
+  "cfg": [
+   "redbold",
+   "punch",
+   "pull",
+   "bottom",
+   "slide"
+  ]
+ },
+ {
+  "kind": "dicas",
+  "start": 57.3,
+  "dur": 8.7,
+  "chunks": [
+   {
+    "start": 57.3,
+    "wstart": 57.44,
+    "wdur": 0.8,
+    "text": "É a *lavagem de dinheiro*"
+   },
+   {
+    "start": 58.23,
+    "wstart": 58.29,
+    "wdur": 1.86,
+    "text": "Podem responder por *lavagem*, | *associação criminosa*"
+   },
+   {
+    "start": 60.14,
+    "wstart": 60.2,
+    "wdur": 5.58,
+    "text": "e *evasão de divisas*"
+   }
+  ],
+  "etext": "LAVAGEM DE DINHEIRO;ASSOCIAÇÃO CRIMINOSA;EVASÃO DE DIVISAS",
+  "cfg": [
+   "blueprint",
+   "flash",
+   "rot",
+   "top",
+   "pop"
+  ]
+ },
+ {
+  "kind": "carimbo",
+  "start": 66.0,
+  "dur": 2.6,
+  "chunks": [
+   {
+    "start": 66.0,
+    "wstart": 66.09,
+    "wdur": 2.33,
+    "text": "Os nomes ainda | não foram divulgados"
+   }
+  ],
+  "etext": "INVESTIGADOS|NOMES NÃO DIVULGADOS",
+  "cfg": [
+   "radar",
+   "zoom",
+   "push",
+   "bottom",
+   "slam"
+  ]
+ },
+ {
+  "kind": "carimbo",
+  "start": 68.6,
+  "dur": 5.3,
+  "chunks": [
+   {
+    "start": 68.6,
+    "wstart": 68.74,
+    "wdur": 3.26,
+    "text": "A Justiça mandou *bloquear* | bens e valores"
+   },
+   {
+    "start": 71.99,
+    "wstart": 72.05,
+    "wdur": 1.71,
+    "text": "na casa dos *bilhões*"
+   }
+  ],
+  "etext": "JUSTIÇA|BENS BLOQUEADOS",
+  "cfg": [
+   "datarain",
+   "glitch",
+   "pan",
+   "top",
+   "drop"
+  ]
+ },
+ {
+  "kind": "scan",
+  "start": 73.9,
+  "dur": 6.3,
+  "chunks": [
+   {
+    "start": 73.9,
+    "wstart": 74.08,
+    "wdur": 2.66,
+    "text": "A investigação _continua_"
+   },
+   {
+    "start": 76.73,
+    "wstart": 76.79,
+    "wdur": 3.2,
+    "text": "para descobrir outros | *envolvidos*"
+   }
+  ],
+  "etext": "INVESTIGAÇÃO EM ANDAMENTO",
+  "cfg": [
+   "split",
+   "punch",
+   "pull",
+   "bottom",
+   "slide"
+  ]
+ },
+ {
+  "kind": "dicas",
+  "start": 80.2,
+  "dur": 10.0,
+  "chunks": [
+   {
+    "start": 80.2,
+    "wstart": 80.32,
+    "wdur": 1.3,
+    "text": "Como se proteger?"
+   },
+   {
+    "start": 81.61,
+    "wstart": 81.67,
+    "wdur": 2.24,
+    "text": "Desconfie de bet que | _trava o saque_"
+   },
+   {
+    "start": 83.9,
+    "wstart": 83.96,
+    "wdur": 3.62,
+    "text": "Vaga no exterior que | pede dinheiro? _Golpe_"
+   },
+   {
+    "start": 87.57,
+    "wstart": 87.63,
+    "wdur": 2.32,
+    "text": "Promessa de ganho fácil | é _isca_"
+   }
+  ],
+  "etext": "DESCONFIE DE BET QUE TRAVA O SAQUE;VAGA NO EXTERIOR QUE PEDE DINHEIRO É GOLPE;GANHO FÁCIL É ISCA",
+  "cfg": [
+   "noir",
+   "flash",
+   "rot",
+   "top",
+   "pop"
+  ]
+ },
+ {
+  "kind": "cadeia",
+  "start": 90.2,
+  "dur": 6.45,
+  "chunks": [
+   {
+    "start": 90.2,
+    "wstart": 90.33,
+    "wdur": 3.52,
+    "text": "O crime digital hoje | não é só roubar senha"
+   },
+   {
+    "start": 93.84,
+    "wstart": 93.9,
+    "wdur": 0.8,
+    "text": "É uma *cadeia inteira*"
+   },
+   {
+    "start": 94.69,
+    "wstart": 94.75,
+    "wdur": 1.68,
+    "text": "golpe, conta, empresa, | *cripto* e exterior"
+   }
+  ],
+  "etext": "GOLPE>CONTA>EMPRESA>CRIPTO>EXTERIOR",
+  "cfg": [
+   "redbold",
+   "zoom",
+   "push",
+   "top",
+   "slam"
+  ]
+ },
+ {
+  "kind": "pastas",
+  "start": 96.65,
+  "dur": 3.65,
+  "chunks": [
+   {
+    "start": 96.65,
+    "wstart": 96.79,
+    "wdur": 2.25,
+    "text": "Esse é só um dos | muitos *arquivos*"
+   },
+   {
+    "start": 99.03,
+    "wstart": 99.09,
+    "wdur": 1.0,
+    "text": "que abrimos por aqui"
+   }
+  ],
+  "etext": "",
+  "cfg": [
+   "blueprint",
+   "glitch",
+   "pan",
+   "bottom",
+   "drop"
+  ]
+ },
+ {
+  "kind": "cta2",
+  "start": 100.3,
+  "dur": 13.18,
+  "chunks": [
+   {
+    "start": 100.3,
+    "wstart": 100.51,
+    "wdur": 3.43,
+    "text": "Se você gosta | desse tipo de conteúdo"
+   },
+   {
+    "start": 103.93,
+    "wstart": 103.99,
+    "wdur": 2.44,
+    "text": "*segue o Operação Sigilo*"
+   },
+   {
+    "start": 106.42,
+    "wstart": 106.48,
+    "wdur": 3.92,
+    "text": "e vem ver os *mistérios*, | as *operações secretas*"
+   },
+   {
+    "start": 110.39,
+    "wstart": 110.45,
+    "wdur": 2.98,
+    "text": "e os casos reais que | tentaram _esconder_"
+   }
+  ],
+  "etext": "",
+  "cfg": [
+   "radar",
+   "punch",
+   "pull",
+   "top",
+   "slide"
+  ]
+ }
+]

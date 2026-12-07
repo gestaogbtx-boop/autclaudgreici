@@ -1,2 +1,6 @@
 operacao-sigilo/audio/trilha-sfx.wav
 operacao-sigilo/audio/*.wav
+operacao-sigilo/*-SEM-AUDIO.mp4
+operacao-sigilo/*-COM-AUDIO.mp4
+operacao-sigilo/*-MAIN.mp4
+operacao-sigilo/*-com-capa.mp4

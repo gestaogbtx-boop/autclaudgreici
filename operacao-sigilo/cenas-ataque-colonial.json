@@ -1,0 +1,308 @@
+[
+ {
+  "kind": "data",
+  "start": 0.0,
+  "dur": 7.42,
+  "chunks": [
+   {
+    "start": 0.0,
+    "wstart": 0.0,
+    "wdur": 2.71,
+    "text": "*7 de maio de 2021*"
+   },
+   {
+    "start": 2.7,
+    "wstart": 2.76,
+    "wdur": 4.4,
+    "text": "uma empresa desliga | o _próprio oleoduto_"
+   }
+  ],
+  "etext": "7|MAIO 2021",
+  "cfg": [
+   "redbold",
+   "zoom",
+   "push",
+   "top",
+   "slam"
+  ]
+ },
+ {
+  "kind": "oleoduto",
+  "start": 7.42,
+  "dur": 12.99,
+  "chunks": [
+   {
+    "start": 7.42,
+    "wstart": 7.64,
+    "wdur": 3.83,
+    "text": "Mais de *8 mil km* | de dutos"
+   },
+   {
+    "start": 11.46,
+    "wstart": 11.52,
+    "wdur": 5.62,
+    "text": "*45%* do combustível | da costa leste dos EUA"
+   },
+   {
+    "start": 17.13,
+    "wstart": 17.19,
+    "wdur": 3.0,
+    "text": "O motivo: um _ataque hacker_"
+   }
+  ],
+  "etext": "",
+  "cfg": [
+   "blueprint",
+   "glitch",
+   "pan",
+   "bottom",
+   "drop"
+  ]
+ },
+ {
+  "kind": "resgate",
+  "start": 20.42,
+  "dur": 7.83,
+  "chunks": [
+   {
+    "start": 20.42,
+    "wstart": 20.59,
+    "wdur": 5.52,
+    "text": "*Ransomware*: dados | sequestrados e _resgate_"
+   },
+   {
+    "start": 26.1,
+    "wstart": 26.16,
+    "wdur": 1.87,
+    "text": "O grupo: *DarkSide*"
+   }
+  ],
+  "etext": "",
+  "cfg": [
+   "radar",
+   "punch",
+   "pull",
+   "top",
+   "slide"
+  ]
+ },
+ {
+  "kind": "autent",
+  "start": 28.25,
+  "dur": 13.61,
+  "chunks": [
+   {
+    "start": 28.25,
+    "wstart": 28.42,
+    "wdur": 5.09,
+    "text": "A entrada: uma *VPN antiga*"
+   },
+   {
+    "start": 33.5,
+    "wstart": 33.56,
+    "wdur": 5.88,
+    "text": "sem *autenticação* | em dois fatores"
+   },
+   {
+    "start": 39.43,
+    "wstart": 39.49,
+    "wdur": 2.15,
+    "text": "Uma senha. _Só isso._"
+   }
+  ],
+  "etext": "",
+  "cfg": [
+   "datarain",
+   "flash",
+   "rot",
+   "bottom",
+   "pop"
+  ]
+ },
+ {
+  "kind": "moedas",
+  "start": 41.86,
+  "dur": 11.31,
+  "chunks": [
+   {
+    "start": 41.86,
+    "wstart": 42.03,
+    "wdur": 3.16,
+    "text": "A empresa pagou | *75 bitcoins*"
+   },
+   {
+    "start": 45.18,
+    "wstart": 45.24,
+    "wdur": 4.64,
+    "text": "mais de *US$ 4 milhões*"
+   },
+   {
+    "start": 49.87,
+    "wstart": 49.93,
+    "wdur": 3.05,
+    "text": "5 dias depois, | o oleoduto _volta_"
+   }
+  ],
+  "etext": "75 BITCOINS",
+  "cfg": [
+   "split",
+   "zoom",
+   "push",
+   "top",
+   "slam"
+  ]
+ },
+ {
+  "kind": "postos",
+  "start": 53.17,
+  "dur": 5.47,
+  "chunks": [
+   {
+    "start": 53.17,
+    "wstart": 53.32,
+    "wdur": 2.09,
+    "text": "Postos _sem gasolina_"
+   },
+   {
+    "start": 55.4,
+    "wstart": 55.46,
+    "wdur": 2.99,
+    "text": "e corrida para | *encher o tanque*"
+   }
+  ],
+  "etext": "",
+  "cfg": [
+   "noir",
+   "glitch",
+   "pan",
+   "top",
+   "drop"
+  ]
+ },
+ {
+  "kind": "numero",
+  "start": 58.64,
+  "dur": 15.77,
+  "chunks": [
+   {
+    "start": 58.64,
+    "wstart": 58.78,
+    "wdur": 5.67,
+    "text": "Em junho, a Justiça dos EUA | _virou o jogo_"
+   },
+   {
+    "start": 64.44,
+    "wstart": 64.5,
+    "wdur": 6.62,
+    "text": "recuperou *63 bitcoins*, | ~cerca de *US$ 2,3 milhões*"
+   },
+   {
+    "start": 71.11,
+    "wstart": 71.17,
+    "wdur": 3.07,
+    "text": "O DarkSide _fechou as portas_"
+   }
+  ],
+  "etext": "63|BITCOINS RECUPERADOS",
+  "cfg": [
+   "redbold",
+   "punch",
+   "pull",
+   "bottom",
+   "slide"
+  ]
+ },
+ {
+  "kind": "carimbo",
+  "start": 74.41,
+  "dur": 8.34,
+  "chunks": [
+   {
+    "start": 74.41,
+    "wstart": 74.54,
+    "wdur": 4.57,
+    "text": "O presidente admitiu: | _sem plano_ para ransomware"
+   },
+   {
+    "start": 79.1,
+    "wstart": 79.16,
+    "wdur": 3.33,
+    "text": "Uma *porta aberta* | travou um _oleoduto inteiro_"
+   }
+  ],
+  "etext": "RANSOMWARE|SEM PLANO",
+  "cfg": [
+   "blueprint",
+   "flash",
+   "rot",
+   "top",
+   "pop"
+  ]
+ },
+ {
+  "kind": "pastas",
+  "start": 82.75,
+  "dur": 3.64,
+  "chunks": [
+   {
+    "start": 82.75,
+    "wstart": 82.96,
+    "wdur": 1.87,
+    "text": "Esse é só um dos | muitos *arquivos*"
+   },
+   {
+    "start": 84.82,
+    "wstart": 84.88,
+    "wdur": 1.28,
+    "text": "que abrimos por aqui"
+   }
+  ],
+  "etext": "",
+  "cfg": [
+   "radar",
+   "zoom",
+   "push",
+   "bottom",
+   "slam"
+  ]
+ },
+ {
+  "kind": "cta2",
+  "start": 86.4,
+  "dur": 9.89,
+  "chunks": [
+   {
+    "start": 86.4,
+    "wstart": 86.58,
+    "wdur": 2.2,
+    "text": "Se você gosta | desse tipo de conteúdo"
+   },
+   {
+    "start": 88.77,
+    "wstart": 88.83,
+    "wdur": 1.97,
+    "text": "*segue o Operação Sigilo*"
+   },
+   {
+    "start": 90.79,
+    "wstart": 90.85,
+    "wdur": 2.93,
+    "text": "e vem ver os *mistérios*, | as *operações secretas*"
+   },
+   {
+    "start": 93.77,
+    "wstart": 93.83,
+    "wdur": 2.41,
+    "text": "e os casos reais que | tentaram _esconder_"
+   }
+  ],
+  "etext": "",
+  "cfg": [
+   "datarain",
+   "glitch",
+   "pan",
+   "top",
+   "drop"
+  ]
+ }
+]
