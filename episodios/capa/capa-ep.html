@@ -33,7 +33,9 @@ const explosao=(x,y,r,c)=>{let d='';for(let i=0;i<24;i++){const a=i/24*2*Math.PI
 const TX=(x,y,sz,fill,str,ex='')=>`<text x="${x}" y="${y}" font-size="${sz}" fill="${fill}" stroke="none" text-anchor="middle" ${ex}>${str}</text>`;
 const sticker=(inner)=>`<g filter="url(#sticker)">${inner}</g>`;
 const ch=(n,x,y,sc)=>sticker(`<g transform="translate(${x} ${y}) scale(${sc})" stroke-width="3">${CH[n](5)}</g>`);
+CH.lanterna=t=>mini({suit:'#2f9d5a',limb:'#1f5a3a',boot:'#1f5a3a',hair:hairTop('#2b2b33')+`<path d="M-24 -78 h48" stroke="#2b2b33" stroke-width="9"/>`,chest:`<circle cx="0" cy="-30" r="8" fill="#9bf0b8" stroke-width="2.5"/>`},t);
 const EPS={
+ polemica:{k:'POLÊMICA · RABISCAST',l1:'LANTERNS x',l2:'VISION QUEST',c1:'#1f7a4a',c2:RED,q:'QUEM GANHOU A BRIGA?',big:'visao',bigs:2.5,a:['lanterna','visao','visao','lanterna'],halo:'#c7e8c0'},
  quarteto:{k:'FILME · RESUMÃO RABISCADO',l1:'QUARTETO',l2:'FANTÁSTICO',c1:PUR,c2:RED,q:'PASSOU DESPERCEBIDO?',big:'surfista',bigs:2.3,a:['reed','sue','johnny','ben'],halo:'#d9c7f2'},
  loki:{k:'SÉRIE · RESUMÃO RABISCADO',l1:'LOKI',l2:'2 TEMPORADAS',c1:'#1d6a5c',c2:PUR,q:'EM 3 MINUTOS',big:'loki',bigs:2.6,a:['mobius','sylvie','kang','ravonna'],halo:'#c7e8c0'},
  vingadores:{k:'FILME · RESUMÃO RABISCADO',l1:'OS 4',l2:'VINGADORES',c1:RED,c2:PUR,q:'O QUE VEM AÍ?',big:'cap',bigs:2.5,a:['thor','hulk','viuva','arqueiro'],halo:'#ffe0a8'},
