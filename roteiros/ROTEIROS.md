@@ -1,6 +1,6 @@
 # Roteiros do Rabiscast
 
-Versão final de cada roteiro, com tags do ElevenLabs V4. Ao lado de cada `-tags.txt` há o `.txt` limpo (sem tags) para o `narrar`. O 03 (animações) nunca foi narrado.
+Versão final de cada roteiro, com tags do ElevenLabs V4. Ao lado de cada `-tags.txt` há o `.txt` limpo (sem tags, com parágrafos) para o `narrar`. O 03 (animações) nunca foi narrado.
 
 ## 01-os6
 
@@ -41,7 +41,7 @@ Versão final de cada roteiro, com tags do ElevenLabs V4. Ao lado de cada `-tags
 
 [excited] Agora a minha opinião, a do Linkon. [short pause] Eu indicaria a Vision Quest. Tem mais efeitos, explica muita coisa que os filmes deixaram em aberto e liga a série com os filmes. [softly] A Lanterns também é legal, mas eu achei a história bem fraca.
 
-[curious] E você, de que lado está: Marvel ou DC? Defende o seu time nos comentários! [playful] E se quiser ver a próxima treta rabiscada, curta esse vídeo pra não perder o próximo rabisco, que a treta continua!
+[curious] E você, de que lado está: Marvel ou DC? Defende o seu time nos comentários! [playful] [playful] Curta esse vídeo pra não perder o próximo rabisco, que a treta continua!
 ```
 
 ## 03-animacoes-2026
