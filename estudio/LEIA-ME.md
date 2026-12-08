@@ -27,6 +27,8 @@ rabiscast renderizar xx                         # ~7-10 min -> episodios/xx/rabi
 Vozes pt-BR: `--voz pt-BR-AntonioNeural` (padrão, homem), `pt-BR-FranciscaNeural`, `pt-BR-ThalitaMultilingualNeural`.
 Ajustes: `--ritmo +10%` (mais rápido), `--tom -5Hz` (mais grave). Lista: `rabiscast narrar --vozes`.
 
+Voz **offline e sem limite** (Piper, não precisa de internet): `rabiscast narrar xx roteiro.txt --motor piper`.
+
 ## Observações
 - O `edge-tts` só precisa de internet na hora de narrar; o resto roda offline.
 - Se você já tem a narração pronta (de qualquer lugar), pule o `narrar` e use `rabiscast preparar xx caminho/arquivo.mp3`

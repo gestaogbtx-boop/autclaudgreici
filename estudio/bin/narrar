@@ -10,11 +10,16 @@ if '--vozes' in sys.argv:
             if v['Locale'].startswith('pt-'): print(v['ShortName'], v['Gender'])
     asyncio.run(lista()); sys.exit()
 ap=argparse.ArgumentParser(); ap.add_argument('ep'); ap.add_argument('roteiro')
-ap.add_argument('--voz',default='pt-BR-AntonioNeural'); ap.add_argument('--ritmo',default='+5%'); ap.add_argument('--tom',default='+0Hz')
+ap.add_argument('--motor',default='edge',choices=['edge','piper']); ap.add_argument('--voz',default='pt-BR-AntonioNeural'); ap.add_argument('--ritmo',default='+5%'); ap.add_argument('--tom',default='+0Hz')
 a=ap.parse_args()
 texto=' '.join(open(a.roteiro,encoding='utf-8').read().split())
 d=f'/home/user/shorts/{a.ep}'; os.makedirs(d,exist_ok=True)
-asyncio.run(edge_tts.Communicate(texto,a.voz,rate=a.ritmo,pitch=a.tom).save(f'{d}/voice.mp3'))
+if a.motor=='piper':
+    import subprocess
+    subprocess.run(['python3','-m','piper','-m','/opt/piper/pt_BR-faber-medium.onnx','-f',f'{d}/voice.wav'],input=texto.encode(),check=True)
+    subprocess.run(['ffmpeg','-y','-loglevel','error','-i',f'{d}/voice.wav','-b:a','192k',f'{d}/voice.mp3'],check=True)
+else:
+    asyncio.run(edge_tts.Communicate(texto,a.voz,rate=a.ritmo,pitch=a.tom).save(f'{d}/voice.mp3'))
 os.makedirs('/home/user/autclaudgreici/narracoes',exist_ok=True)
 shutil.copy(f'{d}/voice.mp3',f'/home/user/autclaudgreici/narracoes/{a.ep}.mp3')
 print('ok:',f'{d}/voice.mp3')
