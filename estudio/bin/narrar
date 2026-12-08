@@ -1,25 +1,49 @@
 #!/usr/bin/env python3
-"""narrar <ep> <roteiro.txt> [--voz pt-BR-AntonioNeural] [--ritmo +5%] [--tom +0Hz]
-Gera a narração com a voz neural gratuita da Microsoft (edge-tts) em /home/user/shorts/<ep>/voice.mp3
-e uma cópia em narracoes/<ep>.mp3. Precisa de internet. Vozes pt-BR: pt-BR-AntonioNeural (homem),
-pt-BR-FranciscaNeural (mulher), pt-BR-ThalitaMultilingualNeural (mulher). Liste todas com: narrar --vozes"""
-import asyncio, sys, os, shutil, argparse, edge_tts
+"""narrar <ep> <roteiro.txt> [--motor edge|piper] [--voz pt-BR-AntonioNeural] [--ritmo +10%] [--tom +0Hz]
+Gera a narração em /home/user/shorts/<ep>/voice.mp3 (cópia em narracoes/<ep>.mp3).
+O roteiro DEVE ter acentos (salve em UTF-8). Pausas: cada frase (. ! ? ...) vira um trecho com pausa depois;
+linha em branco = pausa maior; vírgulas o próprio motor respeita. Vozes pt-BR: pt-BR-AntonioNeural (homem),
+pt-BR-FranciscaNeural, pt-BR-ThalitaMultilingualNeural. Liste todas com: narrar --vozes"""
+import asyncio, sys, os, re, shutil, argparse, subprocess, tempfile
 if '--vozes' in sys.argv:
+    import edge_tts
     async def lista():
         for v in await edge_tts.list_voices():
             if v['Locale'].startswith('pt-'): print(v['ShortName'], v['Gender'])
     asyncio.run(lista()); sys.exit()
 ap=argparse.ArgumentParser(); ap.add_argument('ep'); ap.add_argument('roteiro')
-ap.add_argument('--motor',default='edge',choices=['edge','piper']); ap.add_argument('--voz',default='pt-BR-AntonioNeural'); ap.add_argument('--ritmo',default='+5%'); ap.add_argument('--tom',default='+0Hz')
+ap.add_argument('--motor',default='edge',choices=['edge','piper']); ap.add_argument('--voz',default='pt-BR-AntonioNeural')
+ap.add_argument('--ritmo',default='+10%'); ap.add_argument('--tom',default='+0Hz')
+ap.add_argument('--pausa',type=float,default=0.40,help='segundos depois de cada frase'); ap.add_argument('--pausa-paragrafo',type=float,default=0.80)
 a=ap.parse_args()
-texto=' '.join(open(a.roteiro,encoding='utf-8').read().split())
+raw=open(a.roteiro,encoding='utf-8-sig').read().replace('\r','')
+# (texto, pausa depois)
+pecas=[]
+for par in re.split(r'\n\s*\n',raw):
+    frases=[f.strip() for f in re.split(r'(?<=[.!?…])\s+|\n',par) if f.strip()]
+    for i,f in enumerate(frases):
+        pecas.append([f,a.pausa_paragrafo if i==len(frases)-1 else a.pausa])
+if not pecas: sys.exit('roteiro vazio')
 d=f'/home/user/shorts/{a.ep}'; os.makedirs(d,exist_ok=True)
-if a.motor=='piper':
-    import subprocess
-    subprocess.run(['python3','-m','piper','-m','/opt/piper/pt_BR-faber-medium.onnx','-f',f'{d}/voice.wav'],input=texto.encode(),check=True)
-    subprocess.run(['ffmpeg','-y','-loglevel','error','-i',f'{d}/voice.wav','-b:a','192k',f'{d}/voice.mp3'],check=True)
-else:
-    asyncio.run(edge_tts.Communicate(texto,a.voz,rate=a.ritmo,pitch=a.tom).save(f'{d}/voice.mp3'))
+tmp=tempfile.mkdtemp(); partes=[]
+def ff(*args): subprocess.run(['ffmpeg','-y','-loglevel','error',*args],check=True)
+async def edge_all():
+    import edge_tts
+    for i,(t,_) in enumerate(pecas):
+        await edge_tts.Communicate(t,a.voz,rate=a.ritmo,pitch=a.tom).save(f'{tmp}/{i}.mp3')
+if a.motor=='edge': asyncio.run(edge_all())
+for i,(t,p) in enumerate(pecas):
+    if a.motor=='piper':
+        m=os.environ.get('PIPER_MODEL','/opt/piper/pt_BR-faber-medium.onnx')
+        subprocess.run(['python3','-m','piper','-m',m,'-f',f'{tmp}/{i}.wav'],input=t.encode(),check=True,stderr=subprocess.DEVNULL)
+        src=f'{tmp}/{i}.wav'
+    else: src=f'{tmp}/{i}.mp3'
+    ff('-i',src,'-ar','44100','-ac','1',f'{tmp}/p{i}.wav')
+    ff('-f','lavfi','-i','anullsrc=r=44100:cl=mono','-t',str(p),f'{tmp}/s{i}.wav')
+    partes+= [f'p{i}.wav',f's{i}.wav']
+open(f'{tmp}/lista.txt','w').write(''.join(f"file '{x}'\n" for x in partes))
+ff('-f','concat','-safe','0','-i',f'{tmp}/lista.txt','-b:a','192k',f'{d}/voice.mp3')
 os.makedirs('/home/user/autclaudgreici/narracoes',exist_ok=True)
 shutil.copy(f'{d}/voice.mp3',f'/home/user/autclaudgreici/narracoes/{a.ep}.mp3')
-print('ok:',f'{d}/voice.mp3')
+shutil.rmtree(tmp,ignore_errors=True)
+print('ok:',f'{d}/voice.mp3',f'({len(pecas)} frases)')
