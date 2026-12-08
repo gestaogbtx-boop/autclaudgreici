@@ -1,6 +1,6 @@
 # Roteiros do Rabiscast
 
-Versão final de cada roteiro, com tags do ElevenLabs V4. Ao lado de cada `-tags.txt` há o `.txt` limpo (sem tags, com parágrafos) para o `narrar`. O 03 (animações) nunca foi narrado.
+Versão final de cada roteiro, com tags do ElevenLabs V4. Ao lado de cada `-tags.txt` há o `.txt` limpo (sem tags, com parágrafos) para o `narrar`. O 03 (animações) nunca foi narrado; 10, 11 e 12 são novos.
 
 ## 01-os6
 
@@ -148,4 +148,48 @@ Versão final de cada roteiro, com tags do ElevenLabs V4. Ao lado de cada `-tags
 [softly] Aí ele destrói a máquina e segura todas as linhas do tempo com as próprias mãos, sozinho, num trono no fim de tudo. [short pause] [dramatically] Ou seja: o multiverso só existe porque o Loki está lá, segurando. [whispers] Guarda isso pra Doomsday.
 
 [curious] E você, qual foi a sua temporada favorita? Conta nos comentários! [playful] Curta esse vídeo pra não perder o próximo rabisco, que o multiverso continua!
+```
+
+## 10-duna
+
+```
+[excited] Fala, meu jovem! Linkon aqui, e hoje o resumão tem areia, vermes gigantes e spoiler! [curious] Você já viu Duna? [short pause] [playful] Porque o terceiro filme estreia dia 17 de dezembro, e quem não se atualizar vai ficar perdido no deserto.
+
+[warmly] No primeiro filme, a Casa Atreides ganha o planeta Arrakis, o único lugar do universo onde nasce a especiaria, o recurso mais valioso de todos. O duque Leto, pai do Paul, aceita a missão, mas é uma armadilha: os Harkonnen, inimigos da família, atacam com a ajuda de um traidor. [dramatically] O duque morre, e o Paul foge pro deserto com a mãe, a Jéssica. [softly] Lá, eles encontram os Fremen, o povo do deserto, e o Paul conhece a Chani.
+
+[warmly] No segundo filme, o Paul vira o Muad'Dib, um líder dos Fremen. Ele monta num verme de areia gigante, a mãe vira Reverenda Madre, e a Chani se apaixona por ele. [short pause] [dramatically] No final, o Paul vence o Feyd-Rautha num duelo, obriga o Imperador a se render e fica com o trono, casando com a princesa Irulan, a Florence Pugh. [softly] A Chani vai embora, de coração partido, enquanto os Fremen declaram uma guerra santa pelo universo. [sarcastic] Final feliz? Depende pra quem.
+
+[curious] E o terceiro filme? O Timothée Chalamet e a Zendaya estão de volta, e o trailer mostra o Paul diante de um dilema bem pesado. [excited] Estreia dia 17 de dezembro no Brasil, um dia antes dos Estados Unidos, e os dois primeiros filmes estão de volta aos cinemas até o dia 10. [mischievously] Corre!
+
+[warmly] Prêmios? O primeiro levou seis Oscars, e o segundo, dois. [curious] E você, qual foi o seu momento favorito: o verme gigante ou o duelo final? Conta nos comentários! [playful] Curta esse vídeo pra não perder o próximo rabisco, e que a especiaria nunca te falte!
+```
+
+## 11-homem-aranha-doutor-destino
+
+```
+[excited] Fala, meu jovem! Linkon aqui, e abre o olho: spoiler gigante! [curious] Você já viu Homem-Aranha: Um Novo Dia? [short pause] [playful] Porque o filme que mais faturou no ano, mais de dois bilhões e meio de dólares, pode ter deixado uma pista pra Vingadores: Doutor Destino, que estreia dia 18.
+
+[warmly] A história se passa quatro anos depois de Sem Volta Pra Casa. Ninguém lembra do Peter, e ele vive como um vigilante anônimo, protegendo Nova York sozinho. [curious] Aí aparece uma ameaça estranha: uma vilã telepata, interpretada pela Sadie Sink, que invade o corpo e a mente de gente comum. [short pause] [dramatically] Ela é a Jean Grey, e o Controle de Danos mantém ela presa.
+
+[warmly] O Justiceiro, com o Jon Bernthal, entra na confusão, e o Hulk também dá as caras. [dramatically] No clímax, o Peter deixa a Jean entrar na cabeça dele, e ela vê até uma conversa dele com a tia May. [short pause] [excited] Aí o Justiceiro atira de longe, e o Peter se joga na frente e leva o tiro nas costas. [softly] Ele sobrevive, e no fim o Ned volta a lembrar dele.
+
+[excited] Na cena depois dos créditos, o aplicativo do Ned mostra "localização encontrada", e a câmera sai da Terra e vai pro espaço. [curious] Será que o Peter pegou carona com o Quarteto Fantástico? [short pause] [sarcastic] Muita gente acha que a pista é pra Guerras Secretas, e não pro Doutor Destino. E o Tom Holland nem aparece na lista de elenco do filme.
+
+[warmly] Então, o que muda pro Doutor Destino? Por enquanto, ninguém sabe, e a Marvel não confirmou nada. [mischievously] Mas a gente já aprendeu: quando o aplicativo do Ned apita, é melhor ficar de olho.
+
+[warmly] Prêmios? Nenhuma indicação ainda, e o Oscar anuncia os indicados só em janeiro. [curious] E você, acha que o Peter aparece em Vingadores: Doutor Destino ou só em Guerras Secretas? Conta nos comentários! [playful] Curta esse vídeo pra não perder o próximo rabisco, e que a sua teia nunca falhe!
+```
+
+## 12-ranking-ficcao-comedia-drama
+
+```
+[excited] Fala, turma do Rabiscado, Linkon aqui! [curious] Qual foi o filme que você mais viu no cinema em 2026: um de ficção científica, uma comédia ou um drama? [short pause] [playful] Porque três filmes de gêneros bem diferentes entraram no top 10 de bilheteria do ano. Já aviso: tem spoiler.
+
+[warmly] Em terceiro, Devoradores de Estrelas, ficção científica. Cerca de 685 milhões de dólares no mundo, num filme que custou 200 milhões. [short pause] A crítica e o público deram cerca de 95% no Rotten Tomatoes, e o público ainda deu nota A no CinemaScore. [softly] O Ryland Grace, interpretado pelo Ryan Gosling, acorda numa nave sem lembrar de nada e descobre que a missão é salvar o Sol de um micróbio espacial. Pelo caminho, ele conhece o Rocky, um alienígena de pedra que vira o melhor amigo dele. [dramatically] No final, o Grace escolhe salvar o Rocky e manda os dados pra Terra. No livro, ele fica morando com o Rocky, e o filme deixa isso mais aberto. [sarcastic] Meu único spoiler: você vai chorar por uma pedra.
+
+[excited] Em segundo, O Diabo Veste Prada 2, comédia. Cerca de 690 milhões de dólares no mundo. [short pause] A crítica deu entre 74% e 76% no Rotten Tomatoes. [warmly] A Andy volta pra Runway, e a Miranda quase perde a revista. [mischievously] Mas, no final, ela continua no cargo. Alguém duvidou?
+
+[excited] E em primeiro, Michael, drama. Mais de 1 bilhão de dólares, o primeiro filme biográfico da história a passar dessa marca, com uma estreia de 217 milhões no mundo. [short pause] [dramatically] E a crítica não gostou: entre 27% e 40% no Rotten Tomatoes. [warmly] Já o público deu cerca de 96%. [softly] O Jaafar Jackson, sobrinho do Michael, interpreta o tio, e o filme termina nos anos 1980, no auge da carreira, antes das acusações. [sarcastic] A crítica foi pro lado, o público foi pro cinema.
+
+[warmly] Prêmios? Nenhum dos três tem indicação ainda, e o Oscar anuncia os indicados só em janeiro. [curious] E você, qual desses valeu o ingresso? Conta nos comentários! [playful] Curta esse vídeo pra não perder o próximo rabisco, e que a sua próxima sessão seja boa!
 ```
