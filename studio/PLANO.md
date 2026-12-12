@@ -15,7 +15,16 @@ O editor de imagem recebe a base e muda só o estilo, mantendo pose, enquadramen
 4. **Voz em off.** Eu escrevo o roteiro e a versão para o ElevenLabs v3. Você gera e me manda o MP3.
 5. **Montagem.** Eu junto os 10 clipes no ritmo da voz, com o nome de cada estilo na tela, música e efeitos a 50% da voz, e exporto o MP4 em 1080x1920.
 
-## Onde gerar (escolha um)
+## Caminho escolhido: Hugging Face (gratuito, sem créditos)
+Testado em 12/12/2026, tudo pelo conector do Hugging Face:
+- **Imagem base:** Z-Image Turbo, 720x1280.
+- **Reestilização:** FLUX.1 Kontext dev. Manteve pose e composição (teste: massinha).
+- **Vídeo:** Wan 2.2 de imagem para vídeo, clipes de 3,5 a 5 s.
+
+Limite: a conta gratuita do Hugging Face tem uma cota diária de GPU. Os 10 estilos podem levar alguns dias, gerando um lote por dia.
+Pra baixar os arquivos e montar o vídeo aqui, a sessão precisa liberar os endereços `*.hf.space` usados (hoje estão bloqueados).
+
+## Outros caminhos
 | Caminho | Custo | O que precisa |
 |---|---|---|
 | **No seu computador** | Zero por geração | Placa NVIDIA com 12 GB ou mais de VRAM (ideal 16 a 24 GB). Num Mac com chip M e 32 GB ou mais, as imagens funcionam, mas o vídeo fica muito lento |
@@ -30,4 +39,4 @@ O editor de imagem recebe a base e muda só o estilo, mantendo pose, enquadramen
    - **Wan 2.2**, pra transformar imagem em vídeo (Apache 2.0).
 4. Espaço livre em disco: uns 60 a 80 GB.
 
-Evitar o FLUX Kontext dev, que tem licença não comercial.
+Sobre o FLUX Kontext dev: a licença não permite usar o modelo comercialmente, mas libera o uso comercial das imagens geradas. Vale confirmar na licença da Black Forest Labs antes de monetizar.
