@@ -1,6 +1,6 @@
 """Cena do rapaz e do gato em recorte de papel, desenhada e animada só por código.
 
-Uso: python3 recorte_papel.py <pasta_de_saida>
+Uso: ESTILO=<papel|pixel|quadrinhos|cartaz|anime> python3 recorte_papel.py <pasta_de_saida>
 Gera quadros PNG a 12 fps (5 s) em 1080x1920. O ffmpeg junta depois.
 """
 import math
@@ -12,6 +12,9 @@ from PIL import Image, ImageDraw, ImageFilter, ImageChops
 W, H = 1080, 1920
 FPS, SECS = 12, 5
 rng = np.random.default_rng(3)
+STYLE = os.environ.get("ESTILO", "papel")
+PAPER = STYLE == "papel"
+OUTLINE = {"quadrinhos": (9, (16, 16, 16)), "anime": (3, (70, 40, 35))}.get(STYLE)
 
 # Textura de papel: grão fino + fibras
 def paper_tex(w, h, strength=0.07):
@@ -34,7 +37,7 @@ def colored(mask, color, ox=0, oy=0):
     """Papel colorido com textura, recortado pela máscara, com borda de corte mais clara."""
     w, h = mask.size
     t = TEX[oy:oy + h, ox:ox + w]
-    if t.shape != (h, w):
+    if t.shape != (h, w) or not PAPER:
         t = np.ones((h, w), np.float32)
     rgb = np.empty((h, w, 3), np.float32)
     for i in range(3):
@@ -42,13 +45,16 @@ def colored(mask, color, ox=0, oy=0):
     # borda de corte: faixa fina mais clara na beirada
     inner = mask.filter(ImageFilter.MinFilter(5))
     edge = np.array(ImageChops.subtract(mask, inner), np.float32)[..., None] / 255
-    rgb = rgb * (1 - edge * 0.35) + 255 * edge * 0.35
+    if PAPER:
+        rgb = rgb * (1 - edge * 0.35) + 255 * edge * 0.35
     img = Image.fromarray(rgb.clip(0, 255).astype(np.uint8), "RGB").convert("RGBA")
     img.putalpha(mask)
     return img
 
 def rough(mask):
     """Deixa o contorno levemente irregular, como papel cortado à mão."""
+    if not PAPER:
+        return mask.filter(ImageFilter.GaussianBlur(0.7))
     m = mask.filter(ImageFilter.GaussianBlur(1.6))
     return m.point(lambda v: 255 if v > 118 else 0).filter(ImageFilter.GaussianBlur(0.7))
 
@@ -56,6 +62,14 @@ def piece(base, draw_fn, color, shadow=(6, 10, 9, 0.38), ox=0, oy=0):
     mask = Image.new("L", base.size, 0)
     draw_fn(ImageDraw.Draw(mask))
     mask = rough(mask)
+    if not PAPER:
+        if OUTLINE and shadow:
+            wpx, col = OUTLINE
+            ol = Image.new("RGBA", base.size, (*col, 0))
+            ol.putalpha(mask.filter(ImageFilter.MaxFilter(2 * wpx + 1)))
+            base.alpha_composite(ol)
+        base.alpha_composite(colored(mask, color, ox, oy))
+        return
     if shadow:
         dx, dy, blur, op = shadow
         sh = Image.new("RGBA", base.size, (40, 30, 20, 0))
@@ -76,6 +90,14 @@ def sky():
     y = np.linspace(0, 1, H)[:, None, None]
     g = (top * (1 - y) + bot * y) * TEX[..., None]
     img = Image.fromarray(np.broadcast_to(g, (H, W, 3)).clip(0, 255).astype(np.uint8)).convert("RGBA")
+    if STYLE == "anime":
+        blot = rng.normal(0, 1, (24, 14)).astype(np.float32)
+        blot = np.array(Image.fromarray(((blot + 3) * 40).clip(0, 255).astype(np.uint8)).resize((W, H), Image.BICUBIC), np.float32) / 255 - 0.5
+        a = np.array(img, np.float32)
+        a[..., :3] += blot[..., None] * np.array([30, 26, 14])
+        return Image.fromarray(a.clip(0, 255).astype(np.uint8))
+    if not PAPER:
+        return img
     # faixas de papel no céu (camadas)
     for i, (yy, c) in enumerate([(380, (132, 192, 236)), (760, (148, 202, 240)), (1080, (164, 212, 243))]):
         piece(img, lambda d, yy=yy: d.pieslice([-400, yy, W + 400, yy + 900], 180, 360, fill=255), c, shadow=(0, -6, 10, 0.18))
@@ -224,6 +246,57 @@ def paste(base, spr, cx, by, angle=0, sx=1.0, sy=1.0):
         spr = spr.rotate(angle, resample=Image.BICUBIC, expand=True)
     base.alpha_composite(spr, (int(cx - spr.width / 2), int(by - spr.height)))
 
+# ---------- acabamento de cada estilo ----------
+GRAIN = rng.normal(0, 1, (H, W)).astype(np.float32)
+YY, XX = np.mgrid[0:H, 0:W].astype(np.float32)
+
+def screen(angle, period):
+    """Retícula de pontos (meio-tom) num ângulo."""
+    a = math.radians(angle)
+    u = XX * math.cos(a) + YY * math.sin(a)
+    v = -XX * math.sin(a) + YY * math.cos(a)
+    return (np.cos(u * 2 * math.pi / period) * np.cos(v * 2 * math.pi / period) + 1) / 2
+
+SCR_P, SCR_B, SCR_K = screen(15, 11), screen(75, 11), screen(45, 14)
+
+def post(img):
+    if STYLE == "pixel":
+        small = img.convert("RGB").resize((180, 320), Image.NEAREST)
+        return small.resize((W, H), Image.NEAREST)
+    a = np.array(img.convert("RGB"), np.float32) / 255
+    if STYLE == "quadrinhos":
+        lum = a.mean(axis=2)
+        dots = (SCR_K < (0.9 - lum) * 0.8).astype(np.float32)[..., None]
+        a = a * (1 - dots * 0.35)
+        m = a.mean(axis=2, keepdims=True)
+        a = m + (a - m) * 1.35
+    elif STYLE == "cartaz":
+        pink = np.clip(1.0 - a[..., 1] * 1.3, 0, 1)
+        blue = np.clip(0.95 - a[..., 0] * 1.25, 0, 1)
+        ink_p = (SCR_P < pink).astype(np.float32)
+        ink_b = (SCR_B < blue).astype(np.float32)
+        ink_b = np.roll(ink_b, (5, 7), axis=(0, 1))  # cores levemente fora do registro
+        paper = np.array([0.96, 0.94, 0.89])
+        a = paper * (1 - ink_p[..., None] * (1 - np.array([1.0, 0.37, 0.64])))
+        a = a * (1 - ink_b[..., None] * (1 - np.array([0.2, 0.36, 0.86])))
+        a += GRAIN[..., None] * 0.035
+    elif STYLE == "anime":
+        m = a.mean(axis=2, keepdims=True)
+        a = m + (a - m) * 0.88
+        a = a * 0.9 + np.array([0.07, 0.05, 0.04])
+        a += GRAIN[..., None] * 0.025
+    return Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8))
+
+def starburst(fr, cx, cy):
+    def burst(d):
+        pts = []
+        for k in range(28):
+            r = 340 if k % 2 == 0 else 200
+            ang = k * math.pi / 14
+            pts.append((cx + r * math.cos(ang), cy + r * 1.15 * math.sin(ang)))
+        d.polygon(pts, fill=255)
+    piece(fr, burst, (255, 255, 250))
+
 def main(out):
     os.makedirs(out, exist_ok=True)
     bg, hb, hf = sky(), hills_back(), hills_front()
@@ -256,8 +329,10 @@ def main(out):
         hc = 170 * math.sin(math.pi * min(1, max(0, (pc - 0.1) / 0.75)))
         fr.alpha_composite(ground_shadow(200 - hc * 0.4, 0.3), (int(880 - (200 - hc * 0.4) / 2), 1735))
         paste(fr, cat, 880 + 20 * math.sin(pc * math.pi * 2), 1770 - hc, angle=12 * math.sin(pc * math.pi * 2))
+        if STYLE == "quadrinhos":
+            starburst(fr, 470, 1050)
         paste(fr, boy, 500, 1770 - hgt, angle=4 * math.sin(t * 2 * math.pi / 2.5), sx=sx, sy=sy)
-        fr.convert("RGB").save(f"{out}/f{f:04d}.png")
+        post(fr).save(f"{out}/f{f:04d}.png")
         print(f"quadro {f + 1}/{N}", flush=True)
 
 if __name__ == "__main__":
