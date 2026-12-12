@@ -320,7 +320,8 @@ lights_camera()
 r = sc.render
 r.engine = "CYCLES"
 sc.cycles.device = "CPU"
-sc.cycles.samples = 24 if STYLE == "ps2" else 48
+import os
+sc.cycles.samples = int(os.environ.get("AMOSTRAS", 24 if STYLE == "ps2" else 48))
 sc.cycles.use_denoising = True
 r.resolution_x, r.resolution_y = (270, 480) if STYLE == "ps2" else (540, 960)
 r.resolution_percentage = 100
