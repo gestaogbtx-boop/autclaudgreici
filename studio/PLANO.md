@@ -44,4 +44,5 @@ Sobre o FLUX Kontext dev: a licença não permite usar o modelo comercialmente, 
 ## Andamento (12/12/2026)
 - Prontos pelo Hugging Face: pixel art, PlayStation 2, história em quadrinhos, Lego e massinha (mais o vídeo de teste em massinha).
 - Faltam: recorte de papel, anime dos anos 90, animação 3D, cartaz antigo e maquete em miniatura. A cota gratuita acabou e volta em cerca de 24 h.
-- Próximo passo: instalar no PC (ver INSTALAR-PC.md).
+- O PC tem placa NVIDIA MX450 de 2 GB: não roda os modelos. Geração segue pelo Hugging Face, um lote por dia. O PC serve só pra gravar a voz (Aoede).
+- O clipe de teste em massinha expirou no Hugging Face: gerar de novo junto com os outros vídeos.
