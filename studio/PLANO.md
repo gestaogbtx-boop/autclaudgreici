@@ -40,3 +40,8 @@ Pra baixar os arquivos e montar o vídeo aqui, a sessão precisa liberar os ende
 4. Espaço livre em disco: uns 60 a 80 GB.
 
 Sobre o FLUX Kontext dev: a licença não permite usar o modelo comercialmente, mas libera o uso comercial das imagens geradas. Vale confirmar na licença da Black Forest Labs antes de monetizar.
+
+## Andamento (12/12/2026)
+- Prontos pelo Hugging Face: pixel art, PlayStation 2, história em quadrinhos, Lego e massinha (mais o vídeo de teste em massinha).
+- Faltam: recorte de papel, anime dos anos 90, animação 3D, cartaz antigo e maquete em miniatura. A cota gratuita acabou e volta em cerca de 24 h.
+- Próximo passo: instalar no PC (ver INSTALAR-PC.md).
