@@ -1,0 +1,809 @@
+"""Gibilândia City, episódio 2 "O escândalo do Sr. Valdemar": o episódio inteiro, animado (1920x1080, 24 fps).
+
+Mesmo motor do Ep. 1 (gibilandia_ep01_episodio.py: planos, atores, balões, sons, render em 4 núcleos),
+com as falas do Ep. 2 (gibilandia_ep02_vozes.py, áudio aprovado pela dona em 13/12/2026).
+
+Uso: python3 gibilandia_ep02_episodio.py <saida.mp4> [--ate SEGUNDOS] [--quadro SEGUNDO arquivo.png ...]
+"""
+import math
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gibilandia_ep02_vozes as ev  # noqa: E402  (primeiro: aponta as falas para o Ep. 2)
+import gibilandia_ep01_episodio as e1  # noqa: E402
+import numpy as np  # noqa: E402
+from PIL import Image, ImageDraw, ImageFont  # noqa: E402
+import gibilandia_abertura as ga  # noqa: E402
+import gibilandia_canal as gc  # noqa: E402
+import gibilandia_ep01 as ep  # noqa: E402
+import gibilandia_ep01_anim as an  # noqa: E402
+import gibilandia_fundos as gf  # noqa: E402
+import gibilandia_personagens as gp  # noqa: E402
+import gibilandia_titulo_opcoes as tto  # noqa: E402
+import gibilandia_trailer as tr  # noqa: E402
+import gibilandia_trailer_anim as ta  # noqa: E402
+from gibilandia_personagens import INK, peca  # noqa: E402
+from gibilandia_ep01_episodio import (W, H, CHAO, Ator, Plano, PlanoFuncao, ficha, ficha_dona, BOCA_DONA,  # noqa: E402
+                                      onomatopeia, cola_pop, ease, dur, boca_de)
+
+FONT_B = e1.FONT_B
+SERIF_I = "/usr/share/fonts/truetype/crosextra/Caladea-BoldItalic.ttf"
+SERIF = "/usr/share/fonts/truetype/crosextra/Caladea-Bold.ttf"
+TITULO = "O escândalo do Sr. Valdemar"
+COR_CAPA = ((250, 206, 110), (255, 230, 160))  # Ep. 2: amarelo-ouro (o Ep. 1 foi rosa)
+OURO, OURO_ESC, CERA = (240, 196, 70), (196, 146, 40), (200, 40, 50)
+
+# ---------------- sons e vozes do Ep. 2 ----------------
+
+_ORIG_EFEITO = e1.efeito
+_MEUS = {"bate-porta", "toc", "ding-dong", "papel", "cortina"}
+
+
+def efeito(tipo):
+    return ev.sfx(tipo) if tipo in _MEUS else _ORIG_EFEITO(tipo)
+
+
+e1.efeito = efeito
+
+
+def junta_onde():
+    """'Onde?!' do Léo e da Bia juntos (fala 22 + fala 38), como no áudio aprovado."""
+    x, y = e1.voz(22), e1.voz(38)
+    z = np.zeros(max(len(x), len(y)), np.float32)
+    z[:len(x)] += 0.7 * x
+    z[:len(y)] += 0.7 * y
+    e1._VOZ[22] = 0.85 * z / max(1e-3, np.abs(z).max())
+    e1._NIVEIS.pop(22, None)
+
+
+# ---------------- peças novas ----------------
+
+def envelope(larg=150, aberto=False):
+    """Envelope dourado e brilhante com lacre de cera vermelho."""
+    h = int(larg * 0.66)
+    L = Image.new("RGBA", (larg + 20, h + 20))
+    peca(L, lambda m: m.rectangle([10, 10, 10 + larg, 10 + h], fill=255), OURO, ow=5)
+    d = ImageDraw.Draw(L)
+    if aberto:
+        d.polygon([(10, 10), (10 + larg / 2, -h * 0.1), (10 + larg, 10)], fill=OURO_ESC)
+        peca(L, lambda m: m.rectangle([24, 4, larg - 4, h - 10], fill=255), (255, 250, 236), ow=4)
+        for k in range(3):
+            d = ImageDraw.Draw(L)
+            d.line([(40, 26 + 16 * k), (larg - 30, 26 + 16 * k)], fill=OURO_ESC, width=4)
+    else:
+        d.line([(10, 10), (10 + larg / 2, 10 + h * 0.55), (10 + larg, 10)], fill=OURO_ESC, width=5)
+        cx, cy = 10 + larg / 2, 10 + h * 0.55
+        peca(L, lambda m: m.ellipse([cx - 18, cy - 18, cx + 18, cy + 18], fill=255), CERA, ow=4)
+        ImageDraw.Draw(L).text((cx, cy), "R", font=ImageFont.truetype(SERIF, 22), fill=(255, 200, 200), anchor="mm")
+    d = ImageDraw.Draw(L)
+    for sx, sy in ((26, 22), (larg - 10, h - 4)):  # brilhinho
+        d.line([(sx - 8, sy), (sx + 8, sy)], fill=(255, 255, 230), width=4)
+        d.line([(sx, sy - 8), (sx, sy + 8)], fill=(255, 255, 230), width=4)
+    return L
+
+
+def cartao_dourado(larg=90):
+    L = Image.new("RGBA", (larg + 12, int(larg * 0.6) + 12))
+    peca(L, lambda m: m.rounded_rectangle([6, 6, 6 + larg, 6 + larg * 0.6], 8, fill=255), OURO, ow=4)
+    d = ImageDraw.Draw(L)
+    d.text((6 + larg / 2, 6 + larg * 0.3), "FRED", font=ImageFont.truetype(FONT_B, int(larg * 0.22)), fill=INK, anchor="mm")
+    return L
+
+
+def saco_terra(img, X, Y, s):
+    """Saquinho de TERRA ADUBADA pendurado na mão do Léo."""
+    peca(img, lambda m: m.polygon([(X(66), Y(-205)), (X(150), Y(-205)), (X(160), Y(-70)), (X(56), Y(-70))], fill=255), (150, 104, 60))
+    d = ImageDraw.Draw(img)
+    d.rectangle([X(66), Y(-160), X(150), Y(-112)], fill=(250, 240, 200), outline=INK, width=max(2, int(3 * s)))
+    f = ImageFont.truetype(FONT_B, max(8, int(15 * s)))
+    d.text((X(108), Y(-145)), "TERRA", font=f, fill=(60, 120, 50), anchor="mm")
+    d.text((X(108), Y(-126)), "ADUBADA", font=f, fill=(60, 120, 50), anchor="mm")
+
+
+def leo_gato_saco(img, X, Y, s):
+    gf.pipoca_colo(img, X, Y, s)
+    saco_terra(img, X, Y, s)
+
+
+LEO_COLO = dict(gp.LEO, pose=("segura", "baixo"), objeto=leo_gato_saco, detalhes_frente=[])
+LEO_GATO = dict(gp.LEO, pose=("segura", "segura"), objeto=gf.pipoca_colo, detalhes_frente=[])
+
+
+def sem(base, *chaves, **kw):
+    d = {k: v for k, v in base.items() if k not in chaves}
+    d.update(kw)
+    return d
+
+
+_FRED_CAB = {}
+
+
+def cabeca_fred(alvo=260):
+    """A cabeça do Fred (cabelo, óculos e sorrisão) recortada, com 'alvo' px de altura."""
+    if alvo not in _FRED_CAB:
+        L = Image.new("RGBA", (900, 1400))
+        gp.pessoa(L, 450, 1350, 1.6, dict(gp.FRED))
+        cab = L.crop((450 - 260, 1350 - int(540 * 1.6) - 330, 450 + 260, 1350 - int(540 * 1.6) + 220))
+        cab = cab.crop(cab.getbbox())
+        k = alvo / cab.height
+        _FRED_CAB[alvo] = cab.resize((int(cab.width * k), alvo), Image.LANCZOS)
+    return _FRED_CAB[alvo]
+
+
+def espia(img, peca_img, t, t0, x, y_fora, y_dentro, sobe=0.25, fica=0.6, desce=0.25):
+    """Peça que aparece (de y_fora até y_dentro), fica um pouco e some de volta."""
+    u = t - t0
+    if u < 0 or u > sobe + fica + desce:
+        return
+    if u < sobe:
+        k = ease(u / sobe)
+    elif u < sobe + fica:
+        k = 1.0
+    else:
+        k = 1 - ease((u - sobe - fica) / desce)
+    y = y_fora + (y_dentro - y_fora) * k
+    img.alpha_composite(peca_img, (int(x - peca_img.width / 2), int(y))) if (
+        0 <= x - peca_img.width / 2 and x + peca_img.width / 2 <= W and 0 <= y and y + peca_img.height <= H) else \
+        img.paste(peca_img, (int(x - peca_img.width / 2), int(y)), peca_img)
+
+
+# ---------------- cenários novos ----------------
+
+def fundo_jardim_lurdes():
+    """Jardim do Seu Orlando no dia seguinte: o vaso da Lurdes quebrado no chão e a roseira caída."""
+    img = gf.fundo_orlando()
+    d = ImageDraw.Draw(img)
+    for x, y, a in ((540, 985, 10), (610, 995, -20), (470, 992, 35), (660, 978, 60), (575, 970, 100)):
+        pts = [(x + 38 * math.cos(math.radians(a + k * 120)), y + 22 * math.sin(math.radians(a + k * 120))) for k in range(3)]
+        d.polygon(pts, fill=(200, 100, 60), outline=INK, width=4)
+    peca(img, lambda m: m.ellipse([450, 955, 640, 1000], fill=255), (120, 80, 50))  # a terra espalhada
+    d = ImageDraw.Draw(img)
+    d.line([(520, 960), (600, 930)], fill=(70, 150, 70), width=9)
+    peca(img, lambda m: m.ellipse([590, 900, 650, 950], fill=255), (220, 40, 60))  # a rosa (Lurdes)
+    peca(img, lambda m: m.ellipse([540, 925, 575, 945], fill=255), (90, 170, 80))
+    return img
+
+
+def janelinha_dona(boca):
+    """A Dona Gibi pequenininha, dentro da janela da casa dela na rua (janela de 60,120 a 300,360)."""
+    dn = ep.dona_janela(BOCA_DONA[boca])
+    k = 250 / dn.width
+    dn = dn.resize((int(dn.width * k), int(dn.height * k)), Image.LANCZOS)
+    L = Image.new("RGBA", (W, H))
+    L.alpha_composite(dn, (180 - dn.width // 2, 152))
+    m = Image.new("L", (W, H))
+    ImageDraw.Draw(m).rectangle([64, 124, 296, 356], fill=255)
+    L.putalpha(Image.composite(L.getchannel("A"), Image.new("L", (W, H)), m))
+    bb = L.getbbox()
+    return L.crop(bb), (bb[0], bb[1])
+
+
+def noite(img, forca=110):
+    """Escurece a cena (é de noite): azul por cima."""
+    img.alpha_composite(Image.new("RGBA", img.size, (20, 26, 70, forca)))
+    return img
+
+
+def fundo_sala_noite():
+    """A sala da casa 12 à noite: céu escuro na janela, porta fechada, a mesma bagunça de caixas."""
+    img = e1.fundo_sala()
+    d = ImageDraw.Draw(img)
+    d.rectangle([170, 170, 530, 570], fill=(28, 34, 70), outline=INK, width=5)
+    for sx, sy in ((220, 220), (300, 300), (470, 210), (430, 470), (230, 500)):
+        d.ellipse([sx - 4, sy - 4, sx + 4, sy + 4], fill=(250, 240, 200))
+    d.ellipse([400, 230, 470, 300], fill=(250, 240, 200), outline=INK, width=4)
+    d.line([(350, 170), (350, 570)], fill=INK, width=6)
+    d.line([(170, 370), (530, 370)], fill=INK, width=6)
+    porta_fechada(img)
+    img = noite(img, 70)
+    luz = Image.new("RGBA", (W, H))  # luz amarela do abajur no meio da sala
+    ImageDraw.Draw(luz).ellipse([500, 300, 1500, 1200], fill=(255, 220, 140, 40))
+    img.alpha_composite(luz)
+    return img
+
+
+def porta_fechada(img):
+    px, top = e1.PORTA_SALA[0], 300
+    peca(img, lambda m: m.rectangle([px - 130, top - 30, px + 130, 800], fill=255), (250, 248, 240), ow=7)
+    peca(img, lambda m: m.rectangle([px - 105, top, px + 105, 800], fill=255), (110, 80, 60), ow=5)
+    d = ImageDraw.Draw(img)
+    for y0, y1 in ((top + 40, top + 220), (top + 260, 760)):
+        d.rectangle([px - 75, y0, px + 75, y1], outline=(80, 56, 40), width=6)
+    d.ellipse([px + 66, 560, px + 86, 580], fill=(250, 210, 90), outline=INK, width=3)
+
+
+def carro_preto(img, x, y, s=1.0):
+    """O carro preto do Fred, parado lá fora (visto de lado)."""
+    X = lambda v: x + v * s  # noqa: E731
+    Y = lambda v: y + v * s  # noqa: E731
+    peca(img, lambda m: m.rounded_rectangle([X(-300), Y(-150), X(300), Y(-40)], int(40 * s), fill=255), (30, 30, 36))
+    peca(img, lambda m: m.polygon([(X(-170), Y(-150)), (X(-110), Y(-250)), (X(130), Y(-250)), (X(200), Y(-150))], fill=255), (30, 30, 36))
+    for x0, x1 in ((-150, -10), (10, 170)):
+        peca(img, lambda m, x0=x0, x1=x1: m.polygon([(X(x0), Y(-160)), (X(x0 + 40), Y(-235)), (X(x1 - 30), Y(-235)), (X(x1), Y(-160))], fill=255), (70, 80, 110), ow=4)
+    for cx in (-190, 190):
+        peca(img, lambda m, cx=cx: m.ellipse([X(cx - 62), Y(-100), X(cx + 62), Y(24)], fill=255), (20, 20, 24))
+        peca(img, lambda m, cx=cx: m.ellipse([X(cx - 26), Y(-64), X(cx + 26), Y(-12)], fill=255), (170, 170, 180), ow=4)
+    d = ImageDraw.Draw(img)
+    d.ellipse([X(270), Y(-130), X(296), Y(-104)], fill=(255, 240, 160))
+
+
+def fundo_porta_fred():
+    """A porta da casa 12 aberta, vista de dentro: lá fora a rua à noite e o carro preto."""
+    img = Image.new("RGBA", (W, H), (236, 214, 176, 255))
+    d = ImageDraw.Draw(img)
+    for x in range(0, W, 90):
+        d.rectangle([x, 0, x + 40, 900], fill=(228, 202, 160))
+    d.rectangle([0, 900, W, H], fill=(176, 120, 76))
+    d.line([(0, 900), (W, 900)], fill=INK, width=6)
+    # vão da porta: lá fora é noite
+    x0, x1, top = 620, 1300, 60
+    d.rectangle([x0, top, x1, 940], fill=(26, 32, 66))
+    for sx, sy in ((700, 140), (900, 100), (1180, 170), (1040, 250)):
+        d.ellipse([sx - 5, sy - 5, sx + 5, sy + 5], fill=(250, 240, 200))
+    d.rectangle([x0, 760, x1, 940], fill=(70, 70, 86))  # a rua lá fora
+    d.line([(x0, 760), (x1, 760)], fill=INK, width=5)
+    carro_preto(img, 1080, 790, 0.85)
+    poste = (700, 300)
+    d = ImageDraw.Draw(img)
+    d.rectangle([poste[0] - 8, poste[1], poste[0] + 8, 770], fill=(60, 60, 70), outline=INK, width=3)
+    d.ellipse([poste[0] - 26, poste[1] - 26, poste[0] + 26, poste[1] + 14], fill=(255, 236, 150), outline=INK, width=4)
+    # batente e a folha da porta aberta (para dentro, à esquerda)
+    peca(img, lambda m: m.rectangle([x0 - 40, top - 40, x1 + 40, 940], fill=255) or m.rectangle([x0, top, x1, 940], fill=0), (250, 248, 240), ow=7)
+    peca(img, lambda m: m.polygon([(x0, top), (x0 - 200, top - 30), (x0 - 200, 990), (x0, 940)], fill=255), (110, 80, 60), ow=6)
+    d = ImageDraw.Draw(img)
+    d.ellipse([x0 - 186, 520, x0 - 162, 544], fill=(250, 210, 90), outline=INK, width=3)
+    return noite(img, 60)
+
+
+PORTA_FRED = (620, 1300, 60, 940)
+
+
+def fechando_porta(t0, durac=0.35):
+    """A porta se fechando por cima do vão (extra de plano)."""
+    x0, x1, top, base = PORTA_FRED
+
+    def f(img, t):
+        if t < t0:
+            return
+        k = ease(min(1.0, (t - t0) / durac))
+        xr = x0 + (x1 - x0) * k
+        peca(img, lambda m: m.rectangle([x0, top, xr, base], fill=255), (110, 80, 60), ow=6)
+        if k > 0.95:
+            d = ImageDraw.Draw(img)
+            d.ellipse([x1 - 60, 520, x1 - 36, 544], fill=(250, 210, 90), outline=INK, width=3)
+    return f
+
+
+# ---------------- tela dividida (Mari, Tito, Clara) ----------------
+
+PAINEL = W // 3
+
+
+def painel_mari(img, x0):
+    d = ImageDraw.Draw(img)
+    d.rectangle([x0, 0, x0 + PAINEL, H], fill=(196, 206, 244))
+    for y in range(40, 900, 70):
+        d.line([(x0, y), (x0 + PAINEL, y)], fill=(180, 192, 236), width=4)
+    cx = x0 + PAINEL // 2
+    peca(img, lambda m: m.rectangle([cx - 150, 260, cx + 150, 900], fill=255), (250, 248, 240), ow=6)
+    peca(img, lambda m: m.rectangle([cx - 124, 286, cx + 124, 900], fill=255), (60, 70, 140), ow=5)
+    d = ImageDraw.Draw(img)
+    d.ellipse([cx + 84, 590, cx + 104, 610], fill=(250, 210, 90), outline=INK, width=3)
+    peca(img, lambda m: m.rounded_rectangle([cx - 70, 180, cx + 70, 236], 12, fill=255), (255, 255, 255), ow=4)
+    ImageDraw.Draw(img).text((cx, 208), "CASA 7", font=ImageFont.truetype(FONT_B, 30), fill=INK, anchor="mm")
+    peca(img, lambda m: m.rectangle([cx - 110, 900, cx + 110, 930], fill=255), (170, 60, 60), ow=4)  # capacho
+    d = ImageDraw.Draw(img)
+    d.rectangle([x0, 930, x0 + PAINEL, H], fill=(190, 186, 196))
+    d.line([(x0, 930), (x0 + PAINEL, 930)], fill=INK, width=5)
+
+
+def painel_tito(img, x0):
+    d = ImageDraw.Draw(img)
+    d.rectangle([x0, 0, x0 + PAINEL, H], fill=(150, 210, 250))
+    for cx, cy in ((x0 + 150, 160), (x0 + 470, 250)):
+        ep.nuvem(img, cx, cy, 0.6)
+    d = ImageDraw.Draw(img)
+    d.rectangle([x0, 520, x0 + PAINEL, 930], fill=(240, 150, 190), outline=INK, width=6)
+    for k in range(3):
+        d.rectangle([x0 + 60 + 190 * k, 600, x0 + 160 + 190 * k, 720], fill=(250, 214, 90), outline=INK, width=5)
+    d.rectangle([x0, 930, x0 + PAINEL, H], fill=(110, 110, 120))
+    d.line([(x0, 930), (x0 + PAINEL, 930)], fill=INK, width=5)
+    for x in range(x0 + 20, x0 + PAINEL, 150):
+        d.rectangle([x, 1010, x + 80, 1024], fill=(250, 250, 250))
+
+
+def painel_clara(img, x0):
+    d = ImageDraw.Draw(img)
+    d.rectangle([x0, 0, x0 + PAINEL, H], fill=(196, 236, 226))
+    cx = x0 + 230
+    peca(img, lambda m: m.rectangle([cx - 140, 260, cx + 140, 900], fill=255), (250, 248, 240), ow=6)
+    peca(img, lambda m: m.rectangle([cx - 116, 286, cx + 116, 900], fill=255), (40, 130, 120), ow=5)
+    d = ImageDraw.Draw(img)
+    d.ellipse([cx + 76, 590, cx + 96, 610], fill=(250, 210, 90), outline=INK, width=3)
+    gf._dente(d, cx, 210, 1.0) if hasattr(gf, "_dente") else None
+    d.rectangle([x0, 900, x0 + PAINEL, H], fill=(120, 180, 100))
+    d.line([(x0, 900), (x0 + PAINEL, 900)], fill=INK, width=5)
+    # o canteiro fofinho, de terra mexida há pouco (com florzinhas por cima)
+    peca(img, lambda m: m.chord([x0 + 330, 860, x0 + 630, 990], 180, 360, fill=255), (120, 76, 46))
+    d = ImageDraw.Draw(img)
+    for fx in (x0 + 390, x0 + 480, x0 + 570):
+        d.line([(fx, 900), (fx, 870)], fill=(60, 140, 60), width=5)
+        d.ellipse([fx - 12, 856, fx + 12, 880], fill=(250, 250, 250), outline=INK, width=3)
+        d.ellipse([fx - 4, 864, fx + 4, 872], fill=(255, 214, 60))
+
+
+def cerca_clara(img):
+    """Cerquinha branca na frente do quintal da Clara (por cima do cabelo do Fred)."""
+    x0 = 2 * PAINEL + 380
+    d = ImageDraw.Draw(img)
+    for x in range(x0, W, 50):
+        peca(img, lambda m, x=x: m.polygon([(x, 960), (x, 760), (x + 18, 736), (x + 36, 760), (x + 36, 960)], fill=255), (252, 252, 250), ow=5)
+    d = ImageDraw.Draw(img)
+    for y in (800, 900):
+        d.rectangle([x0 - 10, y, W, y + 22], fill=(252, 252, 250), outline=INK, width=4)
+
+
+def fundo_tres():
+    img = Image.new("RGBA", (W, H))
+    painel_mari(img, 0)
+    painel_tito(img, PAINEL)
+    painel_clara(img, 2 * PAINEL)
+    return img
+
+
+def divisorias(img, t):
+    d = ImageDraw.Draw(img)
+    for x in (PAINEL, 2 * PAINEL):
+        d.rectangle([x - 9, 0, x + 9, H], fill=(250, 250, 250))
+        d.line([(x - 9, 0), (x - 9, H)], fill=INK, width=5)
+        d.line([(x + 9, 0), (x + 9, H)], fill=INK, width=5)
+
+
+# ---------------- o convite (close) ----------------
+
+TEXTO_CONVITE = ["Olá, vizinho!", "Você está convidado para a", "FESTANÇA na minha casa.", "É a maior do bairro.",
+                 "Vai ser na sexta.", "O traje é esporte chique.", "Até lá!"]
+
+
+def convite_grande():
+    w, h = 1300, 940
+    L = Image.new("RGBA", (w + 40, h + 40))
+    peca(L, lambda m: m.rectangle([20, 20, 20 + w, 20 + h], fill=255), OURO, ow=8)
+    d = ImageDraw.Draw(L)
+    d.rectangle([60, 60, w - 20, h - 20], fill=(255, 248, 226), outline=OURO_ESC, width=10)
+    d.rectangle([84, 84, w - 44, h - 44], outline=OURO_ESC, width=4)
+    for cx, cy in ((84, 84), (w - 44, 84), (84, h - 44), (w - 44, h - 44)):  # cantoneiras
+        d.ellipse([cx - 22, cy - 22, cx + 22, cy + 22], fill=OURO, outline=INK, width=4)
+    fi = ImageFont.truetype(SERIF_I, 62)
+    fg = ImageFont.truetype(SERIF, 70)
+    y = 180
+    for i, l in enumerate(TEXTO_CONVITE):
+        f = fg if i == 0 else fi
+        d.text((20 + w / 2, y), l, font=f, fill=(90, 50, 20), anchor="mm")
+        y += 92 if i == 0 else 84
+    fs = ImageFont.truetype(SERIF_I, 110)
+    d.text((20 + w / 2 + 240, h - 60), "Richard", font=fs, fill=(150, 30, 40), anchor="mm")
+    d.line([(20 + w / 2 + 60, h - 10), (20 + w / 2 + 430, h - 22)], fill=(150, 30, 40), width=5)
+    cx, cy = 150, h - 90  # lacre de cera
+    peca(L, lambda m: m.ellipse([cx - 60, cy - 60, cx + 60, cy + 60], fill=255), CERA, ow=6)
+    ImageDraw.Draw(L).text((cx, cy), "R", font=ImageFont.truetype(SERIF, 70), fill=(255, 190, 190), anchor="mm")
+    return L
+
+
+def plano_convite():
+    conv = convite_grande()
+    t_voz = 0.9
+    d = t_voz + dur(36) + 0.9
+    fundo = ta.burst(960, 540, 36, (250, 206, 110), (255, 230, 160), 0.0)
+
+    def f(t, dd):
+        img = fundo.copy()
+        s = an.pop(t * 1.3)
+        if s > 0.02:
+            c = conv.resize((max(1, int(conv.width * 0.74 * s)), max(1, int(conv.height * 0.74 * s))), Image.BICUBIC)
+            img.alpha_composite(c, (int(960 - c.width / 2), int(560 - c.height / 2)))
+        img = ep.acabamento(img)
+        # brilhinhos piscando em volta
+        dr = ImageDraw.Draw(img)
+        for k, (sx, sy) in enumerate(((330, 160), (1600, 220), (290, 880), (1640, 900), (960, 70))):
+            a = 0.5 + 0.5 * math.sin(t * 5 + k * 1.7)
+            r = 10 + 14 * a
+            dr.line([(sx - r, sy), (sx + r, sy)], fill=(255, 250, 220), width=6)
+            dr.line([(sx, sy - r), (sx, sy + r)], fill=(255, 250, 220), width=6)
+        return an.zoom(img, 1 + 0.10 * ease(t / dd), (960, 540))
+    return PlanoFuncao(f, d, sons=[(0.0, "sting"), (t_voz, ("voz_solta", 36))])
+
+
+# ---------------- tela final ----------------
+
+def tela_final():
+    """Claquete do próximo episódio, botão de inscrever e a Dona Gibi (com a roupa dos episódios) segurando o convite."""
+    n = 37
+    texto = e1.FALAS[n][4]
+    T_CLAQ, T_VOZ = 1.0, 1.5
+    d_voz = dur(n)
+    t1 = T_VOZ + d_voz * (texto.index("Se inscreve") + 6) / len(texto)
+    t2 = T_VOZ + d_voz * (texto.index("notificações") + 6) / len(texto)
+
+    def segura_convite(img, X, Y, s):
+        e = envelope(int(150 * s), aberto=True)
+        img.alpha_composite(e, (int(X(52) - e.width / 2), int(Y(-330) - e.height / 2)))
+    donas = {}
+    for b in ("fechada", "meia", "aberta"):
+        L = Image.new("RGBA", (1400, 1700))
+        gp.pessoa(L, 700, 1650, 1.55, ficha_dona(pose=("baixo", "segura"), objeto=segura_convite)(b))
+        donas[b] = L.crop(L.getbbox())
+    corpo, bat, (hx, hy) = tto.claquete_partes(3, "O CHURRASCO", "DE BOAS-VINDAS", w=900)
+    CX = 1160
+    y0 = 235
+    Lb = max(bat.size) * 2
+    base_bat = Image.new("RGBA", (Lb, Lb))
+    base_bat.alpha_composite(bat, (Lb // 2, Lb // 2 - bat.height))
+    rots = {}
+    botao = gc.botao_inscrever(70)
+    inscrito = ta.botao_inscrito(70)
+
+    def angulo(t):
+        if t < T_CLAQ - 0.14:
+            return 13.0
+        if t < T_CLAQ:
+            return 13.0 * (1 - ease((t - (T_CLAQ - 0.14)) / 0.14))
+        return 3.0 * math.exp(-(t - T_CLAQ) * 9) * abs(math.sin((t - T_CLAQ) * 25))
+
+    def f(t, d):
+        img = ta.burst(960, 540, 36, (116, 184, 236), (150, 206, 246), t * 0.10)
+        dn = donas[boca_de(n, t - T_VOZ) if t >= T_VOZ else "fechada"]
+        img.alpha_composite(dn, (340 - dn.width // 2, H - int(dn.height * 0.80)), (0, 0, dn.width, int(dn.height * 0.80)))
+        img = ep.acabamento(img)
+        s = an.pop(t - 0.15)
+        if s > 0.02:
+            ang = round(angulo(t), 1)
+            if ang not in rots:
+                rots[ang] = base_bat.rotate(ang, resample=Image.BICUBIC)
+            peca_ = Image.new("RGBA", (corpo.width, corpo.height + Lb // 2))
+            peca_.alpha_composite(corpo, (0, Lb // 2))
+            peca_.alpha_composite(rots[ang].crop((Lb // 2 - hx, 0, Lb // 2 - hx + corpo.width, Lb // 2)), (0, hy))
+            tremor = int(6 * math.sin(t * 80) * math.exp(-(t - T_CLAQ) * 10)) if t > T_CLAQ else 0
+            cy = y0 - Lb // 2 + peca_.height / 2
+            if s < 0.999:
+                peca_ = peca_.resize((max(1, int(peca_.width * s)), max(1, int(peca_.height * s))), Image.BICUBIC)
+            img.alpha_composite(peca_, (int(CX - peca_.width / 2), int(cy - peca_.height / 2 + tremor)))
+        s = an.pop(t - 1.4)
+        aperto = any(0 <= t - tc < 0.18 for tc in (t1, t2))
+        b = inscrito if t >= t1 else botao
+        if s > 0.02:
+            sc = s * (0.92 if aperto else 1.0)
+            bb = b.resize((max(1, int(b.width * sc)), max(1, int(b.height * sc))), Image.BICUBIC)
+            if t2 <= t < t2 + 0.8:
+                bb = bb.rotate(8 * math.sin((t - t2) * 30) * math.exp(-(t - t2) * 3), resample=Image.BICUBIC, expand=True)
+            tr.cola(img, bb, CX, 950)
+        if t1 - 1.2 < t < t2 + 0.6:
+            k = ease((t - (t1 - 1.2)) / 1.1)
+            ta.mao_cursor(img, 1900 + (1110 - 1900) * k, 1100 + (1020 - 1100) * k, aperto)
+        return img
+    total = T_VOZ + d_voz + 1.2
+    sons = [(0.15, "vush"), (T_CLAQ, "claquete"), (1.4, "pop"), (T_VOZ, ("voz_solta", n)),
+            (t1, "clique"), (t2, "clique"), (t2 + 0.05, "ding")]
+    return PlanoFuncao(f, total, sons=sons, musica=0)
+
+
+# ---------------- o episódio ----------------
+
+def episodio():
+    P = []
+    junta_onde()
+
+    # ===== a capa no primeiro segundo =====
+    import gibilandia_capa_ep as gce
+    capa_img = gce.capa(2, TITULO, cor=COR_CAPA).convert("RGBA")
+    P.append(PlanoFuncao(lambda t, d: capa_img.copy(), 1.0, corte="seco", musica=0))
+
+    # ===== CENA 1: janela da Dona Gibi =====
+    fundo1, _, pos1, frente1 = ep.cena1_camadas()
+    donas_j = {b: ep.dona_janela(BOCA_DONA[b]) for b in ("fechada", "meia", "aberta")}
+    bal_j = (1560, 250, (1240, 430), 440, 40)
+
+    def plano_janela(falas, zoom_fim=1.08, corte="slide", fecha=False):
+        dona = Ator("dona", sprites=lambda b: (donas_j[b], pos1))
+        p = Plano(lambda: fundo1.copy(), [dona], corte=corte)
+        jx0, jy0, jx1, jy1 = 520, 70, 1400, 1010
+        for n in falas:
+            p.fala(n, balao=bal_j)
+        if fecha:  # ela sai da janela e a cortina fecha
+            p.pausa(0.2)
+            ts = p.marca("sai")
+            p.som("cortina")
+            dona.mov = lambda t, ts=ts: (0, 0) if t < ts else ((0, 700 * ease((t - ts) / 0.4)) if t < ts + 0.4 else None)
+
+            def cortina(img, t, ts=ts):
+                if t < ts + 0.2:
+                    return
+                k = ease(min(1.0, (t - ts - 0.2) / 0.5))
+                larg = (jx1 - jx0) / 2 * k
+                for sx, x in ((1, jx0), (-1, jx1)):
+                    xa, xb = sorted((x, x + sx * larg))
+                    peca(img, lambda m, xa=xa, xb=xb: m.rectangle([xa, jy0, xb, jy1], fill=255), (242, 120, 160))
+                    d = ImageDraw.Draw(img)
+                    for k2 in range(1, 5):
+                        xx = xa + (xb - xa) * k2 / 5
+                        d.line([(xx, jy0), (xx, jy1)], fill=(214, 90, 130), width=6)
+                img.alpha_composite(frente1)
+            p.extras_antes.append(lambda img, t: img.alpha_composite(frente1))
+            p.extras_antes.append(cortina)
+            p.pausa(1.0)
+        else:
+            p.extras_antes.append(lambda img, t: img.alpha_composite(frente1))
+        dd = p.duracao
+        p.zoom = lambda t: (1 + (zoom_fim - 1) * ease(t / dd), (1000, 520))
+        return p
+    p = plano_janela([1, 2], zoom_fim=1.10)
+    p.corte = "seco"
+    P.append(p)
+
+    # ===== ABERTURA =====
+    f, d = ga.abertura(2, TITULO, modelo="placa")
+    P.append(PlanoFuncao(f, d, sons=[(0.0, "vinheta")], musica=0.0))
+
+    # ===== CENA 2: jardim do Seu Orlando =====
+    orl_b = sem(gp.ORLANDO, "objeto", pose=("baixo", "baixo"), olhar=1, boca="o")
+    orl_aponta = sem(gp.ORLANDO, "objeto", pose=("baixo", "acena"), olhar=1)
+    orlando = Ator("orlando", ficha(orl_b), 760, chao=gf.CHAO + 10, s=1.0)
+    leo = Ator("leo", ficha(LEO_COLO, olhar=-1), 1400, chao=gf.CHAO + 10, s=1.0)
+    p = Plano(fundo_jardim_lurdes, [orlando], pre=0.4)
+    bal_o = (700, 200, (760, 360), 560, 40)
+    t3 = p.fala(3, balao=bal_o)
+    gotas = onomatopeia("SNIF!", 80, cor=(120, 200, 255), angulo=-8)
+    p.extras.append(lambda img, t: cola_pop(img, gotas, t - t3 - 0.6, 1060, 300) if 0 <= t - t3 - 0.6 < 1.8 else None)
+    p.pausa(0.3)
+    P.append(p)
+
+    p = Plano(fundo_jardim_lurdes, [orlando, leo], corte="seco", pre=1.0)
+    leo.mov = lambda t: (700 * (1 - ease(min(1, t / 0.9))), -abs(math.sin(t * 10)) * 14 * (t < 0.9))
+    bal_o2 = (520, 200, (760, 360), 560, 40)
+    bal_l = (1400, 200, (1400, 380), 560, 40)
+    p.fala(4, balao=bal_l)
+    t5 = p.fala(5, balao=bal_o2)
+    orl_ap = Ator("orlando", ficha(orl_aponta), 760, chao=gf.CHAO + 10, s=1.0)
+    t6 = p.fala(6)
+    mrau = onomatopeia("MRAU.", 60, cor=(255, 170, 60), angulo=-6)
+    p.extras.append(lambda img, t: cola_pop(img, mrau, t - t6, 1240, 560) if 0 <= t - t6 < 1.4 else None)
+    p.fala(7, balao=bal_l)
+    p.pausa(0.4)
+    t8 = p.fala(8, balao=bal_o2)
+    p.pausa(0.2)
+    t_sai = p.marca("sai")
+    p.som("bate-porta", 0.45)
+    pa = onomatopeia("PÁ!", 120, cor=(255, 90, 60), angulo=-10)
+    p.extras.append(lambda img, t: cola_pop(img, pa, t - t_sai - 0.45, 240, 420) if 0 <= t - t_sai - 0.45 < 1.2 else None)
+    p.pausa(0.9)
+    p.fala(9, balao=bal_l)
+    p.pausa(0.5)
+    # o Orlando aponta no "criminoso"; depois vai embora para a porta verde (x ~230)
+    orlando.mov = lambda t: (0, 0) if t < t5 or t >= t6 else None
+    orl_ap.mov = lambda t: (0, 0) if t5 <= t < t6 else None
+    orl_sai = Ator("orlando", ficha(sem(orl_b, olhar=-1)), 760, chao=gf.CHAO + 10, s=1.0)
+    orlando.mov = lambda t: (0, 0) if (t < t5 or t6 <= t < t_sai) else None
+    orl_sai.mov = lambda t: None if t < t_sai else ((-530 * ease(min(1, (t - t_sai) / 0.45)), -abs(math.sin((t - t_sai) * 12)) * 12) if t < t_sai + 0.45 else None)
+    p.atores = [orlando, orl_ap, orl_sai, leo]
+    P.append(p)
+
+    # ===== CENA 2B: a rua, o Léo na calçada e a Dona Gibi na janela =====
+    rua = e1.fundo_rua()
+    jan = {b: janelinha_dona(b) for b in ("fechada", "meia", "aberta")}
+    dona_mini = Ator("dona", sprites=lambda b: jan[b])
+    leo_rua = Ator("leo", ficha(dict(LEO_GATO, olhar=-1)), 1250, s=0.62)
+    bal_l2 = (1100, 210, (1250, 520), 560, 40)
+    p = Plano(rua, [dona_mini, leo_rua], pre=0.3)
+    p.fala(10, balao=bal_l2)
+    p.pausa(0.1)
+    P.append(p)
+    p = plano_janela([11], corte="seco", zoom_fim=1.04)
+    P.append(p)
+    p = Plano(rua, [dona_mini, leo_rua], corte="seco", pre=0.2)
+    p.fala(12, balao=bal_l2)
+    p.pausa(0.15)
+    t_f1 = p.marca("fred1")
+    p.som("vush")
+    cab_inv = cabeca_fred(230).rotate(180)
+    p.extras_antes.append(lambda img, t: espia(img, cab_inv, t, t_f1, 470, -cab_inv.height, -40, sobe=0.18, fica=0.55, desce=0.18))
+    p.pausa(1.1)
+    P.append(p)
+    P.append(plano_janela([13], corte="seco", zoom_fim=1.06, fecha=True))
+
+    # ===== CENA 3: a sala da casa 12, à noite =====
+    def sala_atores(pula_t=None):
+        def mov_pula(t):
+            if pula_t is None or not (pula_t <= t < pula_t + 0.45):
+                return (0, 0)
+            return (0, -120 * math.sin(math.pi * (t - pula_t) / 0.45))
+        return [Ator("dona", ficha_dona(objeto=ep._bolo), 330, chao=1010, s=0.7, mov=mov_pula),
+                Ator("leo", ficha(sem(gp.LEO, "detalhes_frente"), olhar=-1), 1150, chao=1000, s=0.68, mov=mov_pula),
+                Ator("bia", ficha(gp.BIA, olhar=-1), 1500, chao=1000, s=0.68, mov=mov_pula)]
+    jx0, jy0, jx1, jy1 = 170, 170, 530, 570
+
+    def cortina_sala(t_ini):
+        def f(img, t):
+            k = 0.0 if t < t_ini else ease(min(1.0, (t - t_ini) / 0.5))
+            xr = jx0 + 40 + (190 - 40) * k  # fecha metade da janela (sobra uma fresta à direita)
+            peca(img, lambda m: m.rectangle([jx0, jy0, xr, jy1], fill=255), (190, 90, 120))
+            d = ImageDraw.Draw(img)
+            for k2 in range(1, 4):
+                xx = jx0 + (xr - jx0) * k2 / 4
+                d.line([(xx, jy0), (xx, jy1)], fill=(160, 70, 100), width=5)
+        return f
+    bal_d = (700, 200, (420, 470), 560, 40)
+    p = Plano(fundo_sala_noite, sala_atores(), pre=0.4)
+    p.fala(14)
+    t_cort = p.marca("cortina")
+    p.som("cortina")
+    p.pausa(0.5)
+    p.extras_antes.insert(0, cortina_sala(t_cort))
+    for n in (15, 16, 17, 18, 19, 20, 21, 22):
+        p.fala(n, balao=bal_d if e1.FALAS[n][2] == "dona" else ((1330, 200, (1330, 470), 560, 40) if n == 22 else None))
+    p.pausa(0.2)
+    P.append(p)
+    # close na Dona: o zíper na boca e a fofoca que ela não conta; o Fred espia pela fresta da janela
+    p = Plano(fundo_sala_noite, sala_atores(), corte="seco", pre=0.2)
+    p.extras_antes.insert(0, cortina_sala(-10))
+    bal_dc = (900, 240, (480, 520), 520, 40)
+    t23 = p.fala(23, balao=bal_dc)
+    zip_ = onomatopeia("ZÍÍÍP!", 70, cor=(250, 250, 250), angulo=6)
+    p.extras.append(lambda img, t: cola_pop(img, zip_, t - t23 - 0.9, 560, 600) if 0 <= t - t23 - 0.9 < 1.2 else None)
+    p.fala(24, balao=(1250, 240, (1500, 470), 520, 40))
+    p.fala(25, balao=bal_dc)
+    p.pausa(0.6)
+    p.fala(26, balao=bal_dc)
+    p.pausa(0.2)
+    t_f2 = p.marca("fred2")
+    p.som("vush")
+    cab = cabeca_fred(200)
+    so_cab = cab.crop((0, 0, cab.width, int(cab.height * 0.62)))  # o cabelo e os óculos (um olho espiando)
+    mask_jan = Image.new("L", (W, H))
+    ImageDraw.Draw(mask_jan).rectangle([jx0 + 190, jy0, jx1, jy1], fill=255)
+
+    def fred2(img, t, t0=t_f2):
+        if not (t0 <= t < t0 + 2.0):
+            return
+        L = Image.new("RGBA", (W, H))
+        espia(L, so_cab, t, t0, 470, jy1 + 10, jy1 - so_cab.height + 40, sobe=0.7, fica=0.6, desce=0.5)
+        L.putalpha(Image.composite(L.getchannel("A"), Image.new("L", (W, H)), mask_jan))
+        img.alpha_composite(L)
+    p.extras_antes.insert(1, fred2)
+    p.pausa(2.0)
+    t_toc = p.marca("toc")
+    p.som("toc")
+    toc = onomatopeia("TOC TOC TOC!", 90, cor=(255, 220, 60), angulo=-5)
+    p.extras.append(lambda img, t: cola_pop(img, toc, t - t_toc, 1250, 330) if 0 <= t - t_toc < 1.4 else None)
+    p.pausa(0.6)
+    t_pulo = p.marca("pulo")
+    p.som("boing")
+    p.atores = sala_atores(pula_t=t_pulo)
+    p.pausa(0.6)
+    p.fala(27, balao=bal_dc)
+    p.pausa(0.4)
+    p.zoom = lambda t: (1.25, (560, 560))
+    P.append(p)
+
+    # ===== a porta: o Fred de corpo inteiro =====
+    fred = Ator("fred", ficha(gp.FRED), 960, chao=1010, s=0.92)
+    leo_p = Ator("leo", ficha(sem(gp.LEO, "detalhes_frente"), olhar=1), 330, chao=1060, s=0.8)
+    bia_p = Ator("bia", ficha(gp.BIA, olhar=-1, pose=("cintura", "baixo")), 1620, chao=1060, s=0.8)
+    bal_f = (960, 140, (960, 330), 640, 40)
+    p = Plano(fundo_porta_fred, [fred, leo_p, bia_p], pre=0.3)
+    p.fala(28, balao=bal_f)
+    p.fala(29, balao=bal_f)
+    p.pausa(0.5)
+    P.append(p)
+    # a Dona com a boca cheia de bolo
+    dona_bolo = Ator("dona", ficha_dona(pose=("segura", "baixo"), objeto=ep._bolo), 960, chao=1250, s=1.05)
+    p = Plano(fundo_sala_noite, [dona_bolo], corte="seco", pre=0.5)
+    p.extras_antes.insert(0, cortina_sala(-10))
+    nhac = onomatopeia("NHAC!", 80, cor=(255, 200, 80), angulo=8)
+    p.extras.append(lambda img, t: cola_pop(img, nhac, t - 0.05, 1260, 300) if t < 1.0 else None)
+    hx, hy = dona_bolo.cabeca()
+
+    def migalhas(img, t):
+        d = ImageDraw.Draw(img)
+        for k, (mx, my) in enumerate(((-40, 70), (30, 80), (60, 60), (-70, 60), (0, 95))):
+            d.ellipse([hx + mx - 9, hy + my * 1.05 + 30 - 9, hx + mx + 9, hy + my * 1.05 + 30 + 9], fill=(150, 90, 50), outline=INK, width=3)
+        # bochechas cheias
+        for sx in (-1, 1):
+            d.ellipse([hx + sx * 95 - 40, hy - 10, hx + sx * 95 + 40, hy + 70], outline=INK, width=5)
+    p.extras_antes.append(migalhas)
+    p.fala(30, balao=(1450, 220, (1100, 400), 480, 40))
+    p.pausa(0.3)
+    P.append(p)
+    # de volta à porta: o cartão dourado e a saída
+    fred = Ator("fred", ficha(gp.FRED), 960, chao=1010, s=0.92)
+    p = Plano(fundo_porta_fred, [fred, leo_p, bia_p], corte="seco", pre=0.2)
+    p.fala(31, balao=bal_f)
+    t32 = p.fala(32, balao=bal_f)
+    cart = cartao_dourado(110)
+
+    def cartao(img, t):
+        if t < t32:
+            return
+        k = ease(min(1.0, (t - t32) / 0.8))
+        x = 1040 + (430 - 1040) * k
+        y = 720 + (760 - 720) * k - 120 * math.sin(math.pi * k)
+        img.alpha_composite(cart, (int(x - cart.width / 2), int(y - cart.height / 2)))
+    p.extras_antes.append(cartao)
+    p.pausa(0.3)
+    t_sai = p.marca("sai")
+    fred.mov = lambda t: (0, 0) if t < t_sai else ((260 * ease(min(1, (t - t_sai) / 0.5)), -30 * ease(min(1, (t - t_sai) / 0.5))) if t < t_sai + 0.5 else None)
+    p.pausa(0.5)
+    t_fecha = p.marca("fecha")
+    # a porta fecha por cima do vão (depois do Fred e antes do Léo e da Bia: eles ficam na frente)
+    fecha = fechando_porta(t_fecha)
+    p.atores = [fred]
+    frente_lb = [leo_p, bia_p]
+
+    def frente(img, t):
+        fecha(img, t)
+        for a in frente_lb:
+            spr, (ox, oy) = a.sprite("fechada")
+            img.paste(spr, (int(ox), int(oy)), spr)
+    p.extras_antes.insert(0, frente)
+    p.som("bate-porta", 0.3)
+    pa2 = onomatopeia("PÁ!", 120, cor=(255, 90, 60), angulo=8)
+    p.extras.append(lambda img, t: cola_pop(img, pa2, t - t_fecha - 0.3, 960, 300) if 0 <= t - t_fecha - 0.3 < 1.2 else None)
+    p.pausa(2.0)  # silêncio
+    P.append(p)
+
+    # ===== CENA 4: tela dividida em três =====
+    mari = Ator("mari", ficha(sem(gp.MARI, "objeto", pose=("segura", "segura"), olhar=1)), PAINEL // 2 - 60, chao=1000, s=0.6)
+    tito = Ator("tito", ficha(sem(gp.TITO, "objeto", pose=("segura", "segura"))), PAINEL + PAINEL // 2 - 40, chao=1040, s=0.5,
+                atras=gf.moto_atras, frente=gf.moto_frente, respira=False)
+    clara = Ator("clara", ficha(sem(gp.CLARA, pose=("segura", "segura"))), 2 * PAINEL + 200, chao=990, s=0.6)
+    p = Plano(fundo_tres, [mari, tito, clara], pre=0.2)
+    p.som("ding-dong")
+    env = envelope(130)
+    env_ab = envelope(130, aberto=True)
+    falas_env = {}
+    bal = {33: (PAINEL // 2, 170, (PAINEL // 2 - 60, 560), 420, 36),
+           34: (PAINEL + PAINEL // 2, 170, (PAINEL + PAINEL // 2 - 40, 640), 420, 36),
+           35: (2 * PAINEL + PAINEL // 2, 170, (2 * PAINEL + 200, 560), 420, 36)}
+    p.pausa(1.2)
+    for n, a in ((33, mari), (34, tito), (35, clara)):
+        p.som("papel", 0.1)
+        falas_env[n] = (p.fala(n, antes=0.35, balao=bal[n]), a)
+        p.pausa(0.15)
+    t_f3 = p.marca("fred3")
+    p.som("vush")
+    cab3 = cabeca_fred(170)
+    p.pausa(1.4)
+
+    def envelopes(img, t):
+        for n, (tn, a) in falas_env.items():
+            if t < tn - 0.2:  # no capacho, na frente da porta
+                s = an.pop(t - 0.2)
+                if s > 0.02:
+                    e = env.resize((max(1, int(env.width * s)), max(1, int(env.height * s))), Image.BICUBIC)
+                    img.alpha_composite(e, (int(a.x + 150 - e.width / 2), int(a.chao - e.height + 10)))
+            else:  # aberto, na mão
+                hx_, hy_ = a.x, a.chao - 300 * a.s
+                img.alpha_composite(env_ab, (int(hx_ - env_ab.width / 2), int(hy_ - env_ab.height / 2)))
+
+    def fred3(img, t):
+        espia(img, cab3, t, t_f3, W - 120, 830, 830 - cab3.height * 0.55, sobe=0.3, fica=0.5, desce=0.3)
+    p.extras_antes += [envelopes, fred3, lambda img, t: cerca_clara(img), divisorias]
+    ding = onomatopeia("DING-DONG!", 90, cor=(255, 220, 60), angulo=-4)
+    p.extras.append(lambda img, t: cola_pop(img, ding, t - 0.2, 960, 120) if 0.2 <= t < 1.4 else None)
+    P.append(p)
+
+    # ===== CENA 5: o convite do Richard =====
+    P.append(plano_convite())
+
+    # ===== TELA FINAL =====
+    P.append(tela_final())
+    return P
+
+
+def main():
+    e1.episodio = episodio
+    e1.main()
+
+
+if __name__ == "__main__":
+    main()
