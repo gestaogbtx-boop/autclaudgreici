@@ -22,20 +22,20 @@ def cola(img, peca, cx, cy):
 
 
 def titulo(img, linhas, cx=1390, y0=None, size=None, etiqueta=None, cor_etq=(232, 40, 90)):
-    """Nome da playlist dentro do quadro (tarja) em cima e o nome do canal GIBILÂNDIA CITY como sempre embaixo."""
+    """GIBILÂNDIA CITY como sempre em cima e, logo embaixo, o nome da playlist dentro do quadro (tarja)."""
     import gibilandia_abertura as ga
     etq = ct.tarja(" ".join(linhas), 175, cor=cor_etq, angulo=4)
     if etq.width > 960:
         k = 960 / etq.width
         etq = etq.resize((int(etq.width * k), int(etq.height * k)), Image.LANCZOS)
-    cola(img, etq, cx, 395)
+    cola(img, etq, cx, 765)  # o quadro vai por baixo: o CITY fica inteiro por cima dele
     nome = gc.lettering("GIBILÂNDIA", 158, stroke=15, shadow=15, angle=4)
-    cola(img, nome, cx, 620)
+    cola(img, nome, cx, 390)
     city = ga.city_recortado(84)
     junta = 24
     x = cx + 230 - sum(p.width - junta for p in city) / 2
     for i, p in enumerate(city):
-        cola(img, p, x + p.width / 2, 750 + (i % 2) * 10)
+        cola(img, p, x + p.width / 2, 520 + (i % 2) * 10)
         x += p.width - junta
 
 
@@ -50,21 +50,26 @@ def predios(img, c1, c2, semente=3):
     rnd = random.Random(semente)
     d = ImageDraw.Draw(img)
     ink = (22, 22, 26)
+    base = H - 95
     x = -30
     while x < W:
         w = rnd.randint(150, 260)
-        hmax = 400 if x < 1000 else 250  # do lado do nome os prédios ficam baixos
+        hmax = 400 if x < 1000 else 230  # do lado do nome os prédios ficam baixos
         h = rnd.randint(170, hmax)
-        y = H - h
+        y = base - h + 60
         cor = _mistura(c1, ink, rnd.choice((0.25, 0.38, 0.5)))
-        d.rectangle([x, y, x + w, H + 10], fill=cor, outline=ink, width=6)
+        d.rectangle([x, y, x + w, base], fill=cor, outline=ink, width=6)
         if rnd.random() < 0.35:
             d.rectangle([x + w * 0.2, y - 45, x + w * 0.45, y], fill=cor, outline=ink, width=6)
-        for yy in range(y + 30, H - 40, 70):
+        for yy in range(y + 30, base - 50, 70):
             for xx in range(x + 24, x + w - 40, 56):
                 acesa = rnd.random() < 0.45
                 d.rectangle([xx, yy, xx + 26, yy + 36], fill=(255, 225, 120) if acesa else _mistura(c2, ink, 0.15), outline=ink, width=3)
         x += w - 6
+    # calçada e meio-fio: o chão onde todo mundo pisa
+    d.rectangle([-10, base, W + 10, H + 10], fill=(214, 208, 198), outline=ink, width=6)
+    for xx in range(0, W, 160):
+        d.line([(xx, base + 6), (xx - 40, H)], fill=(180, 174, 164), width=5)
 
 
 def fundo(c1, c2, cx=520, estilo="burst", semente=3):
@@ -183,7 +188,7 @@ def standup():
     import gibilandia_fundos as gf
 
     def mic(img):
-        cola(img, gf.adesivo_microfone(260, 14), 880, 430)
+        cola(img, gf.adesivo_microfone(260, 14), 820, 330)
     return simples(["STAND-UP"], ((60, 170, 120), (110, 205, 160)),
                    [(480, CH + 60, 1.3, {k: v for k, v in dict(gp.TITO, pose=("acena", "baixo")).items() if k != "objeto"})], extra=mic, size=165, estilo="listras")
 
