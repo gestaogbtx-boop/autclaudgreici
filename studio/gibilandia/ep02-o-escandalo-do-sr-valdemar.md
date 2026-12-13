@@ -112,7 +112,9 @@ Rascunho para aprovação da dona, 13/12/2026.
 
 ✂️ **SHORT 3: "Quem é Richard?"** (a tela dividida e o convite)
 
-**TELA FINAL:** claquete "PRÓXIMO EPISÓDIO / EP. 3 / A RECEPÇÃO DA CASA 12" + a Dona Gibi: "Então se inscreve e ativa as notificações pra não perder o próximo capítulo" + botão INSCREVA-SE com sininho.
+**TELA FINAL:** claquete "PRÓXIMO EPISÓDIO / EP. 3 / O CHURRASCO DE BOAS-VINDAS" + botão INSCREVA-SE com sininho. A Dona Gibi, com um convite na mão, fala para a câmera (gancho e pedido de inscrição numa fala só, voz nova):
+**DONA GIBI:** E você acha que esse foi o único convite? Recebi um agorinha da Bia, me chamando pra um churrasco de boas-vindas da vizinhança! Se inscreve e ativa as notificações pra não perder o próximo capítulo.
+*(a luvinha clica no INSCREVA-SE no "se inscreve" e no sininho no "notificações")*
 
 ---
 

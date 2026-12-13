@@ -30,8 +30,8 @@ Ideia da dona (13/12/2026): a Dona Gibi recebe o casal novo e conta a fofoca de 
 - A Dona Gibi espalha a notícia, e a cidade inteira fica sabendo antes do almoço.
 - **Gancho:** arrumando o sótão, a Bia acha uma caixa antiga do antigo morador, com o tal "escândalo" lá dentro...
 
-### Ep. 3: "A recepção da casa 12"
-*(Atualizado pela dona em 13/12/2026: é a recepção do Léo e da Bia para agradecer à Dona Gibi por ajudar na mudança e a se encaixar no bairro. Vão todos os moradores, e entram moradores novos. O Richard aparece na festa, mas não se apresenta: ninguém sabe quem ele é.)*
+### Ep. 3: "O churrasco de boas-vindas"
+*(Atualizado pela dona em 13/12/2026: é um churrasco de boas-vindas da vizinhança na casa do Léo e da Bia, para agradecer à Dona Gibi por ajudar na mudança e a se encaixar no bairro. Vão todos os moradores, e entram moradores novos. O Richard aparece na festa, mas não se apresenta: ninguém sabe quem ele é.)*
 - Todos chegam com presentes, e cada presente mostra quem é a pessoa: a Dona Gibi traz um bolo e um caderninho de anotações; a Mari, uma planta que ela mesma quase matou; o Tito, uma piada emoldurada; a Dra. Clara, um kit de escova de dentes.
 - O Tito faz um stand-up improvisado sobre os vizinhos.
 - O Seu Orlando aparece no final, sem jeito, trazendo mudas de plantas novas. É o momento emocionante do episódio.
