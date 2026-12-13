@@ -43,9 +43,62 @@ Rascunho para aprovação da dona, 13/12/2026.
 
 ---
 
-## PARTE 2: O ESCÂNDALO
+## PARTE 2: OS CONVITES
 
-**CENA 3. Sala da casa 12, ainda cheia de caixas.**
+**CENA 3. Rua das Flores.**
+*O Léo e a Bia com uma pilha de convites coloridos.*
+
+**BIA:** Vamos fazer uma festa de boas-vindas! Pra conhecer todo mundo.
+**LÉO:** E pra pedir desculpa pela Lurdes.
+
+**CENA 4. Porta da Mari.**
+**BIA:** Mari! Festa lá em casa, sábado!
+**MARI:** *(pálida)* Festa? Com... pessoas?
+**BIA:** É... festa é com pessoas.
+**MARI:** Eu vou! Eu acho. Talvez. Eu levo um prato! Que prato? Ai, que prato?
+*SOM: porta fechando devagar.*
+
+**CENA 5. A moto do Tito, parada na rua.**
+**TITO:** Festa?! Já tô ensaiando! Abro com a piada da Lurdes.
+**LÉO:** Melhor não...
+**TITO:** "O gato derrubou a Lurdes, e o Orlando foi o único que caiu em prantos!"
+*SOM: rimshot.*
+**TITO:** Pode deixar que eu trago o microfone.
+
+✂️ **SHORT 2: "O Tito já tem a piada"**
+
+**CENA 6. Porta da Dra. Clara.**
+*A porta abre devagar. A Clara está de luvas de jardinagem. Atrás dela, no quintal, um canteiro novo, enorme e fofinho.*
+
+**BIA:** Doutora Clara! Festa sábado, lá em casa.
+**CLARA:** *(sussurrando, sorrindo)* Que lindo... Eu adoro... conhecer gente nova.
+*(o Pipoca, no colo do Léo, arrepia o pelo inteiro e esconde a cara)*
+**LÉO:** Ele é tímido.
+**CLARA:** *(sussurrando)* Os bichos sempre sabem...
+**BIA:** Sabem o quê?
+**CLARA:** *(sussurrando)* ...quem gosta deles.
+*Ela fecha a porta. O Léo e a Bia ficam se olhando.*
+
+*🔎 FRED 2: no canto da tela, atrás de uma lixeira, o cabelo ruivo enrolado aparece, olha para a casa da Clara... e some.*
+
+---
+
+## PARTE 3: A NOTÍCIA CORRE
+
+**CENA 7. Janela da Dona Gibi, telefone no ouvido.**
+**DONA GIBI:** Festa. Sábado. Casa 12. Não conta pra ninguém!
+*(desliga, disca de novo)*
+**DONA GIBI:** Festa. Sábado. Casa 12. Não conta pra ninguém!
+*(para a câmera)*
+**DONA GIBI:** Antes do almoço a cidade inteira sabe. É o meu jeito de ajudar.
+
+✂️ **SHORT 3: "Não conta pra ninguém!"**
+
+---
+
+## PARTE 4: O ESCÂNDALO (e o gancho)
+
+**CENA 8. Sala da casa 12, à noite, ainda cheia de caixas.**
 *A Dona Gibi está na cadeira, com bolo novo. O Léo e a Bia nas caixas.*
 
 **BIA:** Dona Gibi, a senhora prometeu. O Seu Valdemar.
@@ -63,75 +116,22 @@ Rascunho para aprovação da dona, 13/12/2026.
 *(pausa)*
 **DONA GIBI:** São poucas. Essa é uma.
 
-*🔎 FRED 2: pela janela da sala, atrás da Dona Gibi, o cabelo ruivo enrolado sobe devagar, um olho espia... e desce.*
+*🔎 FRED 3: pela janela da sala, atrás da Dona Gibi, o cabelo ruivo enrolado sobe devagar, um olho espia... e desce.*
 
-✂️ **SHORT 2: "A fofoca que a Dona Gibi não conta"**
+*SOM: TOC TOC TOC na porta. Os três dão um pulo.*
+*O Léo abre. Na porta, de corpo inteiro pela primeira vez, o FRED: ruivo, cabelo enrolado, óculos escuros, terno colorido, sorriso largo demais. Lá atrás, o carro preto parado.*
+**FRED:** E aí, vizinhos! Desculpa o horário.
+**FRED:** Vocês por acaso viram... um tal de Seu Valdemar?
+*O Léo e a Bia olham para a Dona Gibi. A Dona Gibi enfia um pedaço enorme de bolo na boca.*
+**DONA GIBI:** *(de boca cheia)* Mmmhm-mm. Nunca ouvi falar.
+**FRED:** *(sorriso)* Engraçado... todo mundo nessa rua nunca ouviu falar.
+*(ele entrega um cartãozinho dourado para o Léo)*
+**FRED:** Se ele aparecer, me liga. Eu sou o Fred. Eu sempre encontro quem me deve.
+*Ele vai embora. A porta fecha. Silêncio.*
+**DONA GIBI:** *(engole o bolo, para a câmera, baixinho)* Ihhh. Chegou o cobrador.
 
----
+✂️ **SHORT 4: "A fofoca que a Dona Gibi não conta"** (a cena inteira, até o "chegou o cobrador")
 
-## PARTE 3: OS CONVITES
-
-**CENA 4. Rua das Flores.**
-*O Léo e a Bia com uma pilha de convites coloridos.*
-
-**BIA:** Vamos fazer uma festa de boas-vindas! Pra conhecer todo mundo.
-**LÉO:** E pra pedir desculpa pela Lurdes.
-
-**CENA 5. Porta da Mari.**
-**BIA:** Mari! Festa lá em casa, sábado!
-**MARI:** *(pálida)* Festa? Com... pessoas?
-**BIA:** É... festa é com pessoas.
-**MARI:** Eu vou! Eu acho. Talvez. Eu levo um prato! Que prato? Ai, que prato?
-*SOM: porta fechando devagar.*
-
-**CENA 6. A moto do Tito, parada na rua.**
-**TITO:** Festa?! Já tô ensaiando! Abro com a piada da Lurdes.
-**LÉO:** Melhor não...
-**TITO:** "O gato derrubou a Lurdes, e o Orlando foi o único que caiu em prantos!"
-*SOM: rimshot.*
-**TITO:** Pode deixar que eu trago o microfone.
-
-✂️ **SHORT 3: "O Tito já tem a piada"**
-
-**CENA 7. Porta da Dra. Clara.**
-*A porta abre devagar. A Clara está de luvas de jardinagem. Atrás dela, no quintal, um canteiro novo, enorme e fofinho.*
-
-**BIA:** Doutora Clara! Festa sábado, lá em casa.
-**CLARA:** *(sussurrando, sorrindo)* Que lindo... Eu adoro... conhecer gente nova.
-*(o Pipoca, no colo do Léo, arrepia o pelo inteiro e esconde a cara)*
-**LÉO:** Ele é tímido.
-**CLARA:** *(sussurrando)* Os bichos sempre sabem...
-**BIA:** Sabem o quê?
-**CLARA:** *(sussurrando)* ...quem gosta deles.
-*Ela fecha a porta. O Léo e a Bia ficam se olhando.*
-
-*🔎 FRED 3: no canto da tela, atrás de uma lixeira, o cabelo ruivo enrolado aparece, olha para a casa da Clara... e some.*
-
----
-
-## PARTE 4: A NOTÍCIA CORRE
-
-**CENA 8. Janela da Dona Gibi, telefone no ouvido.**
-**DONA GIBI:** Festa. Sábado. Casa 12. Não conta pra ninguém!
-*(desliga, disca de novo)*
-**DONA GIBI:** Festa. Sábado. Casa 12. Não conta pra ninguém!
-*(para a câmera)*
-**DONA GIBI:** Antes do almoço a cidade inteira sabe. É o meu jeito de ajudar.
-
----
-
-## GANCHO FINAL
-
-**CENA 9. Rua das Flores, fim de tarde.**
-*Um carro preto, comprido e brilhante, para devagar em frente à casa 12. O Léo e a Bia estão na calçada. O vidro desce.*
-*Aparece o FRED de corpo inteiro pela primeira vez: ruivo, cabelo enrolado, óculos escuros, sorriso largo demais.*
-
-**FRED:** E aí, vizinhos!
-**FRED:** Vocês por acaso conhecem... um tal de Seu Valdemar?
-*O Léo e a Bia se olham. Close na janela da Dona Gibi: a cortina fecha de uma vez.*
-**DONA GIBI:** *(para a câmera, baixinho)* Ihhh. Chegou o cobrador.
-
-✂️ **SHORT 4: "Vocês conhecem o Seu Valdemar?"**
 
 **TELA FINAL:** claquete "PRÓXIMO EPISÓDIO / EP. 3 / A FESTA DE BOAS-VINDAS" + a Dona Gibi: "Então se inscreve e ativa as notificações pra não perder o próximo capítulo" + botão INSCREVA-SE com sininho.
 
