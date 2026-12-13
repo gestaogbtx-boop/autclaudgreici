@@ -1,0 +1,191 @@
+"""Gibilândia City ep. 1: teste de animação dos primeiros segundos (1920x1080, 24 fps, ~12 s).
+
+Plano A (0 a 4 s): Dona Gibi na janela, a câmera chega perto devagar e o balão pula.
+Plano B (4 a 8,5 s): rua vazia, o caminhão da Mudanças Teixeirinha chega, freia e buzina (BI-BIII!).
+Plano C (8,5 a 12 s): Léo e Bia na frente do caminhão; os balões pulam um depois do outro.
+Sons por código: motor, freio, buzina e "pop" dos balões. Ainda sem vozes.
+
+Uso: python3 gibilandia_ep01_anim.py <saida.mp4>
+"""
+import math
+import os
+import subprocess
+import sys
+import wave
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import numpy as np  # noqa: E402
+from PIL import Image  # noqa: E402
+import gibilandia_canal as gc  # noqa: E402
+import gibilandia_ep01 as ep  # noqa: E402
+
+W, H, FPS = ep.W, ep.H, 24
+T_A, T_B, T_C = 4.0, 8.5, 12.0
+SR = 44100
+
+
+def ease_out(t):
+    t = min(max(t, 0.0), 1.0)
+    return 1 - (1 - t) ** 3
+
+
+def pop(t):
+    """Escala do balão pulando: 0 até 1,12 e assenta em 1 (0,3 s)."""
+    if t <= 0:
+        return 0.0
+    if t < 0.18:
+        return 1.12 * t / 0.18
+    if t < 0.3:
+        return 1.12 - 0.12 * (t - 0.18) / 0.12
+    return 1.0
+
+
+def camada_balao(spec):
+    L = Image.new("RGBA", (W, H))
+    t, cx, cy, pt, lg, sz = spec
+    ep.balao(L, t, cx, cy, pt, larg=lg, size=sz)
+    return L
+
+
+def cola_escalado(img, L, sc, ancora):
+    """Cola a camada L ampliada em volta de 'ancora' (a ponta do balão)."""
+    if sc <= 0.02:
+        return
+    if abs(sc - 1) < 1e-3:
+        img.alpha_composite(L)
+        return
+    bb = L.getbbox()
+    peca = L.crop(bb)
+    w, h = max(1, int(peca.width * sc)), max(1, int(peca.height * sc))
+    peca = peca.resize((w, h), Image.BICUBIC)
+    ax, ay = ancora
+    x = int(ax + (bb[0] - ax) * sc)
+    y = int(ay + (bb[1] - ay) * sc)
+    tmp = Image.new("RGBA", (W, H))
+    tmp.paste(peca, (x, y))
+    img.alpha_composite(tmp)
+
+
+def zoom(img, z, foco):
+    if z <= 1.0001:
+        return img
+    w, h = W / z, H / z
+    x0 = min(max(foco[0] - w / 2, 0), W - w)
+    y0 = min(max(foco[1] - h / 2, 0), H - h)
+    return img.resize((W, H), Image.BICUBIC, box=(x0, y0, x0 + w, y0 + h))
+
+
+def onomatopeia(texto, sc):
+    t = gc.lettering(texto, 150, fill=(255, 220, 60), stroke=12, shadow=12, angle=8)
+    if sc != 1:
+        t = t.resize((max(1, int(t.width * sc)), max(1, int(t.height * sc))), Image.BICUBIC)
+    return t
+
+
+def quadros():
+    # plano A
+    fundo, dona, pos, frente = ep.cena1_camadas()
+    bal1 = camada_balao(ep.BALAO1)
+    # plano B
+    rua = Image.new("RGBA", (W, H))
+    ep.cena_rua(rua, com_caminhao=False)
+    # plano C
+    c2 = ep.cena2(baloes=False)
+    bal2 = [camada_balao(b) for b in ep.BALOES2]
+
+    n = int(T_C * FPS)
+    for i in range(n):
+        t = i / FPS
+        if t < T_A:
+            img = fundo.copy()
+            bob = int(round(4 * math.sin(t * 2 * math.pi * 0.9)))
+            img.alpha_composite(dona, (pos[0], pos[1] + bob))
+            img.alpha_composite(frente)
+            img = ep.acabamento(img)
+            cola_escalado(img, bal1, pop(t - 0.5), ep.BALAO1[3])
+            img = zoom(img, 1 + 0.05 * ease_out(t / T_A), (960, 520))
+        elif t < T_B:
+            tb = t - T_A
+            chegada = ease_out(tb / 2.4)
+            x = 2000 + (560 - 2000) * chegada
+            andou = 2000 - x
+            giro = -andou / 105
+            if tb < 2.4:
+                dy = int(round(5 * math.sin(tb * 2 * math.pi * 4) * (1 - chegada)))
+            else:  # freada: o baú afunda e volta
+                dy = int(round(10 * math.exp(-(tb - 2.4) * 6) * math.cos((tb - 2.4) * 22)))
+            img = rua.copy()
+            ep.caminhao(img, int(x), caixas=False, giro=giro, dy=dy)
+            img = ep.acabamento(img)
+            tbuz = tb - 2.6
+            if tbuz > 0:
+                o = onomatopeia("BI-BIII!", max(0.05, pop(tbuz)))
+                tremor = int(6 * math.sin(tbuz * 60)) if tbuz < 0.8 else 0
+                img.alpha_composite(o, (1500 - o.width // 2 + tremor, 300 - o.height // 2))
+        else:
+            tc = t - T_B
+            img = c2.copy()
+            cola_escalado(img, bal2[0], pop(tc - 0.4), ep.BALOES2[0][3])
+            cola_escalado(img, bal2[1], pop(tc - 1.8), ep.BALOES2[1][3])
+        yield img.convert("RGB")
+
+
+def audio(caminho):
+    n = int(T_C * SR)
+    a = np.zeros(n, np.float32)
+    rng = np.random.default_rng(7)
+    tt = np.arange(n) / SR
+
+    def janela(t0, t1):
+        return slice(int(t0 * SR), int(t1 * SR))
+
+    # motor: ronco grave enquanto o caminhão chega
+    s = janela(T_A, T_A + 2.7)
+    t = tt[s] - T_A
+    env = np.clip(t / 0.4, 0, 1) * np.clip((2.7 - t) / 0.5, 0, 1)
+    ronco = np.sin(2 * np.pi * 48 * t + 0.6 * np.sin(2 * np.pi * 7 * t)) + 0.5 * np.sin(2 * np.pi * 96 * t)
+    a[s] += 0.22 * env * ronco
+    # freio: chiado curto filtrado
+    s = janela(T_A + 2.2, T_A + 2.6)
+    ruido = rng.standard_normal(s.stop - s.start)
+    ruido = np.convolve(ruido, np.ones(12) / 12, mode="same")
+    a[s] += 0.10 * ruido * np.hanning(len(ruido))
+    # buzina BI-BIII: duas notas juntas, onda quadrada suavizada
+    for t0, dur in ((T_A + 2.6, 0.16), (T_A + 2.85, 0.55)):
+        s = janela(t0, t0 + dur)
+        t = tt[s] - t0
+        som = sum(np.tanh(3 * np.sin(2 * np.pi * f * t)) for f in (392, 494))
+        env = np.clip(t / 0.02, 0, 1) * np.clip((dur - t) / 0.05, 0, 1)
+        a[s] += 0.16 * env * som
+    # pop dos balões
+    for t0 in (0.5, T_B + 0.4, T_B + 1.8):
+        s = janela(t0, t0 + 0.12)
+        t = tt[s] - t0
+        a[s] += 0.25 * np.sin(2 * np.pi * (900 - 4000 * t) * t) * np.exp(-t * 40)
+    a = np.clip(a, -1, 1)
+    with wave.open(caminho, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes((a * 32767).astype(np.int16).tobytes())
+
+
+def main(saida):
+    wav = saida.replace(".mp4", ".wav")
+    audio(wav)
+    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
+           "-i", "-", "-i", wav, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-preset", "medium",
+           "-c:a", "aac", "-b:a", "128k", "-shortest", "-movflags", "+faststart", saida]
+    p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    for k, q in enumerate(quadros()):
+        p.stdin.write(q.tobytes())
+        if k % 24 == 0:
+            print("quadro", k, flush=True)
+    p.stdin.close()
+    p.wait()
+    os.remove(wav)
+    print("ok", saida)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else "ep01-teste-animacao.mp4")

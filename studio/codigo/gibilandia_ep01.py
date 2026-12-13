@@ -126,23 +126,52 @@ def predio(d, x, larg, cor, topo=-80):
     d.rectangle([x + 30, CHAO - 150, x + larg - 30, CHAO], fill=(250, 248, 240), outline=INK, width=6)
 
 
-def caminhao(img, x, larg_bau=760):
-    """Caminhão em escala: o baú é mais alto que os personagens."""
+def letreiro_caminhao(larg):
+    """MUDANÇAS / TEIXEIRINHA pintado direto no baú, em letra de gibi (sem placa)."""
+    l1 = gc.lettering("MUDANÇAS", 70, fill=(230, 60, 50), stroke=8, shadow=8, angle=0)
+    l2 = gc.lettering("TEIXEIRINHA", 120, fill=(255, 200, 50), stroke=10, shadow=10, angle=0)
+    if l2.width > larg - 40:
+        k = (larg - 40) / l2.width
+        l2 = l2.resize((int(l2.width * k), int(l2.height * k)), Image.LANCZOS)
+    t = Image.new("RGBA", (max(l1.width, l2.width), l1.height + l2.height - 50))
+    t.alpha_composite(l1, ((t.width - l1.width) // 2, 0))
+    t.alpha_composite(l2, ((t.width - l2.width) // 2, l1.height - 50))
+    return t.rotate(4, resample=Image.BICUBIC, expand=True)
+
+
+_LETREIRO = {}
+
+
+def caminhao(img, x, larg_bau=760, caixas=True, giro=0.0, dy=0):
+    """Caminhão em escala: o baú é mais alto que os personagens.
+    giro: ângulo das rodas (radianos); dy: balanço da carroceria."""
+    import math
     d = ImageDraw.Draw(img)
     base = CHAO + 30
     bx1 = x + larg_bau
-    d.rounded_rectangle([x, base - 700, bx1, base - 120], 18, fill=(240, 240, 236), outline=INK, width=8)
-    d.rectangle([x + 30, base - 640, bx1 - 30, base - 520], fill=(64, 168, 168), outline=INK, width=6)
-    ImageDraw.Draw(img).text(((x + bx1) / 2, base - 580), "MUDANÇAS GIBI", font=ImageFont.truetype(FONT_B, 56), fill=(250, 248, 240), anchor="mm")
-    d.rounded_rectangle([bx1, base - 500, bx1 + 330, base - 120], 30, fill=(240, 196, 60), outline=INK, width=8)
-    d.polygon([(bx1 + 40, base - 460), (bx1 + 200, base - 460), (bx1 + 290, base - 300), (bx1 + 40, base - 300)], fill=(150, 205, 235), outline=INK, width=6)
+    yb = base + dy
+    d.rounded_rectangle([x, yb - 700, bx1, yb - 120], 18, fill=(240, 240, 236), outline=INK, width=8)
+    if larg_bau not in _LETREIRO:
+        _LETREIRO[larg_bau] = letreiro_caminhao(larg_bau)
+    t = _LETREIRO[larg_bau]
+    img.alpha_composite(t, (int((x + bx1) / 2 - t.width / 2), int(yb - 420 - t.height / 2)))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([bx1, yb - 500, bx1 + 330, yb - 120], 30, fill=(240, 196, 60), outline=INK, width=8)
+    d.polygon([(bx1 + 40, yb - 460), (bx1 + 200, yb - 460), (bx1 + 290, yb - 300), (bx1 + 40, yb - 300)], fill=(150, 205, 235), outline=INK, width=6)
     for wx in (x + 170, bx1 - 150, bx1 + 190):
+        cy = base - 105
         d.ellipse([wx - 105, base - 210, wx + 105, base], fill=INK)
-        d.ellipse([wx - 48, base - 153, wx + 48, base - 57], fill=(180, 180, 190), outline=(60, 60, 70), width=4)
-    # caixas empilhadas no chão ao lado do caminhão
-    for bx, by in ((x - 10, CHAO - 150), (x + 150, CHAO - 150), (x + 70, CHAO - 290)):
-        d.rectangle([bx, by, bx + 150, by + 140], fill=(206, 160, 100), outline=INK, width=6)
-        d.line([(bx + 75, by), (bx + 75, by + 140)], fill=(160, 120, 70), width=10)
+        d.ellipse([wx - 48, cy - 48, wx + 48, cy + 48], fill=(180, 180, 190), outline=(60, 60, 70), width=4)
+        for k in range(3):  # raios da calota (giram na animação)
+            a = giro + k * 2 * math.pi / 3
+            d.line([(wx, cy), (wx + 40 * math.cos(a), cy + 40 * math.sin(a))], fill=(90, 90, 100), width=7)
+        d.ellipse([wx - 10, cy - 10, wx + 10, cy + 10], fill=(90, 90, 100))
+    if caixas:
+        # caixas empilhadas no chão, apoiadas na calçada como os pés dos personagens
+        chao = CHAO + 14
+        for bx, by in ((x - 10, chao - 140), (x + 150, chao - 140), (x + 70, chao - 280)):
+            d.rectangle([bx, by, bx + 150, by + 140], fill=(206, 160, 100), outline=INK, width=6)
+            d.line([(bx + 75, by), (bx + 75, by + 140)], fill=(160, 120, 70), width=10)
 
 
 def cena_rua(img, com_caminhao=True, caminhao_x=560):
@@ -204,9 +233,13 @@ def acabamento(img):
 
 # ---------------- cenas ----------------
 
-def cena1():
-    """Janela da Dona Gibi, manhã: close nela com a xícara."""
-    img = Image.new("RGBA", (W, H), (250, 214, 140))
+BALAO1 = ("VOCÊ NÃO SABE O QUE ACONTECEU ONTEM NA RUA DAS FLORES...", 1640, 260, (1260, 430), 420, 40)
+
+
+def cena1_camadas():
+    """Camadas da cena 1 para animar: fundo, Dona (sprite e posição) e frente (moldura e floreira)."""
+    fundo = Image.new("RGBA", (W, H), (250, 214, 140))
+    img = fundo
     d = ImageDraw.Draw(img)
     for y in range(0, H, 60):  # tijolinhos
         off = 0 if (y // 60) % 2 else 60
@@ -220,7 +253,8 @@ def cena1():
     dona = dona_img().crop((60, 440, 1020, 1790))
     k = 0.70
     dona = dona.resize((int(dona.width * k), int(dona.height * k)), Image.LANCZOS)
-    img.alpha_composite(dona, (960 - dona.width // 2, jy1 - dona.height + 40))
+    pos = (960 - dona.width // 2, jy1 - dona.height + 40)
+    img = frente = Image.new("RGBA", (W, H))
     d = ImageDraw.Draw(img)
     d.rectangle([jx0 - 18, jy0 - 18, jx1 + 18, jy1 + 18], outline=(250, 248, 240), width=40)
     d.rectangle([jx0 - 18, jy0 - 18, jx1 + 18, jy1 + 18], outline=INK, width=7)
@@ -230,12 +264,26 @@ def cena1():
     for x in range(jx0 - 10, jx1 + 30, 70):
         peca(img, lambda m, x=x: m.ellipse([x - 26, jy1 - 6, x + 26, jy1 + 40], fill=255), (120, 196, 120))
         peca(img, lambda m, x=x: m.ellipse([x - 14, jy1 - 4, x + 14, jy1 + 22], fill=255), (242, 120, 160) if x % 140 else (255, 214, 60))
+    return fundo, dona, pos, frente
+
+
+def cena1():
+    """Janela da Dona Gibi, manhã: close nela com a xícara."""
+    fundo, dona, pos, frente = cena1_camadas()
+    img = fundo.copy()
+    img.alpha_composite(dona, pos)
+    img.alpha_composite(frente)
     img = acabamento(img)
-    balao(img, "VOCÊ NÃO SABE O QUE ACONTECEU ONTEM NA RUA DAS FLORES...", 1640, 260, (1260, 430), larg=420)
+    t, cx, cy, pt, lg, sz = BALAO1
+    balao(img, t, cx, cy, pt, larg=lg, size=sz)
     return img
 
 
-def cena2():
+BALOES2 = [("OLHA ESSA LUZ, BIA! OLHA ESSA RUA! VOU FOTOGRAFAR TUDO!", 560, 170, (420, 450), 440, 38),
+           ("VOCÊ VAI É CARREGAR CAIXA. FORAM 47 CAIXAS. EU CONTEI.", 1330, 170, (1540, 420), 420, 38)]
+
+
+def cena2(baloes=True):
     """Rua das Flores: o caminhão para na casa 12; Léo fotografa, Bia segura a caixa do Pipoca."""
     img = Image.new("RGBA", (W, H))
     cena_rua(img)
@@ -253,8 +301,9 @@ def cena2():
     bia = dict(gp.BIA, pose=("segura", "segura"), objeto=caixa, olhar=-1, boca="aberta")
     pessoa(img, 1560, CHAO + 10, 0.62, bia)
     img = acabamento(img)
-    balao(img, "OLHA ESSA LUZ, BIA! OLHA ESSA RUA! VOU FOTOGRAFAR TUDO!", 560, 170, (420, 450), larg=440, size=38)
-    balao(img, "VOCÊ VAI É CARREGAR CAIXA. FORAM 47 CAIXAS. EU CONTEI.", 1330, 170, (1540, 420), larg=420, size=38)
+    if baloes:
+        for t, cx, cy, pt, lg, sz in BALOES2:
+            balao(img, t, cx, cy, pt, larg=lg, size=sz)
     return img
 
 
