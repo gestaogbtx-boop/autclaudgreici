@@ -114,7 +114,8 @@ def adesivo(texto, size=110, cor=(240, 70, 60), branco=18, angle=10):
     from PIL import ImageFilter
     f = ImageFont.truetype(FONT_IT, size)
     pad = branco + 40
-    w, h = int(f.getlength(texto)) + 2 * pad, size + 2 * pad
+    # altura extra para os acentos (É, Ê, Â) não serem cortados
+    w, h = int(f.getlength(texto)) + 2 * pad, int(size * 1.5) + 2 * pad
     m = Image.new("L", (w, h))
     ImageDraw.Draw(m).text((w / 2, h / 2), texto, font=f, fill=255, anchor="mm", stroke_width=4, stroke_fill=255)
     k = 2 * branco + 1

@@ -21,9 +21,10 @@ import gibilandia_trailer as tr  # noqa: E402
 from gibilandia_personagens import INK, pessoa  # noqa: E402
 
 W, H, FPS, SR = 1920, 1080, 24, 44100
+an.VEL_VOZ = 1.4  # pedido da dona: trailer mais ligeiro
 an.VOZES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "gibilandia", "trailer", "vozes")
-ANTES, DEPOIS = 0.3, 0.45  # respiro antes e depois de cada fala
-SLIDE = 0.28  # duração da troca de quadro
+ANTES, DEPOIS = 0.12, 0.22  # respiro antes e depois de cada fala
+SLIDE = 0.2  # duração da troca de quadro
 BOCA_DONA = {"fechada": "sorriso", "meia": "meia", "aberta": "aberta"}
 
 eventos = []  # (tempo, tipo de som) para a trilha
@@ -222,8 +223,8 @@ def q9(fala, dur_fala):
     inscrito = botao_inscrito(70)
     novo = lettering_camada("NOVO CAPÍTULO TODA SEMANA", 1200, 800, 56, fill=(255, 255, 255), stroke=8, shadow=8, angle=-2)
     rec = recordatorio_camada("SE INSCREVE E ATIVA O SININHO!", x=1000, y=900, larg=820, size=36)
-    t_clique1, t_clique2 = 1.4, 2.6  # "se inscreve" e "ativa as notificações"
-    eventos.extend([(0.15, "pop"), (0.45, "pop"), (0.8, "pop"), (t_clique1, "clique"), (t_clique2, "clique"),
+    t_clique1, t_clique2 = 0.9, 1.9  # "se inscreve" e "ativa as notificações"
+    eventos.extend([(0.15, "pop"), (0.45, "pop"), (0.5, "pop"), (t_clique1, "clique"), (t_clique2, "clique"),
                     (t_clique2 + 0.05, "ding"), (dur_fala * 0.7, "pop")])
 
     def f(t, dur):
@@ -234,7 +235,7 @@ def q9(fala, dur_fala):
         cola_pop(img, logo, t - 0.15, (1220, 330))
         cola_pop(img, city, t - 0.45, (1700, 450))
         # botão: aparece, depois é apertado duas vezes e fica cinza de "inscrito"
-        s = an.pop(t - 0.8)
+        s = an.pop(t - 0.5)
         aperto = any(0 <= t - tc < 0.18 for tc in (t_clique1, t_clique2))
         b = botao
         if t >= t_clique1:
@@ -246,8 +247,8 @@ def q9(fala, dur_fala):
                 bb = bb.rotate(8 * math.sin((t - t_clique2) * 30) * math.exp(-(t - t_clique2) * 3), resample=Image.BICUBIC, expand=True)
             tr.cola(img, bb, 1180, 620)
         # mão-cursor chega até o botão
-        if 0.9 < t < t_clique2 + 0.7:
-            k = an.ease_out((t - 0.9) / 0.45)
+        if 0.55 < t < t_clique2 + 0.6:
+            k = an.ease_out((t - 0.55) / 0.35)
             x = 1900 + (1130 - 1900) * k
             y = 1100 + (700 - 1100) * k
             mao_cursor(img, x, y, aperto)
@@ -266,19 +267,19 @@ def monta():
     cenas, t0 = [], 0.0
     fichas = [
         lambda fl: cartao(gp.ORLANDO, "SEU ORLANDO", (60, 150, 70), (200, 236, 170), (170, 220, 140), tr.FALAS[3],
-                          extra=tr._fala_rosa, legenda="O VÉIO DAS PLANTAS", t_extra=1.1),
+                          extra=tr._fala_rosa, legenda="O VÉIO DAS PLANTAS", t_extra=0.9),
         lambda fl: cartao(gp.MARI, "MARI", (60, 70, 160), (196, 214, 250), (170, 192, 244), tr.FALAS[4],
                           extra=tr._gotas_mari, legenda="ANSIOSA (E BEM PAGA)", t_extra=1.0),
         lambda fl: cartao(gp.TITO, "TITO", (240, 100, 30), (255, 214, 120), (255, 190, 90), tr.FALAS[5],
-                          extra=tr._microfone_tito, legenda="ENTREGADOR E COMEDIANTE", t_extra=2.6),
+                          extra=tr._microfone_tito, legenda="ENTREGADOR E COMEDIANTE", t_extra=2.0),
         lambda fl: cartao(gp.CLARA, "DRA. CLARA", (40, 160, 150), (190, 236, 228), (160, 220, 212), tr.FALAS[6],
-                          extra=tr._shhh, legenda="SÓ FALA SUSSURRANDO", t_extra=1.4),
+                          extra=tr._shhh, legenda="SÓ FALA SUSSURRANDO", t_extra=1.0),
     ]
     construtores = [q1, q2, q3] + fichas + [q8]
     for k, v in enumerate(vozes):
         dur = ANTES + len(v) / SR + DEPOIS
         if k == 8:
-            dur += 1.6  # o final fica um pouco mais na tela
+            dur += 1.0  # o final fica um pouco mais na tela
         fala = an.envelope(v, ANTES)
         n_ev = len(eventos)
         f = q9(fala, len(v) / SR) if k == 8 else construtores[k](fala)
@@ -356,14 +357,75 @@ def musica(n):
     return a / max(1e-3, np.abs(a).max())
 
 
+def musica_engracada(n):
+    """Trilha de comédia: tuba no "um" e acorde curtinho no "pá" (oom-pah), com xilofone saltitante. 140 bpm."""
+    a = np.zeros(n + SR * 2, np.float32)
+    beat = 60 / 140
+
+    def hz(m):  # nota MIDI
+        return 440 * 2 ** ((m - 69) / 12)
+
+    def tuba(m, d=0.28):
+        t = np.arange(int(d * SR)) / SR
+        f = hz(m) * (1 - 0.02 * t / d)
+        fase = 2 * np.pi * np.cumsum(f) / SR
+        s = np.sin(fase) + 0.5 * np.sin(2 * fase) + 0.25 * np.sin(3 * fase)
+        return s * np.clip(t / 0.015, 0, 1) * np.exp(-t * 6)
+
+    def pa(notas, d=0.1):
+        t = np.arange(int(d * SR)) / SR
+        s = sum(np.sign(np.sin(2 * np.pi * hz(m) * t)) * 0.3 + np.sin(2 * np.pi * hz(m) * t) for m in notas)
+        return 0.35 * s * np.exp(-t * 30)
+
+    def xilo(m, d=0.25):
+        t = np.arange(int(d * SR)) / SR
+        f = hz(m)
+        return (np.sin(2 * np.pi * f * t) + 0.3 * np.sin(2 * np.pi * 4 * f * t) * np.exp(-t * 40)) * np.exp(-t * 14)
+
+    def poe(s, t0, g):
+        i0 = int(t0 * SR)
+        if i0 < len(a):
+            a[i0:i0 + len(s)] += g * s[: len(a) - i0]
+
+    # (baixo um, baixo pá-quinta, acorde) por compasso: C, G7, C, F
+    harm = [(48, 43, (60, 64, 67)), (43, 50, (59, 62, 65)), (48, 43, (60, 64, 67)), (41, 48, (60, 65, 69))]
+    # melodia em colcheias (None = pausa), 4 compassos x 8
+    mel = [76, None, 79, None, 76, None, 72, None,
+           74, None, 77, None, 74, None, 71, None,
+           76, 79, 84, None, 79, None, 76, None,
+           77, None, 81, None, 79, 78, 77, 76,
+           76, None, 72, None, 67, None, 72, None,
+           74, None, None, 71, None, None, 67, None,
+           72, None, 76, None, 79, None, 84, None,
+           81, None, 77, None, 74, None, 79, None]
+    t, k = 0.0, 0
+    while t * SR < n:
+        b1, b2, ac = harm[k % 4]
+        poe(tuba(b1), t, 0.55)
+        poe(tuba(b2), t + 2 * beat, 0.5)
+        for j in (1, 3):
+            poe(pa(ac), t + j * beat, 0.35)
+        for j in range(8):
+            m = mel[(k % 8) * 8 + j]
+            if m is not None:
+                poe(xilo(m), t + j * beat / 2, 0.45)
+        t += 4 * beat
+        k += 1
+    a = a[:n]
+    return a / max(1e-3, np.abs(a).max())
+
+
 def efeito(tipo):
     tt = np.arange(int(0.6 * SR)) / SR
     if tipo == "pop":
         s = np.sin(2 * np.pi * (900 - 4000 * tt) * tt) * np.exp(-tt * 40)
         return 0.22 * s[: int(0.12 * SR)]
-    if tipo == "boing":
-        s = np.sin(2 * np.pi * (220 + 180 * np.sin(tt * 30) * np.exp(-tt * 6)) * tt) * np.exp(-tt * 6)
-        return 0.18 * s[: int(0.45 * SR)]
+    if tipo == "boing":  # apito de êmbolo subindo (fiiiu!), entrada cômica do morador
+        d = 0.35
+        t = tt[: int(d * SR)]
+        fq = 700 + 1300 * (t / d) ** 1.5
+        s = np.sin(2 * np.pi * np.cumsum(fq) / SR) * (1 + 0.15 * np.sin(2 * np.pi * 9 * t))
+        return 0.10 * s * np.clip(t / 0.03, 0, 1) * np.clip((d - t) / 0.06, 0, 1)
     if tipo == "clique":
         s = np.random.default_rng(1).standard_normal(len(tt)) * np.exp(-tt * 300)
         return 0.35 * s[: int(0.03 * SR)]
@@ -386,9 +448,9 @@ def audio(caminho, cenas, total):
         voz[i0:i0 + len(v)] += v[: n - i0]
     # música abaixa quando a Dona fala (ducking) e some no fim
     env = np.convolve(np.abs(voz), np.ones(SR // 5) / (SR // 5), mode="same")
-    duck = 1 - 0.55 * np.clip(env / 0.08, 0, 1)
+    duck = 1 - 0.6 * np.clip(env / 0.08, 0, 1)
     fim = np.clip((total - np.arange(n) / SR) / 1.5, 0, 1)
-    a = voz + 0.16 * musica(n) * duck * fim
+    a = voz + 0.07 * musica_engracada(n) * duck * fim
     for te, tipo in eventos:
         s = efeito(tipo)
         i0 = int(te * SR)
