@@ -35,7 +35,11 @@ def _tela(texto, size, extra=1.0):
 def _fim(img, angulo=0):
     bb = img.getbbox()
     img = img.crop(bb) if bb else img
-    return img.rotate(angulo, resample=Image.BICUBIC, expand=True) if angulo else img
+    if angulo:
+        img = img.rotate(angulo, resample=Image.BICUBIC, expand=True)
+        bb = img.getchannel("A").point(lambda a: 255 if a > 20 else 0).getbbox()
+        img = img.crop(bb) if bb else img
+    return img
 
 
 def _txt(d, xy, t, f, fill, sw=0, sc=None):

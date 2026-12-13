@@ -77,6 +77,22 @@ def burst(cx, cy, n, c1, c2, giro):
     return img
 
 
+def manga_claro(cx, cy, semente):
+    """Fundo de mangá bem claro: creme com linhas de velocidade cinza-claro saindo do centro."""
+    import random
+    img = Image.new("RGBA", (W, H), (252, 250, 244, 255))
+    d = ImageDraw.Draw(img)
+    rnd = random.Random(semente)
+    for i in range(90):
+        a = i / 90 * 2 * math.pi + rnd.uniform(-0.02, 0.02)
+        w = 0.008 + rnd.random() * 0.012
+        r0 = 330 + rnd.random() * 160
+        d.polygon([(cx + math.cos(a - w) * 2600, cy + math.sin(a - w) * 2600),
+                   (cx + math.cos(a) * r0, cy + math.sin(a) * r0),
+                   (cx + math.cos(a + w) * 2600, cy + math.sin(a + w) * 2600)], fill=(214, 212, 206))
+    return img
+
+
 def dona_busto(boca, k):
     im = ep.dona_img(boca).crop((0, 440, 1080, 1700))
     return im.resize((int(im.width * k), int(im.height * k)), Image.LANCZOS)
@@ -109,7 +125,7 @@ def q2(fala):
     ep.cena_rua(rua, com_caminhao=False)
     rua = ep.acabamento(rua)
     logo = lettering_camada("GIBILÂNDIA", 1000, 560, 150, stroke=14, shadow=14, angle=4)
-    city = camada(lambda L: tr.cola(L, tr.recorte("CITY", 90, seed=11, angulo=4), 1420, 690))
+    city = camada(lambda L: tr.cola(L, gc.adesivo("CITY", 90, angle=4), 1420, 690))
     rec = recordatorio_camada(tr.FALAS[1], x=600, y=60, larg=760)
     eventos.extend([(0.2, "pop"), (0.55, "pop")])
 
@@ -156,8 +172,12 @@ def cartao(ficha, nome, cor_nome, c1, c2, frase, extra=None, legenda=None, t_ext
     ext = camada(extra) if extra else None
     chao = camada(lambda L: (ImageDraw.Draw(L).rectangle([0, 1000, W, H], fill=(214, 210, 200)),
                              ImageDraw.Draw(L).line([(0, 1000), (W, 1000)], fill=INK, width=6)))
-    nm = camada(lambda L: tr.cola(L, gt.nome(estilo, nome, 190 if len(nome) < 9 else 150, tema, angulo=4), nome_x, 540))
-    lg = camada(lambda L: tr.cola(L, gt.legenda(legenda, cor_nome, 42, angulo=2), nome_x, 740)) if legenda else None
+    img_nome = gt.nome(estilo, nome, 190 if len(nome) < 9 else 150, tema, angulo=4)
+    nm = camada(lambda L: tr.cola(L, img_nome, nome_x, 540))
+    # legenda colada logo embaixo do nome (sem espaço sobrando)
+    img_leg = gt.legenda(legenda, cor_nome, 42, angulo=2) if legenda else None
+    leg_y = 540 + img_nome.height // 2 + (img_leg.height // 2 - 30 if img_leg else 0)
+    lg = camada(lambda L: tr.cola(L, img_leg, nome_x, leg_y)) if legenda else None
     rec = recordatorio_camada(frase, x=1000, y=60, larg=780)
     eventos.extend([(0.05, "boing"), (0.45, "pop"), (0.75, "pop"), (t_extra, "pop")])
 
@@ -175,7 +195,7 @@ def cartao(ficha, nome, cor_nome, c1, c2, frase, extra=None, legenda=None, t_ext
         cola_desce(img, rec, t - 0.15)
         cola_pop(img, nm, t - 0.45, (nome_x, 540))
         if lg is not None:
-            cola_pop(img, lg, t - 0.75, (nome_x, 740))
+            cola_pop(img, lg, t - 0.75, (nome_x, leg_y))
         if sl is not None:
             cola_pop(img, sl, t - 0.6, (selo[1], selo[2]))
         return img
@@ -189,12 +209,13 @@ def q8(fala):
                              ep.peca(L, lambda m: m.ellipse([1360, 830, 1560, 870], fill=255), (250, 250, 250)),
                              ep.peca(L, lambda m: m.rounded_rectangle([1400, 740, 1520, 850], 30, fill=255), (240, 120, 150)),
                              ep.peca(L, lambda m: m.ellipse([1500, 765, 1560, 825], fill=255), (240, 120, 150))])
-    pra = camada(lambda L: tr.cola(L, tr.recorte("PRA VOCÊ", 70, seed=5, angulo=6), 1640, 690))
+    pra = camada(lambda L: tr.cola(L, gt.nome("onda", "PRA VOCÊ", 66, angulo=4), 1745, 785))
+    fundos_manga = [manga_claro(760, 520, k) for k in range(4)]
     bal = camada(lambda L: ep.balao(L, tr.FALAS[7].upper(), 1450, 230, (1000, 420), larg=600, size=38))
     eventos.extend([(0.25, "pop"), (1.2, "pop")])
 
     def f(t, dur):
-        img = burst(760, 1080, 32, (255, 226, 92), (255, 176, 60), t * 0.10)
+        img = fundos_manga[int(t * 8) % 4].copy()  # linhas de mangá tremendo de leve
         dn = donas[an.boca(fala, t)]
         img.alpha_composite(dn, (760 - dn.width // 2, H - dn.height + 30 + bob(t)))
         img.alpha_composite(mesa)
@@ -204,7 +225,7 @@ def q8(fala):
             d.arc([x - 14, y - 35, x + 14, y + 35], 100, 260, fill=(250, 250, 250), width=6)
         img = ep.acabamento(img)
         cola_pop(img, bal, t - 0.25, (1000, 420))
-        cola_pop(img, pra, t - 1.2, (1640, 690))
+        cola_pop(img, pra, t - 1.2, (1745, 785))
         return img
     return f
 
@@ -237,7 +258,7 @@ def botao_inscrito(size):
 def q9(fala, dur_fala):
     donas = {b: dona_busto(BOCA_DONA[b], 0.62) for b in ("fechada", "meia", "aberta")}
     logo = lettering_camada("GIBILÂNDIA", 1220, 330, 170, stroke=15, shadow=15, angle=4)
-    city = camada(lambda L: tr.cola(L, tr.recorte("CITY", 100, seed=11, angulo=4), 1700, 460))
+    city = camada(lambda L: tr.cola(L, gc.adesivo("CITY", 100, angle=4), 1700, 460))
     botao = gc.botao_inscrever(70)
     inscrito = botao_inscrito(70)
     rec = recordatorio_camada("SE INSCREVE E ATIVA O SININHO!", x=860, y=770, larg=820, size=36)
@@ -288,7 +309,7 @@ def monta():
                           fundo=gf.fundo_orlando()),
         lambda fl: cartao(gp.MARI, "MARI", (60, 70, 160), (196, 214, 250), (170, 192, 244), tr.FALAS[4],
                           extra=tr._gotas_mari, legenda="ANSIOSA (E BEM PAGA)", t_extra=1.0, estilo="onda"),
-        lambda fl: cartao({k: v for k, v in gp.TITO.items() if k != "objeto"}, "TITO", (240, 100, 30), (255, 214, 120), (255, 190, 90), tr.FALAS[5],
+        lambda fl: cartao({k: v for k, v in gp.TITO.items() if k != "objeto"}, "TITO", (240, 100, 30), (228, 212, 250), (206, 184, 244), tr.FALAS[5],
                           legenda="ENTREGADOR E COMEDIANTE", estilo="pow", tema=(240, 100, 30),
                           atras=gf.moto_atras, frente=gf.moto_frente, selo=(gf.adesivo_microfone(150), 1845, 390), nome_x=1560),
         lambda fl: cartao(gp.CLARA, "DRA. CLARA", (40, 160, 150), (190, 236, 228), (160, 220, 212), tr.FALAS[6],

@@ -181,7 +181,7 @@ def q2_rua():
     img = ep.acabamento(img)
     t1 = gc.lettering("GIBILÂNDIA", 150, stroke=14, shadow=14, angle=4)
     cola(img, t1, 1000, 560)
-    cola(img, recorte("CITY", 90, seed=11, angulo=4), 1420, 690)
+    cola(img, gc.adesivo("CITY", 90, angle=4), 1420, 690)
     recordatorio(img, FALAS[1], x=600, y=60, larg=760)
     return img
 
@@ -267,7 +267,7 @@ def q9_inscreva():
     img.alpha_composite(dona, (330 - dona.width // 2, H - dona.height + 20))
     img = ep.acabamento(img)
     cola(img, gc.lettering("GIBILÂNDIA", 170, stroke=15, shadow=15, angle=4), 1220, 330)
-    cola(img, recorte("CITY", 100, seed=11, angulo=4), 1700, 460)
+    cola(img, gc.adesivo("CITY", 100, angle=4), 1700, 460)
     cola(img, gc.botao_inscrever(70), 1180, 620)
     recordatorio(img, "SE INSCREVE E ATIVA O SININHO!", x=860, y=770, larg=820, size=36)
     return img
