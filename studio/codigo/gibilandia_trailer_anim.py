@@ -107,7 +107,7 @@ def q2(fala):
     ep.cena_rua(rua, com_caminhao=False)
     rua = ep.acabamento(rua)
     logo = lettering_camada("GIBILÂNDIA", 1000, 560, 150, stroke=14, shadow=14, angle=4)
-    city = adesivo_camada("CITY", 1420, 680, size=80, branco=16, angle=-6)
+    city = adesivo_camada("CITY", 1420, 680, size=80, branco=16, angle=4)
     rec = recordatorio_camada(tr.FALAS[1], x=600, y=60, larg=760)
     eventos.extend([(0.2, "pop"), (0.55, "pop")])
 
@@ -218,14 +218,13 @@ def botao_inscrito(size):
 def q9(fala, dur_fala):
     donas = {b: dona_busto(BOCA_DONA[b], 0.62) for b in ("fechada", "meia", "aberta")}
     logo = lettering_camada("GIBILÂNDIA", 1220, 330, 170, stroke=15, shadow=15, angle=4)
-    city = adesivo_camada("CITY", 1700, 450, size=92, branco=16, angle=-6)
+    city = adesivo_camada("CITY", 1700, 450, size=92, branco=16, angle=4)
     botao = gc.botao_inscrever(70)
     inscrito = botao_inscrito(70)
-    novo = lettering_camada("NOVO CAPÍTULO TODA SEMANA", 1200, 800, 56, fill=(255, 255, 255), stroke=8, shadow=8, angle=-2)
-    rec = recordatorio_camada("SE INSCREVE E ATIVA O SININHO!", x=1000, y=900, larg=820, size=36)
+    rec = recordatorio_camada("SE INSCREVE E ATIVA O SININHO!", x=860, y=770, larg=820, size=36)
     t_clique1, t_clique2 = 0.9, 1.9  # "se inscreve" e "ativa as notificações"
     eventos.extend([(0.15, "pop"), (0.45, "pop"), (0.5, "pop"), (t_clique1, "clique"), (t_clique2, "clique"),
-                    (t_clique2 + 0.05, "ding"), (dur_fala * 0.7, "pop")])
+                    (t_clique2 + 0.05, "ding")])
 
     def f(t, dur):
         img = burst(960, 540, 36, (116, 184, 236), (150, 206, 246), t * 0.10)
@@ -252,7 +251,6 @@ def q9(fala, dur_fala):
             x = 1900 + (1130 - 1900) * k
             y = 1100 + (700 - 1100) * k
             mao_cursor(img, x, y, aperto)
-        cola_pop(img, novo, t - dur_fala * 0.7, (1200, 800))
         cola_desce(img, rec, t - 0.3)
         return img
     return f
