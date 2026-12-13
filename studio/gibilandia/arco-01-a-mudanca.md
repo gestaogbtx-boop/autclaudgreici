@@ -53,3 +53,12 @@ Ideia da dona (13/12/2026): a Dona Gibi recebe o casal novo e conta a fofoca de 
 - **Fred, o agiota:** ruivo de cabelo enrolado. Fica rondando a rua atrás do Valdemar.
 - **Ideia de encontro (bem mais para frente, por volta do ep. 10, final de temporada; não antecipar):** o agiota que procura o Valdemar é exatamente o tipo de "gente ruim" que a Clara faz sumir...
 - **O rico paga a dívida (ideia da dona, mais para frente, uns episódios depois que ele chega):** o morador novo rico descobre a dívida do Valdemar e paga para ajudar. Sugestão: o Fred pega o dinheiro e mesmo assim quer mais ("e os juros dos juros?"), mostrando que é gente ruim de verdade. Isso prepara o final de temporada (ep. 10), quando a Clara faz o Fred sumir.
+
+## Moradores novos (aprovados pela dona em 13/12/2026, estreiam no churrasco do ep. 3)
+| Morador | Quem é |
+|---|---|
+| **Dona Zuleide e Seu Bené** | Casal de idosos que briga o tempo todo, mas não vive um sem o outro |
+| **Kaique** | Adolescente gamer que mora com a avó e só fala por gíria; a Dona Gibi não entende nada |
+| **Padre Juca** | O padre da paróquia; sabe mais segredos que a Dona Gibi por causa da confissão; rival de fofoca dela |
+| **Leila** | A cabeleireira do bairro; o salão dela é a "central de notícias" concorrente da janela da Dona Gibi |
+| **Richard** | O rico misterioso; vai ao churrasco, mas não se apresenta e ninguém sabe quem ele é |
