@@ -166,8 +166,34 @@ def cabelo_tras(img, cx, cy, s, tipo, cor):
         peca(img, lambda d: d.ellipse([cx - 82 * s, cy - 250 * s, cx + 82 * s, cy - 100 * s], fill=255), cor)
 
 
+def pessoa_sentada(img, cx, chao, s, f, desce=70):
+    """Personagem sentado de frente (no sofá): o colo aparece em cima do assento e as canelas descem
+    até o chão (regra: sentado mostra colo e pernas, nunca afundado). chao = linha dos pés.
+    Poses boas sentado: segura, cintura, camera (as mãos ficam em cima do colo)."""
+    X = lambda x: cx + x * s  # noqa: E731
+    Y = lambda y: chao + y * s  # noqa: E731
+    saia = f.get("baixo") == "saia"
+    perna = f["pele"] if saia else f["calca"]
+    for sx in (-1, 1):  # canelas e sapatos
+        peca(img, lambda d, sx=sx: d.rounded_rectangle([X(sx * 36 - 22), Y(-120), X(sx * 36 + 22), Y(-24)], int(10 * s), fill=255), perna)
+        peca(img, lambda d, sx=sx: d.ellipse([X(sx * 36 - 36), Y(-32), X(sx * 36 + 36), Y(0)], fill=255), f.get("sapato", INK))
+    # o corpo de cima, desenhado em pé numa tela à parte e baixado até o assento
+    L = Image.new("RGBA", img.size)
+    pessoa(L, cx, chao, s, dict(f, sentado=False))
+    corte = int(Y(-236))
+    img.alpha_composite(L.crop((0, 0, img.width, max(1, corte))), (0, int(desce * s)))
+    topo = -236 + desce - 10
+    if saia:  # a saia cobre o colo e termina num joelho de cada lado
+        peca(img, lambda d: d.rounded_rectangle([X(-82), Y(topo), X(82), Y(-118)], int(24 * s), fill=255), f["calca"])
+        return
+    for sx in (-1, 1):  # os dois joelhos, separados, vindo para a frente
+        peca(img, lambda d, sx=sx: d.rounded_rectangle([X(sx * 38 - 36), Y(topo), X(sx * 38 + 36), Y(-108)], int(30 * s), fill=255), f["calca"])
+
+
 def pessoa(img, cx, chao, s, f):
     """Desenha um personagem de corpo inteiro. f é a ficha (cores, roupas, pose)."""
+    if f.get("sentado"):
+        return pessoa_sentada(img, cx, chao, s, f)
     pele = f["pele"]
     roupa = f["camisa"]
     X = lambda x: cx + x * s  # noqa: E731

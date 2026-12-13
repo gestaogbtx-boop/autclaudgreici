@@ -90,7 +90,8 @@ def vaso_pendurado(img, x, y, s, rnd):
 
 # ---------------- casa do Seu Orlando ----------------
 
-def fundo_orlando():
+def fundo_orlando(porta_livre=False):
+    """porta_livre: nada na frente da porta verde (o Orlando entra por ela no Ep. 2)."""
     img = Image.new("RGBA", (W, H), (250, 232, 196, 255))
     d = ImageDraw.Draw(img)
     rnd = random.Random(21)
@@ -119,14 +120,21 @@ def fundo_orlando():
     vaso_pendurado(img, 470, 210, 0.9, rnd)
     vaso_pendurado(img, 1860, 250, 0.9, rnd)
     # canteiro de tijolo ao longo da parede
-    peca(img, lambda m: m.rectangle([-10, 930, W + 10, CHAO], fill=255), (190, 90, 60), ow=5)
+    x_cant = 400 if porta_livre else -10
+    peca(img, lambda m: m.rectangle([x_cant, 930, W + 10, CHAO], fill=255), (190, 90, 60), ow=5)
     for x in range(0, W, 80):
-        d.line([(x, 930), (x, CHAO)], fill=INK, width=3)
+        if x > x_cant:
+            d.line([(x, 930), (x, CHAO)], fill=INK, width=3)
+    if porta_livre:  # degrau e capacho na frente da porta
+        peca(img, lambda m: m.rectangle([90, 975, 370, CHAO], fill=255), (200, 196, 190), ow=5)
+        peca(img, lambda m: m.rectangle([150, 985, 310, CHAO - 4], fill=255), (150, 110, 70), ow=3)
     # muitos vasos no chão (os maiores nas pontas, mais baixinhos embaixo da legenda)
     tipos = ["folhas", "flores", "espada", "cacto", "samambaia", "flores", "folhas", "espada"]
     posicoes = [(40, 1.25), (190, 0.95), (400, 1.1), (520, 0.8), (900, 1.0), (1030, 0.8), (1150, 0.9),
                 (1290, 0.75), (1420, 0.85), (1560, 0.75), (1700, 0.95), (1860, 1.2)]
     for i, (x, sc) in enumerate(posicoes):
+        if porta_livre and x < 400:
+            continue
         vaso(img, x, CHAO, sc, tipos[i % len(tipos)], VASOS[i % len(VASOS)], rnd)
     return img
 

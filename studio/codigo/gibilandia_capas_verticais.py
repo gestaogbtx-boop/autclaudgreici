@@ -106,6 +106,20 @@ def capa_ep(numero, titulo, cor=((248, 196, 214), (255, 224, 234))):
     return montar(cor, "fechada", P)
 
 
+def capa_ep_v2(numero, titulo, cor=((150, 212, 186), (192, 236, 214))):
+    """Modelo do Ep. 2 em diante (dona, 13/12/2026): etiqueta rosa colada em cima do nome e começando
+    no G, fundo que não é amarelo, sem botão."""
+    P = Pecas()
+    nome = cabe(gc.lettering("GIBILÂNDIA", 158, stroke=15, shadow=15, angle=4), 860)
+    y_nome = 600
+    esq = W / 2 - nome.width / 2
+    e = so.etiqueta(numero, titulo)
+    e = cabe(e, W - 30 - esq)
+    P(e, esq + e.width / 2, y_nome - nome.height / 2 - e.height / 2 + 70)
+    nome_e_city(P, nome, ga.city_recortado(84), y_nome, 158)
+    return montar(cor, "fechada", P)
+
+
 def capa_trailer():
     P = Pecas()
     nome = cabe(gc.lettering("GIBILÂNDIA", 168, stroke=15, shadow=15, angle=4), 1000)
@@ -127,7 +141,7 @@ def quadro_horizontal(capa, cor):
     return img.resize((1920, 1080), Image.LANCZOS)
 
 
-CORES = {"ep": ((248, 196, 214), (255, 224, 234)), "trailer": ((70, 150, 230), (120, 190, 250))}
+CORES = {"ep": ((248, 196, 214), (255, 224, 234)), "ep2": ((150, 212, 186), (192, 236, 214)), "trailer": ((70, 150, 230), (120, 190, 250))}
 
 
 if __name__ == "__main__":
@@ -135,7 +149,9 @@ if __name__ == "__main__":
         quadro_horizontal(Image.open(sys.argv[3]), CORES[sys.argv[2]]).convert("RGB").save(sys.argv[4])
         print("ok")
         sys.exit()
-    if sys.argv[1] == "ep":
+    if sys.argv[1] == "ep2":
+        capa_ep_v2(int(sys.argv[2]), sys.argv[3]).convert("RGB").save(sys.argv[4])
+    elif sys.argv[1] == "ep":
         capa_ep(int(sys.argv[2]), sys.argv[3]).convert("RGB").save(sys.argv[4])
     else:
         capa_trailer().convert("RGB").save(sys.argv[2])
