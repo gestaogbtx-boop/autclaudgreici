@@ -22,8 +22,8 @@ import gibilandia_trailer_anim as ta
 W, H = 1080, 1920
 
 
-def burst(cx, cy, n, c1, c2):
-    img = Image.new("RGBA", (W, H), c1)
+def burst(cx, cy, n, c1, c2, tam=(W, H)):
+    img = Image.new("RGBA", tam, c1)
     d = ImageDraw.Draw(img)
     R = 4000
     for k in range(0, n, 2):
@@ -105,7 +105,24 @@ def capa_trailer():
     return img
 
 
+def quadro_horizontal(capa, cor):
+    """Capa vertical no meio de um quadro 1920x1080 (1º segundo do vídeo do Instagram/TikTok),
+    com a MESMA explosão da capa continuando pelos lados (pedido da dona: fundo completo).
+    Monta em escala da capa (3413x1920) para os raios e a retícula baterem, depois reduz."""
+    BW = round(H * 16 / 9)
+    img = ep.acabamento(burst(BW / 2, 1250, 36, *cor, tam=(BW, H)))
+    img.alpha_composite(capa.convert("RGBA"), (BW // 2 - W // 2, 0))
+    return img.resize((1920, 1080), Image.LANCZOS)
+
+
+CORES = {"ep": ((248, 196, 214), (255, 224, 234)), "trailer": ((70, 150, 230), (120, 190, 250))}
+
+
 if __name__ == "__main__":
+    if sys.argv[1] == "quadro":  # quadro ep|trailer capa_vertical.png saida.png
+        quadro_horizontal(Image.open(sys.argv[3]), CORES[sys.argv[2]]).convert("RGB").save(sys.argv[4])
+        print("ok")
+        sys.exit()
     if sys.argv[1] == "ep":
         capa_ep(int(sys.argv[2]), sys.argv[3]).convert("RGB").save(sys.argv[4])
     else:
