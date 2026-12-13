@@ -1,0 +1,425 @@
+"""Trailer fixo do canal Gibilândia City, animado (1920x1080, 24 fps), com a voz da Dona Gibi e música feita por código.
+
+Vozes: studio/gibilandia/trailer/vozes/t1.wav ... t9.wav (gibilandia_trailer_voz.py).
+Cada quadro dura o tempo da sua fala. Entre um quadro e outro, o novo entra deslizando, como virar a página do gibi.
+Uso: python3 gibilandia_trailer_anim.py <saida.mp4>
+"""
+import math
+import os
+import subprocess
+import sys
+import wave
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import numpy as np  # noqa: E402
+from PIL import Image, ImageDraw  # noqa: E402
+import gibilandia_canal as gc  # noqa: E402
+import gibilandia_ep01 as ep  # noqa: E402
+import gibilandia_ep01_anim as an  # noqa: E402
+import gibilandia_personagens as gp  # noqa: E402
+import gibilandia_trailer as tr  # noqa: E402
+from gibilandia_personagens import INK, pessoa  # noqa: E402
+
+W, H, FPS, SR = 1920, 1080, 24, 44100
+an.VOZES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "gibilandia", "trailer", "vozes")
+ANTES, DEPOIS = 0.3, 0.45  # respiro antes e depois de cada fala
+SLIDE = 0.28  # duração da troca de quadro
+BOCA_DONA = {"fechada": "sorriso", "meia": "meia", "aberta": "aberta"}
+
+eventos = []  # (tempo, tipo de som) para a trilha
+
+
+def camada(desenho):
+    L = Image.new("RGBA", (W, H))
+    desenho(L)
+    return L
+
+
+def cola_pop(img, L, t, ancora):
+    an.cola_escalado(img, L, an.pop(t), ancora)
+
+
+def recordatorio_camada(texto, **kw):
+    return camada(lambda L: tr.recordatorio(L, texto, **kw))
+
+
+def cola_desce(img, L, t):
+    """A caixa de narração desce do alto e assenta."""
+    if t <= 0:
+        return
+    dy = int(-260 * (1 - an.ease_out(t / 0.35)))
+    if dy == 0:
+        img.alpha_composite(L)
+    else:
+        tmp = Image.new("RGBA", (W, H))
+        tmp.paste(L, (0, dy))
+        img.alpha_composite(tmp)
+
+
+def adesivo_camada(texto, cx, cy, **kw):
+    return camada(lambda L: tr.cola(L, gc.adesivo(texto, **kw), cx, cy))
+
+
+def lettering_camada(texto, cx, cy, size, **kw):
+    return camada(lambda L: tr.cola(L, gc.lettering(texto, size, **kw), cx, cy))
+
+
+def burst(cx, cy, n, c1, c2, giro):
+    img = Image.new("RGBA", (W, H), c1)
+    d = ImageDraw.Draw(img)
+    R = 4000
+    for k in range(0, n, 2):
+        a0, a1 = 2 * math.pi * k / n + giro, 2 * math.pi * (k + 1) / n + giro
+        d.polygon([(cx, cy), (cx + R * math.cos(a0), cy + R * math.sin(a0)), (cx + R * math.cos(a1), cy + R * math.sin(a1))], fill=c2)
+    return img
+
+
+def dona_busto(boca, k):
+    im = ep.dona_img(boca).crop((0, 440, 1080, 1700))
+    return im.resize((int(im.width * k), int(im.height * k)), Image.LANCZOS)
+
+
+def bob(t, amp=4, f=0.9):
+    return int(round(amp * math.sin(t * 2 * math.pi * f)))
+
+
+# ---------------- quadros ----------------
+
+def q1(fala):
+    fundo, dona, pos, frente = ep.cena1_camadas()
+    donas = {b: ep.dona_janela(BOCA_DONA[b]) for b in ("fechada", "meia", "aberta")}
+    bal = camada(lambda L: ep.balao(L, tr.FALAS[0].upper(), 1640, 250, (1260, 430), larg=420, size=40))
+    eventos.append((0.25, "pop"))
+
+    def f(t, dur):
+        img = fundo.copy()
+        img.alpha_composite(donas[an.boca(fala, t)], (pos[0], pos[1] + bob(t)))
+        img.alpha_composite(frente)
+        img = ep.acabamento(img)
+        cola_pop(img, bal, t - 0.25, (1260, 430))
+        return an.zoom(img, 1 + 0.05 * an.ease_out(t / dur), (1010, 540))
+    return f
+
+
+def q2(fala):
+    rua = Image.new("RGBA", (W, H))
+    ep.cena_rua(rua, com_caminhao=False)
+    rua = ep.acabamento(rua)
+    logo = lettering_camada("GIBILÂNDIA", 1000, 560, 150, stroke=14, shadow=14, angle=4)
+    city = adesivo_camada("CITY", 1420, 680, size=80, branco=16, angle=-6)
+    rec = recordatorio_camada(tr.FALAS[1], x=600, y=60, larg=760)
+    eventos.extend([(0.2, "pop"), (0.55, "pop")])
+
+    def f(t, dur):
+        img = an.zoom(rua, 1.10 - 0.10 * an.ease_out(t / dur), (960, 600)).copy()
+        cola_pop(img, logo, t - 0.2, (1000, 560))
+        cola_pop(img, city, t - 0.55, (1420, 680))
+        cola_desce(img, rec, t - 0.1)
+        return img
+    return f
+
+
+def q3(fala):
+    base = ep.cena2(baloes=False)
+    nome = adesivo_camada("LÉO & BIA", 1000, 150, size=70, cor=(240, 110, 60), branco=14, angle=-5)
+    rec = recordatorio_camada(tr.FALAS[2], x=60, y=50, larg=560, size=36)
+    eventos.append((0.5, "pop"))
+
+    def f(t, dur):
+        img = an.zoom(base, 1 + 0.06 * an.ease_out(t / dur), (1000, 600)).copy()
+        cola_desce(img, rec, t - 0.1)
+        cola_pop(img, nome, t - 0.5, (1000, 150))
+        return img
+    return f
+
+
+def cartao(ficha, nome, cor_nome, c1, c2, frase, extra=None, legenda=None, t_extra=1.0):
+    pers = camada(lambda L: pessoa(L, 620, 1010, 1.32, dict(ficha)))
+    ext = camada(extra) if extra else None
+    chao = camada(lambda L: (ImageDraw.Draw(L).rectangle([0, 1000, W, H], fill=(214, 210, 200)),
+                             ImageDraw.Draw(L).line([(0, 1000), (W, 1000)], fill=INK, width=6)))
+    nm = adesivo_camada(nome, 1400, 520, size=120, cor=cor_nome, branco=18, angle=6)
+    lg = lettering_camada(legenda, 1400, 700, 54, fill=(255, 255, 255), stroke=8, shadow=8, angle=-3) if legenda else None
+    rec = recordatorio_camada(frase, x=1000, y=60, larg=780)
+    eventos.extend([(0.05, "boing"), (0.45, "pop"), (0.75, "pop"), (t_extra, "pop")])
+
+    def f(t, dur):
+        img = burst(620, 1080, 30, c1, c2, t * 0.12)
+        img.alpha_composite(chao)
+        # o morador pula para dentro do quadro, preso pelos pés
+        s = an.pop(t * 1.1 - 0.05)
+        if s > 0.02:
+            amassa = 1 + 0.03 * math.sin(t * 2 * math.pi * 0.8)  # respiração
+            an.cola_escalado(img, pers, s * amassa if s >= 1 else s, (620, 1010))
+        if ext is not None:
+            cola_pop(img, ext, t - t_extra, (620, 500))
+        img = ep.acabamento(img)
+        cola_desce(img, rec, t - 0.15)
+        cola_pop(img, nm, t - 0.45, (1400, 520))
+        if lg is not None:
+            cola_pop(img, lg, t - 0.75, (1400, 700))
+        return img
+    return f
+
+
+def q8(fala):
+    donas = {b: dona_busto(BOCA_DONA[b], 0.80) for b in ("fechada", "meia", "aberta")}
+    mesa = camada(lambda L: [ep.peca(L, lambda m: m.rounded_rectangle([1180, 860, 1900, 920], 20, fill=255), (150, 90, 50)),
+                             ep.peca(L, lambda m: m.rectangle([1500, 920, 1580, H + 20], fill=255), (130, 76, 40)),
+                             ep.peca(L, lambda m: m.ellipse([1360, 830, 1560, 870], fill=255), (250, 250, 250)),
+                             ep.peca(L, lambda m: m.rounded_rectangle([1400, 740, 1520, 850], 30, fill=255), (240, 120, 150)),
+                             ep.peca(L, lambda m: m.ellipse([1500, 765, 1560, 825], fill=255), (240, 120, 150))])
+    pra = adesivo_camada("PRA VOCÊ", 1640, 690, size=60, cor=(220, 50, 90), branco=12, angle=8)
+    bal = camada(lambda L: ep.balao(L, tr.FALAS[7].upper(), 1450, 230, (1000, 420), larg=600, size=38))
+    eventos.extend([(0.25, "pop"), (1.2, "pop")])
+
+    def f(t, dur):
+        img = burst(760, 1080, 32, (255, 226, 92), (255, 176, 60), t * 0.10)
+        dn = donas[an.boca(fala, t)]
+        img.alpha_composite(dn, (760 - dn.width // 2, H - dn.height + 30 + bob(t)))
+        img.alpha_composite(mesa)
+        d = ImageDraw.Draw(img)
+        for j, x in enumerate((1430, 1460, 1490)):  # fumacinha do café subindo
+            y = 700 - ((t * 40 + j * 25) % 60)
+            d.arc([x - 14, y - 35, x + 14, y + 35], 100, 260, fill=(250, 250, 250), width=6)
+        img = ep.acabamento(img)
+        cola_pop(img, bal, t - 0.25, (1000, 420))
+        cola_pop(img, pra, t - 1.2, (1640, 690))
+        return img
+    return f
+
+
+def mao_cursor(img, x, y, apertando):
+    """A luvinha da Dona Gibi faz de cursor e aperta o botão."""
+    s = 1.3 * (0.9 if apertando else 1.0)
+    gp.luvinha(img, x, y, -30, s, (240, 196, 165), dedao=1)
+
+
+def botao_inscrito(size):
+    """Botão depois do clique: cinza, escrito INSCRITO (mesmo formato do INSCREVA-SE)."""
+    from PIL import ImageFont
+    f = ImageFont.truetype(gc.FONT, size)
+    tw = int(f.getlength("INSCREVA-SE"))
+    w, h = tw + 190, size + 64
+    img = Image.new("RGBA", (w + 16, h + 16))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([14, 14, w + 14, h + 14], h // 2, fill=INK)
+    d.rounded_rectangle([0, 0, w, h], h // 2, fill=(120, 120, 130), outline=INK, width=7)
+    bx, by = 72, h / 2
+    d.pieslice([bx - 26, by - 30, bx + 26, by + 22], 180, 360, fill=(255, 255, 255))
+    d.rectangle([bx - 26, by - 4, bx + 26, by + 14], fill=(255, 255, 255))
+    d.rectangle([bx - 33, by + 12, bx + 33, by + 20], fill=(255, 255, 255))
+    d.ellipse([bx - 9, by + 18, bx + 9, by + 34], fill=(255, 255, 255))
+    d.text((122 + tw / 2, h / 2 + 2), "INSCRITO", font=f, fill=(255, 255, 255), anchor="mm")
+    return img.rotate(-2, resample=Image.BICUBIC, expand=True)
+
+
+def q9(fala, dur_fala):
+    donas = {b: dona_busto(BOCA_DONA[b], 0.62) for b in ("fechada", "meia", "aberta")}
+    logo = lettering_camada("GIBILÂNDIA", 1220, 330, 170, stroke=15, shadow=15, angle=4)
+    city = adesivo_camada("CITY", 1700, 450, size=92, branco=16, angle=-6)
+    botao = gc.botao_inscrever(70)
+    inscrito = botao_inscrito(70)
+    novo = lettering_camada("NOVO CAPÍTULO TODA SEMANA", 1200, 800, 56, fill=(255, 255, 255), stroke=8, shadow=8, angle=-2)
+    rec = recordatorio_camada("SE INSCREVE E ATIVA O SININHO!", x=1000, y=900, larg=820, size=36)
+    t_clique1, t_clique2 = 1.4, 2.6  # "se inscreve" e "ativa as notificações"
+    eventos.extend([(0.15, "pop"), (0.45, "pop"), (0.8, "pop"), (t_clique1, "clique"), (t_clique2, "clique"),
+                    (t_clique2 + 0.05, "ding"), (dur_fala * 0.7, "pop")])
+
+    def f(t, dur):
+        img = burst(960, 540, 36, (116, 184, 236), (150, 206, 246), t * 0.10)
+        dn = donas[an.boca(fala, t)]
+        img.alpha_composite(dn, (330 - dn.width // 2, H - dn.height + 20 + bob(t)))
+        img = ep.acabamento(img)
+        cola_pop(img, logo, t - 0.15, (1220, 330))
+        cola_pop(img, city, t - 0.45, (1700, 450))
+        # botão: aparece, depois é apertado duas vezes e fica cinza de "inscrito"
+        s = an.pop(t - 0.8)
+        aperto = any(0 <= t - tc < 0.18 for tc in (t_clique1, t_clique2))
+        b = botao
+        if t >= t_clique1:
+            b = inscrito
+        if s > 0.02:
+            sc = s * (0.92 if aperto else 1.0)
+            bb = b.resize((max(1, int(b.width * sc)), max(1, int(b.height * sc))), Image.BICUBIC)
+            if t >= t_clique2 and t - t_clique2 < 0.8:  # sininho balançando
+                bb = bb.rotate(8 * math.sin((t - t_clique2) * 30) * math.exp(-(t - t_clique2) * 3), resample=Image.BICUBIC, expand=True)
+            tr.cola(img, bb, 1180, 620)
+        # mão-cursor chega até o botão
+        if 0.9 < t < t_clique2 + 0.7:
+            k = an.ease_out((t - 0.9) / 0.45)
+            x = 1900 + (1130 - 1900) * k
+            y = 1100 + (700 - 1100) * k
+            mao_cursor(img, x, y, aperto)
+        cola_pop(img, novo, t - dur_fala * 0.7, (1200, 800))
+        cola_desce(img, rec, t - 0.3)
+        return img
+    return f
+
+
+# ---------------- montagem ----------------
+
+def monta():
+    vozes = [an.le_voz(f"t{k}") for k in range(1, 10)]
+    if any(v is None for v in vozes):
+        raise SystemExit("faltam vozes: rode gibilandia_trailer_voz.py")
+    cenas, t0 = [], 0.0
+    fichas = [
+        lambda fl: cartao(gp.ORLANDO, "SEU ORLANDO", (60, 150, 70), (200, 236, 170), (170, 220, 140), tr.FALAS[3],
+                          extra=tr._fala_rosa, legenda="O VÉIO DAS PLANTAS", t_extra=1.1),
+        lambda fl: cartao(gp.MARI, "MARI", (60, 70, 160), (196, 214, 250), (170, 192, 244), tr.FALAS[4],
+                          extra=tr._gotas_mari, legenda="ANSIOSA (E BEM PAGA)", t_extra=1.0),
+        lambda fl: cartao(gp.TITO, "TITO", (240, 100, 30), (255, 214, 120), (255, 190, 90), tr.FALAS[5],
+                          extra=tr._microfone_tito, legenda="ENTREGADOR E COMEDIANTE", t_extra=2.6),
+        lambda fl: cartao(gp.CLARA, "DRA. CLARA", (40, 160, 150), (190, 236, 228), (160, 220, 212), tr.FALAS[6],
+                          extra=tr._shhh, legenda="SÓ FALA SUSSURRANDO", t_extra=1.4),
+    ]
+    construtores = [q1, q2, q3] + fichas + [q8]
+    for k, v in enumerate(vozes):
+        dur = ANTES + len(v) / SR + DEPOIS
+        if k == 8:
+            dur += 1.6  # o final fica um pouco mais na tela
+        fala = an.envelope(v, ANTES)
+        n_ev = len(eventos)
+        f = q9(fala, len(v) / SR) if k == 8 else construtores[k](fala)
+        for j in range(n_ev, len(eventos)):  # tempos dos sons ficam absolutos
+            eventos[j] = (eventos[j][0] + t0, eventos[j][1])
+        if k:
+            eventos.append((t0, "vush"))
+        cenas.append((t0, dur, f, v))
+        print(f"quadro {k + 1}: {t0:.1f} a {t0 + dur:.1f} s", flush=True)
+        t0 += dur
+    return cenas, t0
+
+
+def quadros(cenas, total):
+    anterior = None
+    for i in range(int(total * FPS)):
+        t = i / FPS
+        k = max(j for j, c in enumerate(cenas) if c[0] <= t + 1e-9)
+        t0, dur, f, _ = cenas[k]
+        img = f(t - t0, dur).convert("RGB")
+        if k and t - t0 < SLIDE and anterior is not None:  # página nova entra pela direita
+            x = int(W * (1 - an.ease_out((t - t0) / SLIDE)))
+            tela = anterior.copy()
+            tela.paste(img, (x, 0))
+            ImageDraw.Draw(tela).line([(x, 0), (x, H)], fill=INK, width=10)
+            img = tela
+        else:
+            anterior = img
+        yield img
+
+
+# ---------------- som ----------------
+
+def pluck(freq, dur, rng):
+    """Corda dedilhada (Karplus-Strong): som de violãozinho."""
+    n = int(dur * SR)
+    p = max(2, int(SR / freq))
+    buf = rng.uniform(-1, 1, p).astype(np.float32)
+    out = np.empty(n, np.float32)
+    for i in range(n):
+        out[i] = buf[i % p]
+        buf[i % p] = 0.996 * 0.5 * (buf[i % p] + buf[(i + 1) % p])
+    return out
+
+
+def musica(n):
+    """Trilha leve e alegre: violãozinho em arpejo e baixo, C - Am - F - G, 112 bpm."""
+    rng = np.random.default_rng(3)
+    a = np.zeros(n + SR * 3, np.float32)
+    bpm = 112
+    beat = 60 / bpm
+    acordes = [(261.6, 329.6, 392.0), (220.0, 261.6, 329.6), (174.6, 220.0, 261.6), (196.0, 246.9, 293.7)]
+    cache = {}
+
+    def nota(fq, dur):
+        chave = (round(fq, 1), dur)
+        if chave not in cache:
+            cache[chave] = pluck(fq, dur, rng)
+        return cache[chave]
+    t, compasso = 0.0, 0
+    while t * SR < n:
+        c = acordes[compasso % 4]
+        ordem = [c[0], c[1], c[2], c[1] * 2, c[2], c[1], c[0] * 2, c[2]]
+        for j, fq in enumerate(ordem):  # colcheias
+            i0 = int((t + j * beat / 2) * SR)
+            s = nota(fq, 0.9)
+            a[i0:i0 + len(s)] += 0.35 * s
+        for j in (0, 2):  # baixo
+            i0 = int((t + j * beat) * SR)
+            s = nota(c[0] / 2, 1.0)
+            a[i0:i0 + len(s)] += 0.55 * s
+        t += 4 * beat
+        compasso += 1
+    a = a[:n]
+    return a / max(1e-3, np.abs(a).max())
+
+
+def efeito(tipo):
+    tt = np.arange(int(0.6 * SR)) / SR
+    if tipo == "pop":
+        s = np.sin(2 * np.pi * (900 - 4000 * tt) * tt) * np.exp(-tt * 40)
+        return 0.22 * s[: int(0.12 * SR)]
+    if tipo == "boing":
+        s = np.sin(2 * np.pi * (220 + 180 * np.sin(tt * 30) * np.exp(-tt * 6)) * tt) * np.exp(-tt * 6)
+        return 0.18 * s[: int(0.45 * SR)]
+    if tipo == "clique":
+        s = np.random.default_rng(1).standard_normal(len(tt)) * np.exp(-tt * 300)
+        return 0.35 * s[: int(0.03 * SR)]
+    if tipo == "ding":
+        s = sum(np.sin(2 * np.pi * fq * tt) * np.exp(-tt * dk) for fq, dk in ((1318.5, 4), (2637, 7), (3951, 10)))
+        return 0.16 * s
+    if tipo == "vush":
+        r = np.random.default_rng(2).standard_normal(int(0.3 * SR))
+        r = np.convolve(r, np.ones(6) / 6, mode="same")
+        return 0.06 * r * np.hanning(len(r))
+    return np.zeros(1)
+
+
+def audio(caminho, cenas, total):
+    n = int(total * SR)
+    voz = np.zeros(n, np.float32)
+    for t0, _, _, v in cenas:
+        i0 = int((t0 + ANTES + 0.08) * SR)
+        v = 0.9 * v / max(1e-3, np.abs(v).max())
+        voz[i0:i0 + len(v)] += v[: n - i0]
+    # música abaixa quando a Dona fala (ducking) e some no fim
+    env = np.convolve(np.abs(voz), np.ones(SR // 5) / (SR // 5), mode="same")
+    duck = 1 - 0.55 * np.clip(env / 0.08, 0, 1)
+    fim = np.clip((total - np.arange(n) / SR) / 1.5, 0, 1)
+    a = voz + 0.16 * musica(n) * duck * fim
+    for te, tipo in eventos:
+        s = efeito(tipo)
+        i0 = int(te * SR)
+        if 0 <= i0 < n:
+            a[i0:i0 + len(s)] += s[: n - i0]
+    a = np.clip(a, -1, 1)
+    with wave.open(caminho, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(SR)
+        w.writeframes((a * 32767).astype(np.int16).tobytes())
+
+
+def main(saida):
+    cenas, total = monta()
+    wav = saida.replace(".mp4", ".wav")
+    audio(wav, cenas, total)
+    print(f"duração {total:.1f} s", flush=True)
+    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
+           "-i", "-", "-i", wav, "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "20", "-preset", "medium",
+           "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", saida]
+    p = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    for k, q in enumerate(quadros(cenas, total)):
+        p.stdin.write(q.tobytes())
+        if k % 120 == 0:
+            print("quadro", k, flush=True)
+    p.stdin.close()
+    p.wait()
+    os.remove(wav)
+    print("ok", saida)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else "trailer.mp4")
