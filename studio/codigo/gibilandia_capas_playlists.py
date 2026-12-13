@@ -22,20 +22,20 @@ def cola(img, peca, cx, cy):
 
 
 def titulo(img, linhas, cx=1390, y0=None, size=None, etiqueta=None, cor_etq=(232, 40, 90)):
-    """GIBILÂNDIA CITY como sempre em cima e, logo embaixo, o nome da playlist dentro do quadro (tarja)."""
+    """Nome da playlist dentro do quadro (tarja) em cima e, logo embaixo, GIBILÂNDIA CITY como sempre."""
     import gibilandia_abertura as ga
     etq = ct.tarja(" ".join(linhas), 175, cor=cor_etq, angulo=4)
     if etq.width > 960:
         k = 960 / etq.width
         etq = etq.resize((int(etq.width * k), int(etq.height * k)), Image.LANCZOS)
-    cola(img, etq, cx, 765)  # o quadro vai por baixo: o CITY fica inteiro por cima dele
+    cola(img, etq, cx, 395)
     nome = gc.lettering("GIBILÂNDIA", 158, stroke=15, shadow=15, angle=4)
-    cola(img, nome, cx, 390)
+    cola(img, nome, cx, 620)
     city = ga.city_recortado(84)
     junta = 24
     x = cx + 230 - sum(p.width - junta for p in city) / 2
     for i, p in enumerate(city):
-        cola(img, p, x + p.width / 2, 520 + (i % 2) * 10)
+        cola(img, p, x + p.width / 2, 750 + (i % 2) * 10)
         x += p.width - junta
 
 
@@ -189,7 +189,7 @@ def standup():
 
     def mic(img):
         cola(img, gf.adesivo_microfone(260, 14), 820, 330)
-    return simples(["STAND-UP"], ((60, 170, 120), (110, 205, 160)),
+    return simples(["GIBIZEIRA"], ((60, 170, 120), (110, 205, 160)),
                    [(480, CH + 60, 1.3, {k: v for k, v in dict(gp.TITO, pose=("acena", "baixo")).items() if k != "objeto"})], extra=mic, size=165, estilo="listras")
 
 
@@ -261,7 +261,7 @@ def moradores():
     return img
 
 
-CAPAS = [("misterios-da-gibilandia", misterios_gib), ("gibizeira", gibizeira), ("moradores", moradores), ("fofocas", fofocas_gen), ("stand-up", standup), ("misterios", misterios),
+CAPAS = [("misterios-da-gibilandia", misterios_gib), ("moradores", moradores), ("fofocas", fofocas_gen), ("gibizeira", standup), ("misterios", misterios),
          ("amores", amores), ("confusoes", confusoes), ("novos-moradores", chegadas), ("sussurros", sussurros)]
 
 
