@@ -51,11 +51,16 @@ FALAS = {f[0]: f for f in vz.falas()}  # n -> (n, cena, quem, texto_tela, texto_
 _VOZ = {}
 
 
+FALA_INSCREVA = 90  # a Dona pedindo inscrição na tela final (a mesma gravação do trailer, sem o "seja bem-vindo")
+CAM_INSCREVA = os.path.join(os.path.dirname(vz.FALAS_DIR), "inscreva.wav")
+
+
 def voz(n):
     """Fala n já acelerada e em 44,1 kHz (float32)."""
     if n not in _VOZ:
-        cam = os.path.join(vz.FALAS_DIR, f"f{n:02d}.wav")
-        r = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", cam, "-filter:a", f"atempo={VEL_VOZ}" if FALAS[n][2] != "pipoca" else "anull",
+        cam = CAM_INSCREVA if n == FALA_INSCREVA else os.path.join(vz.FALAS_DIR, f"f{n:02d}.wav")
+        quem = "dona" if n == FALA_INSCREVA else FALAS[n][2]
+        r = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", cam, "-filter:a", f"atempo={VEL_VOZ}" if quem != "pipoca" else "anull",
                             "-ar", str(SR), "-ac", "1", "-f", "f32le", "-"], capture_output=True, check=True)
         x = np.frombuffer(r.stdout, np.float32).copy()
         on = np.flatnonzero(np.abs(x) > 0.02 * max(1e-3, np.abs(x).max()))
@@ -913,7 +918,9 @@ def episodio():
     P.append(p)
 
     # ===== TELA FINAL =====
-    P.append(PlanoFuncao(tela_final(), 6.0, sons=[(0.15, "vush"), (T_CLAQUE, "claquete"), (1.4, "pop"), (2.6, "clique"), (3.6, "clique"), (3.65, "ding")], musica=1.4))
+    P.append(PlanoFuncao(tela_final(), T_VOZ_FIM + dur(FALA_INSCREVA) + 1.2,
+                         sons=[(0.15, "vush"), (T_CLAQUE, "claquete"), (1.4, "pop"), (T_VOZ_FIM, ("voz_solta", FALA_INSCREVA)),
+                               (T_CLIQUE1, "clique"), (T_CLIQUE2, "clique"), (T_CLIQUE2 + 0.05, "ding")], musica=1.4))
     return P
 
 
@@ -944,11 +951,14 @@ def cartao_morador(quem):
 
 
 T_CLAQUE = 1.0  # hora em que a claquete bate
+T_VOZ_FIM = 1.5  # a Dona começa a pedir inscrição
+T_CLIQUE1 = T_VOZ_FIM + 0.75  # clica no "se inscreve"
+T_CLIQUE2 = T_VOZ_FIM + 2.05  # clica no sino no "notificações"
 
 
 def tela_final():
     """Tela final: a claquete (escolha da dona) entra aberta e bate; depois o botão de inscrever."""
-    donas = {b: ta.dona_busto(BOCA_DONA[b], 0.62, janela=False) for b in ("fechada",)}
+    donas = {b: ta.dona_busto(BOCA_DONA[b], 0.62, janela=False) for b in ("fechada", "meia", "aberta")}
     corpo, bat, (hx, hy) = tto.claquete_partes(2, w=900)
     CX = 1110  # bloco mais para o meio, porque a Dona fica no canto esquerdo
     x0, y0 = CX - corpo.width // 2, 235  # canto do corpo na tela (o batedor fica acima dele)
@@ -958,7 +968,7 @@ def tela_final():
     rots = {}
     botao = gc.botao_inscrever(70)
     inscrito = ta.botao_inscrito(70)
-    t1, t2 = 2.6, 3.6
+    t1, t2 = T_CLIQUE1, T_CLIQUE2
 
     def angulo(t):
         if t < T_CLAQUE - 0.14:
@@ -969,7 +979,7 @@ def tela_final():
 
     def f(t, d):
         img = ta.burst(960, 540, 36, (116, 184, 236), (150, 206, 246), t * 0.10)
-        dn = donas["fechada"]
+        dn = donas[boca_de(FALA_INSCREVA, t - T_VOZ_FIM) if t >= T_VOZ_FIM else "fechada"]
         img.alpha_composite(dn, (330 - dn.width // 2, H - dn.height + 20))
         img = ep.acabamento(img)
         s = an.pop(t - 0.15)
@@ -994,8 +1004,8 @@ def tela_final():
             if t2 <= t < t2 + 0.8:
                 bb = bb.rotate(8 * math.sin((t - t2) * 30) * math.exp(-(t - t2) * 3), resample=Image.BICUBIC, expand=True)
             tr.cola(img, bb, CX, 950)
-        if 1.8 < t < t2 + 0.6:
-            k = ease((t - 1.8) / 0.6)
+        if 1.5 < t < t2 + 0.6:
+            k = ease((t - 1.5) / (t1 - 0.1 - 1.5))
             ta.mao_cursor(img, 1900 + (1060 - 1900) * k, 1100 + (1020 - 1100) * k, aperto)
         return img
     return f
@@ -1043,8 +1053,9 @@ def audio(caminho, lt, total):
             if isinstance(tipo, tuple):  # voz
                 v = voz(tipo[1])
                 voz_[i:i + len(v)] += v[: n - i]
-                s = efeito("pop") * 0.5
-                sfx[i:i + len(s)] += s[: n - i]
+                if tipo[0] == "voz":  # "voz_solta" entra sem o pop do balão
+                    s = efeito("pop") * 0.5
+                    sfx[i:i + len(s)] += s[: n - i]
             else:
                 s = efeito(tipo)
                 sfx[i:i + len(s)] += s[: n - i]
