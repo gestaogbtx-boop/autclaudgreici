@@ -38,8 +38,9 @@ Rascunho para aprovação da dona, 13/12/2026.
 **LÉO:** Ele aceitou, né?
 
 **CENA 2B. Janela da Dona Gibi.**
-**DONA GIBI:** Psiu! Léo! Vem cá.
-*O Léo atravessa a rua com o Pipoca.*
+*O Léo atravessa a rua com o Pipoca e para embaixo da janela.*
+**LÉO:** Dona Gibi! Oi, a senhora tá aí? Tudo bem?
+**DONA GIBI:** Tudo, e contigo, Léo?
 **DONA GIBI:** Não liga pro Orlando. Ele chora pela Lurdes desde o dia que plantou.
 **LÉO:** Dona Gibi... e o Seu Valdemar? A senhora ficou de contar.
 **DONA GIBI:** *(olha para um lado, para o outro, e chega perto)* O Valdemar...
@@ -48,7 +49,7 @@ Rascunho para aprovação da dona, 13/12/2026.
 
 *🔎 FRED 1: bem nessa hora, no canto de cima da tela, uma cabeça ruiva de cabelo enrolado aparece de ponta-cabeça, pendurada no telhado da Dona Gibi, ouvindo. Some num piscar.*
 
-**DONA GIBI:** Hoje à noite, na sua casa. Leva a Bia. E eu levo o bolo.
+**DONA GIBI:** Já marquei com a Bia, hein? Hoje à noite, na sua casa. Uma fofoca quentinha!
 
 ✂️ **SHORT 1: "Trinta anos, Lurdes!"**
 

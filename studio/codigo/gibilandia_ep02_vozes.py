@@ -201,8 +201,8 @@ def roteiro_som():
     add(("pausa", 0.5))
     add(fala("Ele aceitou, né?"))
     add(("pausa", 0.9))
-    add(fala("Psiu! Léo! Vem cá"))
-    add(("pausa", 0.5))
+    add(fala("Dona Gibi! Oi, a senhora"))
+    add(fala("Tudo, e contigo, Léo?"))
     add(fala("Não liga pro Orlando"))
     add(fala("Dona Gibi... e o Seu Valdemar"))
     add(fala("O Valdemar..."))
@@ -210,7 +210,7 @@ def roteiro_som():
     add(fala("Não. Aqui não"))
     add("vush")  # o Fred aparece de ponta-cabeça e some
     add(("pausa", 0.3))
-    add(fala("Hoje à noite, na sua casa"))
+    add(fala("Já marquei com a Bia"))
     add(("pausa", 1.0))
     # PARTE 2
     add(fala("E então, Dona Gibi?"))
