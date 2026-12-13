@@ -199,7 +199,7 @@ def abertura(numero, titulo, selo=None, pos_selo=None, modelo=None):
     pano = panorama(W + int(vel * DUR) + 200)
     letras = "GIBILÂNDIA"
     pecas_l = [gc.lettering(c, 170, stroke=15, shadow=15, angle=0) for c in letras]
-    junta = 62
+    junta = 100  # letras mais juntinhas (pedido da dona)
     x0 = 960 - sum(pl.width - junta for pl in pecas_l) / 2
     pos_l = []
     for pl in pecas_l:
@@ -246,10 +246,10 @@ def abertura(numero, titulo, selo=None, pos_selo=None, modelo=None):
         cola_pop(img, selo, t - T_SELO, pos_selo[0] + tremor, pos_selo[1])
         for i, pl in enumerate(pecas_l):
             cola_pop(img, pl, t - tempos[i], *pos_l[i])
-        x = 1440 - sum(pl.width - 4 for pl in city) / 2
+        x = 1440 - sum(pl.width - 30 for pl in city) / 2
         for k, pl in enumerate(city):
             cola_pop(img, pl, t - T_CITY - 0.12 * k, x + pl.width / 2, 560 + (k % 2) * 16)
-            x += pl.width - 4
+            x += pl.width - 30
         return img
     return f, DUR
 
