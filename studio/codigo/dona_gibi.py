@@ -28,21 +28,22 @@ def T(*xy):
 def piece(img, fn, col, sh=S):
     rp.piece(img, fn, col, shadow=sh)
 
-def dona_gibi():
+def dona_gibi(fundo=True):
     img = Image.new("RGBA", (W, H))
-    # parede da casa e tijolinhos aparentes
-    piece(img, lambda d: d.rectangle([0, 0, W, H], fill=255), (250, 214, 140), None)
-    for x, y in [(60, 120), (930, 300), (80, 900), (960, 1050), (40, 1500), (990, 1700)]:
-        piece(img, lambda d, x=x, y=y: d.rounded_rectangle([x - 45, y + OY - 18, x + 45, y + OY + 18], 6, fill=255), (226, 168, 110), SM)
-    # janela: interior escuro, cortinas de renda, moldura branca
-    piece(img, lambda d: d.rectangle(P(150, -40, 930, 1500), fill=255), (92, 74, 104), None)
-    piece(img, lambda d: d.rectangle(P(130, -60, 950, -20), fill=255), (250, 248, 240))
-    piece(img, lambda d: d.polygon(P(150, -20, 330, -20, 250, 500, 150, 560), fill=255), (246, 176, 196))
-    piece(img, lambda d: d.polygon(P(930, -20, 750, -20, 830, 500, 930, 560), fill=255), (246, 176, 196))
-    for x0, s in ((150, 1), (930, -1)):
-        piece(img, lambda d, x0=x0, s=s: [d.ellipse([x0 + s * 40 - 14, y + OY - 14, x0 + s * 40 + 14, y + OY + 14], fill=255) for y in range(20, 480, 70)], (252, 226, 234), None)
-    piece(img, lambda d: d.rectangle(P(110, -60, 150, 1500), fill=255), (250, 248, 240))
-    piece(img, lambda d: d.rectangle(P(930, -60, 970, 1500), fill=255), (250, 248, 240))
+    if fundo:
+        # parede da casa e tijolinhos aparentes
+        piece(img, lambda d: d.rectangle([0, 0, W, H], fill=255), (250, 214, 140), None)
+        for x, y in [(60, 120), (930, 300), (80, 900), (960, 1050), (40, 1500), (990, 1700)]:
+            piece(img, lambda d, x=x, y=y: d.rounded_rectangle([x - 45, y + OY - 18, x + 45, y + OY + 18], 6, fill=255), (226, 168, 110), SM)
+        # janela: interior escuro, cortinas de renda, moldura branca
+        piece(img, lambda d: d.rectangle(P(150, -40, 930, 1500), fill=255), (92, 74, 104), None)
+        piece(img, lambda d: d.rectangle(P(130, -60, 950, -20), fill=255), (250, 248, 240))
+        piece(img, lambda d: d.polygon(P(150, -20, 330, -20, 250, 500, 150, 560), fill=255), (246, 176, 196))
+        piece(img, lambda d: d.polygon(P(930, -20, 750, -20, 830, 500, 930, 560), fill=255), (246, 176, 196))
+        for x0, s in ((150, 1), (930, -1)):
+            piece(img, lambda d, x0=x0, s=s: [d.ellipse([x0 + s * 40 - 14, y + OY - 14, x0 + s * 40 + 14, y + OY + 14], fill=255) for y in range(20, 480, 70)], (252, 226, 234), None)
+        piece(img, lambda d: d.rectangle(P(110, -60, 150, 1500), fill=255), (250, 248, 240))
+        piece(img, lambda d: d.rectangle(P(930, -60, 970, 1500), fill=255), (250, 248, 240))
 
     # corpo: vestido florido
     piece(img, lambda d: d.rounded_rectangle(P(290, 560, 790, 1300), 120, fill=255), (64, 168, 168))
