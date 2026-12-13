@@ -39,55 +39,69 @@ def cabe(p, larg):
     return p.resize((int(p.width * k), int(p.height * k)), Image.LANCZOS)
 
 
-def nome_e_city(img, cola, y_nome, tam=158, city_tam=84):
-    nome = cabe(gc.lettering("GIBILÂNDIA", tam, stroke=15, shadow=15, angle=4), 1000)
+def nome_e_city(cola, nome, city, y_nome, tam):
     cola(nome, W / 2, y_nome)
-    city = ga.city_recortado(city_tam)
     junta = 24
     x = W / 2 + 180 - sum(p.width - junta for p in city) / 2  # embaixo do fim do nome, como na horizontal
-    yc = y_nome + nome.height / 2 + 20
+    yc = y_nome + 0.68 * tam  # colado no nome (pedido da dona: mais perto)
     for i, p in enumerate(city):
         cola(p, x + p.width / 2, yc + (i % 2) * 10)
         x += p.width - junta
-    return yc + 60
+    return yc + city[0].height / 2
 
 
-def dona_embaixo(img, boca, k=1.0):
+def fundo_com_dona(cor, boca, topo_livre):
+    """Explosão e Dona Gibi embaixo, do tamanho que cabe entre o texto e o pé da capa:
+    o alto dos bobes fica sempre abaixo do texto (nada em cima dos bobes)."""
+    img = burst(W / 2, 1250, 36, *cor)
+    k = min(1.0, (H + 40 - topo_livre - 30) / 1260)
     dn = ta.dona_busto(boca, k, janela=False)
-    img.alpha_composite(dn, (W // 2 - dn.width // 2, H - dn.height + 40))
+    y = max(H - dn.height + 40, int(topo_livre) + 30)
+    img.alpha_composite(dn, (W // 2 - dn.width // 2, y))
+    return ep.acabamento(img)
 
 
-def capa_ep(numero, titulo, cor=((248, 196, 214), (255, 224, 234))):
-    img = burst(W / 2, 1250, 36, *cor)  # rosa claro, igual à horizontal aprovada
-    dona_embaixo(img, "fechada", 0.9)
-    img = ep.acabamento(img)
-
-    def cola(p, cx, cy):
+def montar(cor, boca, pecas):
+    """pecas: lista de (imagem, cx, cy) do texto; a Dona fica abaixo da última."""
+    fundo = max(cy + p.height / 2 for p, cx, cy in pecas)
+    img = fundo_com_dona(cor, boca, fundo)
+    for p, cx, cy in pecas:
         img.alpha_composite(p, (int(cx - p.width / 2), int(cy - p.height / 2)))
-
-    placa = cabe(so.placa_rua(numero, titulo), 900)
-    k = min(1.45, 900 / placa.width)
-    placa = placa.resize((int(placa.width * k), int(placa.height * k)), Image.LANCZOS)
-    cola(placa, W / 2, 330)
-    fim = nome_e_city(img, cola, 330 + placa.height / 2 + 130)
-    cola(gc.botao_inscrever(48), W / 2 + 190, fim + 70)
     return img
 
 
+class Pecas(list):
+    def __call__(self, p, cx, cy):
+        self.append((p, cx, cy))
+
+
+def capa_ep(numero, titulo, cor=((248, 196, 214), (255, 224, 234))):
+    P = Pecas()
+    placa = so.placa_rua(numero, titulo)
+    k = min(1.45, 900 / placa.width)
+    placa = placa.resize((int(placa.width * k), int(placa.height * k)), Image.LANCZOS)
+    P(placa, W / 2, 300)
+    nome = cabe(gc.lettering("GIBILÂNDIA", 158, stroke=15, shadow=15, angle=4), 1000)
+    y_nome = 300 + placa.height / 2 + nome.height / 2 - 110  # placa colada no nome
+    fim = nome_e_city(P, nome, ga.city_recortado(84), y_nome, 158)
+    botao = gc.botao_inscrever(48)
+    P(botao, W / 2 + 190, fim + botao.height / 2 + 10)
+    return montar(cor, "fechada", P)
+
+
 def capa_trailer():
-    img = burst(W / 2, 1250, 36, (70, 150, 230), (120, 190, 250))  # explosão azul, igual à horizontal
-    dona_embaixo(img, "sorriso", 0.9)
-    img = ep.acabamento(img)
-
-    def cola(p, cx, cy):
-        img.alpha_composite(p, (int(cx - p.width / 2), int(cy - p.height / 2)))
-
+    P = Pecas()
+    nome = cabe(gc.lettering("GIBILÂNDIA", 168, stroke=15, shadow=15, angle=4), 1000)
+    y_nome = 400
     tj = ct.tarja("NOVELA EM DESENHO!", 62, angulo=4)
-    cola(tj, W / 2 - 60, 300)
-    fim = nome_e_city(img, cola, 300 + tj.height / 2 + 90, tam=168, city_tam=98)
+    # etiqueta em cima do começo do nome, encostada nele (como na horizontal)
+    P(tj, W / 2 - nome.width / 2 + 60 + tj.width / 2, y_nome - nome.height / 2 - tj.height / 2 + 115)
+    fim = nome_e_city(P, nome, ga.city_recortado(98), y_nome, 168)
     botao = gc.botao_inscrever(80)
-    cola(botao, W / 2, fim + 110)
-    ta.mao_cursor(img, W / 2 + botao.width / 2 - 40, fim + 190, False)
+    yb = fim + botao.height / 2 + 10
+    P(botao, W / 2, yb)
+    img = montar(((70, 150, 230), (120, 190, 250)), "sorriso", P)
+    ta.mao_cursor(img, W / 2 + botao.width / 2 - 40, yb + 80, False)
     return img
 
 
