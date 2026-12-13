@@ -167,8 +167,10 @@ def caminhao(img, x, larg_bau=760, caixas=True, giro=0.0, dy=0):
             d.line([(wx, cy), (wx + 40 * math.cos(a), cy + 40 * math.sin(a))], fill=(90, 90, 100), width=7)
         d.ellipse([wx - 10, cy - 10, wx + 10, cy + 10], fill=(90, 90, 100))
     if caixas:
-        # caixas empilhadas no chão, apoiadas na calçada como os pés dos personagens
-        chao = CHAO + 14
+        # caixas empilhadas na calçada, NA FRENTE do caminhão: a base fica mais embaixo que a das
+        # rodas (que estão mais para trás), senão parece que as caixas flutuam
+        chao = CHAO + 38
+        d.ellipse([x - 30, chao - 12, x + 330, chao + 8], fill=(150, 146, 138))  # sombra no chão
         for bx, by in ((x - 10, chao - 140), (x + 150, chao - 140), (x + 70, chao - 280)):
             d.rectangle([bx, by, bx + 150, by + 140], fill=(206, 160, 100), outline=INK, width=6)
             d.line([(bx + 75, by), (bx + 75, by + 140)], fill=(160, 120, 70), width=10)
