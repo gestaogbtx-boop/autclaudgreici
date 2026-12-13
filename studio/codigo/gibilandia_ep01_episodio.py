@@ -23,6 +23,7 @@ from multiprocessing import Process
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np  # noqa: E402
 from PIL import Image, ImageDraw, ImageFont  # noqa: E402
+import gibilandia_abertura as ga  # noqa: E402
 import gibilandia_canal as gc  # noqa: E402
 import gibilandia_ep01 as ep  # noqa: E402
 import gibilandia_ep01_anim as an  # noqa: E402
@@ -499,137 +500,11 @@ def plano_bau(n):
 
 # ---------------- abertura ----------------
 
-def panorama(larg):
-    """Faixa longa da cidade para a câmera passar: prédios e casinhas coloridas, calçada e asfalto."""
-    img = Image.new("RGBA", (larg, H))
-    d = ImageDraw.Draw(img)
-    for y in range(H):
-        t = y / H
-        d.line([(0, y), (larg, y)], fill=(int(88 + 60 * t), int(172 + 34 * t), int(236 + 10 * t)))
-    rng = np.random.default_rng(12)
-    cores = [(170, 140, 220), (240, 150, 190), (120, 196, 140), (250, 204, 70), (120, 180, 230), (250, 160, 90), (240, 110, 110)]
-    x, k = -40, 0
-    while x < larg:
-        lg = int(rng.integers(300, 440))
-        cor = cores[k % len(cores)]
-        if k % 3 == 2:  # casinha com porta e janela
-            d.rectangle([x, 430, x + lg, ep.CHAO], fill=cor, outline=INK, width=8)
-            d.polygon([(x - 20, 440), (x + lg / 2, 330), (x + lg + 20, 440)], fill=(200, 90, 70), outline=INK)
-            d.line([(x - 20, 440), (x + lg / 2, 330), (x + lg + 20, 440)], fill=INK, width=7)
-            cx = x + lg * 0.68
-            d.rectangle([cx - 80, ep.CHAO - 360, cx + 80, ep.CHAO], fill=(150, 90, 50), outline=INK, width=6)
-            d.rectangle([x + 40, 520, x + 150, 640], fill=(150, 205, 235), outline=INK, width=6)
-        else:
-            ep.predio(d, x, lg, cor, topo=int(rng.integers(380, 520)))
-        x += lg + int(rng.integers(0, 30))
-        k += 1
-    chao = ep.CHAO
-    d.rectangle([0, chao, larg, chao + 40], fill=(214, 210, 200), outline=INK, width=5)
-    for xx in range(0, larg, 320):
-        d.line([(xx, chao), (xx, chao + 40)], fill=INK, width=3)
-    d.rectangle([0, chao + 40, larg, H], fill=(80, 82, 96), outline=INK, width=5)
-    for xx in range(30, larg, 260):
-        d.rectangle([xx, H - 50, xx + 140, H - 38], fill=(255, 220, 90))
-    return img
-
-
-def carro_dona(giro=0.0):
-    """Carrinho vermelho com a Dona Gibi na janela, de binóculo nos olhos. Devolve (imagem, ponto das rodas no chão)."""
-    L = Image.new("RGBA", (900, 640))
-    base = 600
-    # vidro da cabine
-    peca(L, lambda m: m.chord([150, 10, 760, 650], 180, 360, fill=255), (170, 214, 240), ow=8)
-    # a Dona: cabeça e ombro aparecendo na janela
-    k = 0.45
-    cab = ep.dona_img("sorriso").crop((300, 440, 820, 1300))
-    cab = cab.resize((int(cab.width * k), int(cab.height * k)), Image.LANCZOS)
-    hx, hy = 355, 40
-    L.alpha_composite(cab, (hx, hy))
-    # binóculo: dois canos pretos na frente dos olhos (olhos em (190, 480) e (324, 480) no recorte)
-    d = ImageDraw.Draw(L)
-    for ex in (190, 324):
-        cx, cy = hx + ex * k, hy + 480 * k
-        d.ellipse([cx - 29, cy - 29, cx + 29, cy + 29], fill=(40, 40, 48), outline=INK, width=5)
-        d.ellipse([cx - 18, cy - 18, cx + 18, cy + 18], fill=(110, 170, 220), outline=(20, 20, 26), width=4)
-        d.ellipse([cx - 10, cy - 12, cx - 1, cy - 3], fill=(240, 250, 255))
-    # mãozinha de luvinha segurando o binóculo
-    peca(L, lambda m: m.ellipse([hx + 200 * k, hy + 480 * k + 20, hx + 200 * k + 70, hy + 480 * k + 80], fill=255), (240, 196, 165), ow=5)
-    # coluna da porta e moldura por cima
-    d = ImageDraw.Draw(L)
-    d.chord([150, 10, 760, 650], 180, 360, outline=INK, width=8)
-    d.rectangle([292, 110, 306, 360], fill=INK)
-    # lataria
-    peca(L, lambda m: m.rounded_rectangle([20, 330, 880, 560], 90, fill=255), (232, 70, 70), ow=8)
-    d = ImageDraw.Draw(L)
-    d.line([(300, 360), (300, 540)], fill=INK, width=5)
-    d.rounded_rectangle([330, 400, 380, 416], 6, fill=(250, 240, 230), outline=INK, width=3)
-    d.ellipse([835, 400, 875, 440], fill=(255, 230, 120), outline=INK, width=4)  # farol
-    d.rectangle([20, 470, 880, 500], fill=(250, 248, 240), outline=INK, width=4)  # friso
-    for wx in (210, 700):
-        cy = base - 70
-        d.ellipse([wx - 85, base - 155, wx + 85, base + 15], fill=INK)
-        d.ellipse([wx - 40, cy - 40, wx + 40, cy + 40], fill=(200, 200, 210), outline=(60, 60, 70), width=4)
-        for j in range(3):
-            a = giro + j * 2 * math.pi / 3
-            d.line([(wx, cy), (wx + 34 * math.cos(a), cy + 34 * math.sin(a))], fill=(90, 90, 100), width=6)
-    L = L.resize((int(L.width * 0.72), int(L.height * 0.72)), Image.LANCZOS)
-    return L, (int(450 * 0.72), int((base + 15) * 0.72))
-
-
 def abertura():
-    """Abertura (8,5 s): a cidade passa, o carrinho da Dona Gibi atravessa espiando de binóculo e, por onde
-    ela passa, as letras de GIBILÂNDIA vão aparecendo. Depois o CITY e o nome do episódio."""
-    D = 8.5
-    vel = 230  # px/s da cidade passando
-    pano = panorama(W + int(vel * D) + 200)
-    letras = "GIBILÂNDIA"
-    pecas_l = [gc.lettering(c, 170, stroke=15, shadow=15, angle=0) for c in letras]
-    junta = 62  # as letras se encostam, como uma palavra só
-    larg_total = sum(pl.width - junta for pl in pecas_l)
-    x0 = 960 - larg_total / 2
-    pos_l = []
-    for i, pl in enumerate(pecas_l):
-        cx = x0 + pl.width / 2
-        pos_l.append((cx, 215 - (cx - 960) * 0.07))  # palavra subindo um pouquinho para a direita
-        x0 += pl.width - junta
-    city = gc.adesivo("CITY", 100, angle=4)
-    epi = tr.etiqueta("EPISÓDIO 1: A CASA 12", 46, angulo=-2)
-    carros = {}
-
-    def x_carro(t):  # posição do meio do carro na tela
-        if t < 1.6:
-            return -500 + (520 + 500) * ease(t / 1.6)
-        if t < 6.2:
-            return 520 + (1300 - 520) * (t - 1.6) / 4.6
-        return 1300 + 1300 * ((t - 6.2) / 1.6) ** 2
-
-    def t_letra(i):  # a letra aparece quando o carro passa por ela
-        cx = pos_l[i][0]
-        for k in range(0, int(D * 48)):
-            tt = k / 48
-            if x_carro(tt) >= cx:
-                return tt
-        return D
-
-    tempos = [t_letra(i) for i in range(len(letras))]
-
-    def f(t, d):
-        off = int(vel * t)
-        img = pano.crop((off, 0, off + W, H))
-        g = round(-(off + x_carro(t)) / 85, 1)
-        if g not in carros:
-            carros[g] = carro_dona(g)
-        car, (ax, ay) = carros[g]
-        quica = int(round(4 * math.sin(t * 2 * math.pi * 3)))
-        img.alpha_composite(car, (int(x_carro(t) - ax), int(ep.CHAO + 140 - ay + quica)))
-        img = ep.acabamento(img)
-        for i, pl in enumerate(pecas_l):
-            cola_pop(img, pl, t - tempos[i], *pos_l[i])
-        cola_pop(img, city, t - max(tempos) - 0.45, 1480, 340)
-        cola_pop(img, epi, t - max(tempos) - 0.9, 960, 470)
-        return img
-    sons = [(0.0, "carro")] + [(ti, f"xilo{i}") for i, ti in enumerate(tempos)] + [(max(tempos) + 0.45, "pop"), (max(tempos) + 0.9, "pop")]
-    return PlanoFuncao(f, D, sons=sons, musica=1.3)
+    """Abertura fixa do canal (gibilandia_abertura.py), com o selo deste episódio e a vinheta musical.
+    A trilha do episódio fica muda enquanto a vinheta toca."""
+    f, d = ga.abertura(1, "A casa 12")
+    return PlanoFuncao(f, d, sons=[(0.0, "vinheta")], musica=0.0)
 
 
 def fundo_jardim_crash():
@@ -710,6 +585,8 @@ def efeito(tipo):
             m = t >= t0
             s[m] += 0.25 * np.sin(2 * np.pi * f * (t[m] - t0)) * np.exp(-(t[m] - t0) * 25)
         return (0.45 * s).astype(np.float32)
+    if tipo == "vinheta":
+        return ga.vinheta()
     if tipo.startswith("xilo"):  # nota de xilofone subindo, uma por letra do nome
         m = [72, 74, 76, 77, 79, 81, 83, 84, 86, 88][int(tipo[4:]) % 10]
         t = np.arange(int(0.4 * SR)) / SR
