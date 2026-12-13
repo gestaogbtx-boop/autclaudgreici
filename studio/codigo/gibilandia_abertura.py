@@ -154,7 +154,7 @@ def carro_dona(giro=0.0):
     ey = hy + 480 * k
     for ex, sx in ((190, -1), (324, 1)):
         cx = hx + ex * k + sx * 46
-        peca(L, lambda m, cx=cx, sx=sx: m.polygon([(cx - sx * 6 - 22, 345), (cx + sx * 30 - 22, 345), (cx + 14, ey + 30), (cx - 16, ey + 30)], fill=255), (64, 168, 168), ow=5)
+        peca(L, lambda m, cx=cx, sx=sx: m.polygon([(cx - sx * 10 - 18, 345), (cx - sx * 10 + 18, 345), (cx + 15, ey + 30), (cx - 15, ey + 30)], fill=255), (64, 168, 168), ow=5)
         peca(L, lambda m, cx=cx: m.ellipse([cx - 19, ey - 6, cx + 19, ey + 36], fill=255), (240, 196, 165), ow=5)
     d = ImageDraw.Draw(L)
     d.chord([150, 10, 760, 650], 180, 360, outline=INK, width=8)

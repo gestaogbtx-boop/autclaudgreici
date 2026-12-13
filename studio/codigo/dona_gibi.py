@@ -46,15 +46,17 @@ def dona_gibi(fundo=True, boca="sorriso", janela=True, olhar=1):
         piece(img, lambda d: d.rectangle(P(110, -60, 150, 1500), fill=255), (250, 248, 240))
         piece(img, lambda d: d.rectangle(P(930, -60, 970, 1500), fill=255), (250, 248, 240))
 
-    # corpo: vestido florido
+    # corpo: a mesma roupa dos episódios (casaquinho verde-água, frente branca e florzinhas rosa)
     piece(img, lambda d: d.rounded_rectangle(P(290, 560, 790, 1300), 120, fill=255), (64, 168, 168))
-    piece(img, lambda d: [d.ellipse(P(x - 18, y - 18, x + 18, y + 18), fill=255) for x, y in
-                          [(360, 700), (470, 760), (600, 690), (720, 780), (400, 860), (650, 880), (540, 820)]], (246, 120, 150), None)
-    piece(img, lambda d: [d.ellipse(P(x - 7, y - 7, x + 7, y + 7), fill=255) for x, y in
-                          [(360, 700), (470, 760), (600, 690), (720, 780), (400, 860), (650, 880), (540, 820)]], (255, 220, 90), None)
-    # pescoço e gola
+    piece(img, lambda d: d.polygon(P(478, 585, 602, 585, 596, 1300, 484, 1300), fill=255), (250, 246, 236))
+    import math
+    flores = [(440, 650), (640, 640), (445, 820), (638, 830)]
+    piece(img, lambda d: [d.ellipse(P(fx + 22 * math.cos(a * 1.256) - 17, fy + 22 * math.sin(a * 1.256) - 17,
+                                       fx + 22 * math.cos(a * 1.256) + 17, fy + 22 * math.sin(a * 1.256) + 17), fill=255)
+                          for fx, fy in flores for a in range(5)], (242, 120, 160), None)
+    piece(img, lambda d: [d.ellipse(P(fx - 11, fy - 11, fx + 11, fy + 11), fill=255) for fx, fy in flores], (255, 220, 90), None)
+    # pescoço
     piece(img, lambda d: d.rounded_rectangle(P(475, 470, 605, 600), 30, fill=255), (232, 184, 152))
-    piece(img, lambda d: d.chord(P(430, 520, 650, 640), 0, 180, fill=255), (250, 248, 240))
 
     # cabelo grisalho-lilás por trás, coque alto e bobes
     piece(img, lambda d: d.ellipse(P(340, 40, 740, 470), fill=255), (204, 196, 222))
@@ -76,7 +78,8 @@ def dona_gibi(fundo=True, boca="sorriso", janela=True, olhar=1):
     # olhos (um olhar de canto, desconfiado)
     piece(img, lambda d: (d.ellipse(P(440, 230, 505, 285), fill=255), d.ellipse(P(575, 230, 640, 285), fill=255)), (255, 255, 255), SM)
     # olhar=1: de canto para a direita (o normal dela); olhar=-1: para a esquerda
-    ox = 0 if olhar > 0 else -28
+    # olhar=0: para a frente (para a câmera)
+    ox = 0 if olhar > 0 else (-16 if olhar == 0 else -30)
     piece(img, lambda d: (d.ellipse(P(470 + ox, 240, 503 + ox, 278), fill=255), d.ellipse(P(605 + ox, 240, 638 + ox, 278), fill=255)), (70, 44, 36), None)
     piece(img, lambda d: (d.ellipse(P(484 + ox, 248, 494 + ox, 258), fill=255), d.ellipse(P(619 + ox, 248, 629 + ox, 258), fill=255)), (255, 255, 255), None)
     # pálpebras meio fechadas (cara de "hmmm")
@@ -93,7 +96,8 @@ def dona_gibi(fundo=True, boca="sorriso", janela=True, olhar=1):
     piece(img, lambda d: d.bitmap((0, 0), gm, fill=255), (214, 40, 48))
     piece(img, lambda d: [d.polygon(P(cx - 48, 236, cx + 48, 231, cx + 46, 282, cx - 46, 282), fill=255) for cx in (472, 608)], (214, 236, 246), None)
     piece(img, lambda d: (d.ellipse(P(440, 240, 505, 284), fill=255), d.ellipse(P(575, 240, 640, 284), fill=255)), (255, 255, 255), None)
-    piece(img, lambda d: (d.ellipse(P(474, 248, 503, 280), fill=255), d.ellipse(P(609, 248, 638, 280), fill=255)), (70, 44, 36), None)
+    piece(img, lambda d: (d.ellipse(P(474 + ox, 248, 503 + ox, 280), fill=255), d.ellipse(P(609 + ox, 248, 638 + ox, 280), fill=255)), (70, 44, 36), None)
+    piece(img, lambda d: (d.ellipse(P(484 + ox, 254, 493 + ox, 263), fill=255), d.ellipse(P(619 + ox, 254, 628 + ox, 263), fill=255)), (255, 255, 255), None)
     piece(img, lambda d: (d.chord(P(436, 232, 509, 268), 180, 360, fill=255), d.chord(P(571, 232, 644, 268), 180, 360, fill=255)), (226, 176, 150), None)
     piece(img, lambda d: (d.line(P(410, 240, 392, 380), fill=255, width=4), d.line(P(672, 240, 690, 380), fill=255, width=4)), (230, 190, 70), None)
     # nariz, boca de sorrisinho de lado com batom e a pinta

@@ -133,12 +133,12 @@ def ficha_fred(**kw):
     return f
 
 
-def ficha_dona_esq(pose=("segura", "segura"), objeto=None):
-    """A Dona olhando para a esquerda (na sala, para o Léo e a Bia no sofá)."""
+def ficha_dona_esq(pose=("segura", "segura"), objeto=None, olhar=-1):
+    """A Dona olhando para a esquerda (na sala, para o Léo e a Bia no sofá); olhar=0: para a câmera."""
     def cab(boca):
         def f(img, hc, s):
             k = 0.58 * s
-            crop = ep.dona_img(boca, olhar=-1).crop((180, 440, 900, 1205))
+            crop = ep.dona_img(boca, olhar=olhar).crop((180, 440, 900, 1205))
             crop = crop.resize((int(crop.width * k), int(crop.height * k)), Image.LANCZOS)
             img.alpha_composite(crop, (int(hc[0] - (540 - 180) * k), int(hc[1] + 118 * s - (1180 - 440) * k)))
         return f
@@ -630,6 +630,37 @@ def plano_convite():
 
 # ---------------- tela final ----------------
 
+def botao_reto(texto, cor, largura=560, alt=110):
+    """Botão de inscrever reto e limpo (sem inclinação): pílula com sino, sombra e contorno."""
+    m = 14
+    L = Image.new("RGBA", (largura + m * 2 + 12, alt + m * 2 + 12))
+    d = ImageDraw.Draw(L)
+    d.rounded_rectangle([m + 10, m + 12, m + 10 + largura, m + 12 + alt], alt // 2, fill=INK)
+    d.rounded_rectangle([m, m, m + largura, m + alt], alt // 2, fill=cor, outline=INK, width=7)
+    # sino
+    bx, by = m + alt * 0.62, m + alt / 2
+    r = alt * 0.22
+    d.chord([bx - r, by - r * 1.25, bx + r, by + r * 0.9], 180, 360, fill="white")
+    d.rectangle([bx - r, by - r * 0.2, bx + r, by + r * 0.55], fill="white")
+    d.rounded_rectangle([bx - r * 1.3, by + r * 0.45, bx + r * 1.3, by + r * 0.8], 4, fill="white")
+    d.ellipse([bx - r * 0.3, by + r * 0.8, bx + r * 0.3, by + r * 1.3], fill="white")
+    f = ImageFont.truetype(FONT_B, int(alt * 0.46))
+    d.text((m + alt * 0.95 + (largura - alt * 0.95) / 2 - 8, m + alt / 2), texto, font=f, fill="white", anchor="mm")
+    return L
+
+
+def seta_mouse(img, x, y, aperto=False, s=1.0):
+    """Seta de mouse branca com contorno preto, a ponta em (x, y); encolhe um pouco no clique."""
+    if aperto:
+        s *= 0.88
+    pts = [(0, 0), (0, 150), (36, 116), (62, 172), (88, 160), (62, 106), (110, 106)]
+    P = [(x + px * s, y + py * s) for px, py in pts]
+    d = ImageDraw.Draw(img)
+    d.polygon([(px + 8 * s, py + 8 * s) for px, py in P], fill=(0, 0, 0, 90))  # sombrinha
+    d.polygon(P, fill="white", outline=INK, width=max(3, int(8 * s)))
+    d.line(P + [P[0]], fill=INK, width=max(3, int(8 * s)), joint="curve")
+
+
 def tela_final():
     """Claquete do próximo episódio, botão de inscrever e a Dona Gibi (com a roupa dos episódios) segurando o convite."""
     n = 37
@@ -645,17 +676,18 @@ def tela_final():
     donas = {}
     for b in ("fechada", "meia", "aberta"):
         L = Image.new("RGBA", (1400, 1700))
-        gp.pessoa(L, 700, 1650, 1.55, ficha_dona(pose=("baixo", "segura"), objeto=segura_convite)(b))
+        gp.pessoa(L, 700, 1650, 1.55, ficha_dona_esq(pose=("baixo", "segura"), objeto=segura_convite, olhar=0)(b))  # olhando para a câmera
         donas[b] = L.crop(L.getbbox())
-    corpo, bat, (hx, hy) = tto.claquete_partes(3, "O CHURRASCO", "DE BOAS-VINDAS", w=900)
-    CX = 1160
-    y0 = 235
+    corpo, bat, (hx, hy) = tto.claquete_partes(3, "O CHURRASCO", "DE BOAS-VINDAS", w=640)
+    CX = 1180
+    y0 = 300
+    BY = 790  # o botão logo embaixo da claquete
     Lb = max(bat.size) * 2
     base_bat = Image.new("RGBA", (Lb, Lb))
     base_bat.alpha_composite(bat, (Lb // 2, Lb // 2 - bat.height))
     rots = {}
-    botao = gc.botao_inscrever(70)
-    inscrito = ta.botao_inscrito(70)
+    botao = botao_reto("INSCREVA-SE", (228, 30, 36))
+    inscrito = botao_reto("INSCRITO", (120, 120, 130))
 
     def angulo(t):
         if t < T_CLAQ - 0.14:
@@ -688,12 +720,10 @@ def tela_final():
         if s > 0.02:
             sc = s * (0.92 if aperto else 1.0)
             bb = b.resize((max(1, int(b.width * sc)), max(1, int(b.height * sc))), Image.BICUBIC)
-            if t2 <= t < t2 + 0.8:
-                bb = bb.rotate(8 * math.sin((t - t2) * 30) * math.exp(-(t - t2) * 3), resample=Image.BICUBIC, expand=True)
-            tr.cola(img, bb, CX, 950)
+            tr.cola(img, bb, CX, BY)
         if t1 - 1.2 < t < t2 + 0.6:
             k = ease((t - (t1 - 1.2)) / 1.1)
-            ta.mao_cursor(img, 1900 + (1110 - 1900) * k, 1100 + (1020 - 1100) * k, aperto)
+            seta_mouse(img, 1900 + (CX + 60 - 1900) * k, 1100 + (BY + 10 - 1100) * k, aperto, 0.9)
         return img
     total = T_VOZ + d_voz + 1.2
     sons = [(0.15, "vush"), (T_CLAQ, "claquete"), (1.4, "pop"), (T_VOZ, ("voz_solta", n)),
@@ -980,6 +1010,8 @@ def episodio():
     fred_e = Ator("fred", ficha_fred(pose=("estende", "baixo")), 960, chao=1010, s=0.92)
     leo_e = Ator("leo", ficha(sem(gp.LEO, "detalhes_frente"), olhar=1, pose=("baixo", "estende")), leo_p.x, chao=leo_p.chao, s=ls)
     fred_e.mov = lambda t: (0, 0) if t_ent <= t < t_ent + 1.5 else None
+    leo_seg = Ator("leo", ficha(sem(gp.LEO, "detalhes_frente"), olhar=1, pose=("baixo", "segura")), leo_p.x, chao=leo_p.chao, s=ls)
+    mao_seg = (leo_p.x + 70 * ls, leo_p.chao - 300 * ls)
     leo_e.mov = lambda t: (0, 0) if t_ent + 0.6 <= t < t_ent + 1.5 else None
 
     def cartao(img, t):
@@ -990,9 +1022,13 @@ def episodio():
         elif t < t_ent + 1.5:  # passa para a mão do Léo
             k = ease(min(1.0, (t - t_ent - 0.9) / 0.3))
             x, y = mao_f[0] + (mao_l[0] - mao_f[0]) * k, mao_f[1] + (mao_l[1] - mao_f[1]) * k
-        else:  # o Léo fica segurando junto do peito
-            x, y = 430, 760
+        else:  # o Léo fica com o cartão na mão, na frente do peito
+            x, y = mao_seg[0], mao_seg[1] - cart.height * 0.32
         img.alpha_composite(cart, (int(x - cart.width / 2), int(y - cart.height / 2)))
+        if t >= t_ent + 1.5:  # a mão do Léo por cima da borda de baixo do cartão (segurando)
+            d = ImageDraw.Draw(img)
+            hx, hy, r = mao_seg[0], mao_seg[1] + 4 * ls, 24 * ls
+            d.rounded_rectangle([hx - r, hy - r * 0.8, hx + r, hy + r * 0.9], int(r * 0.6), fill=gp.LEO["pele"], outline=INK, width=max(2, int(7 * ls)))
     p.extras_antes.append(cartao)
     p.pausa(0.3)
     t_sai = p.marca("sai")
@@ -1009,6 +1045,8 @@ def episodio():
         for a in frente_lb:
             if a is leo_p and t_ent + 0.6 <= t < t_ent + 1.5:
                 a = leo_e  # o Léo com o braço esticado, pegando o cartão
+            elif a is leo_p and t >= t_ent + 1.5:
+                a = leo_seg  # depois, segurando o cartão na mão
             spr, (ox, oy) = a.sprite("fechada")
             img.paste(spr, (int(ox), int(oy)), spr)
     p.extras_antes.insert(0, frente)
@@ -1035,10 +1073,7 @@ def episodio():
         p.som("papel", 0.1)
         falas_env[n] = (p.fala(n, antes=0.35, balao=bal[n]), a)
         p.pausa(0.15)
-    t_f3 = p.marca("fred3")
-    p.som("vush")
-    cab3 = cabeca_fred(170)
-    p.pausa(1.4)
+    p.pausa(1.4)  # (sem o Fred espiando atrás da cerca: a dona pediu para tirar)
 
     def envelopes(img, t):
         for n, (tn, a) in falas_env.items():
@@ -1053,9 +1088,7 @@ def episodio():
                 hx_, hy_ = a.x, a.chao - 300 * a.s
                 img.alpha_composite(env_ab, (int(hx_ - env_ab.width / 2), int(hy_ - env_ab.height / 2)))
 
-    def fred3(img, t):
-        espia(img, cab3, t, t_f3, W - 120, 830, 830 - cab3.height * 0.55, sobe=0.3, fica=0.5, desce=0.3)
-    p.extras_antes += [envelopes, fred3, lambda img, t: cerca_clara(img), divisorias]
+    p.extras_antes += [envelopes, lambda img, t: cerca_clara(img), divisorias]
     ding = onomatopeia("DING-DONG!", 90, cor=(255, 220, 60), angulo=-4)
     p.extras.append(lambda img, t: cola_pop(img, ding, t - 0.2, 960, 120) if 0.2 <= t < 1.4 else None)
     P.append(p)
