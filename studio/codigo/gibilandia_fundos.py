@@ -199,7 +199,8 @@ def moto_atras(img, X, Y, s):
     d = ImageDraw.Draw(img)
     d.rounded_rectangle([X(250), Y(-470), X(420), Y(-420)], int(8 * s), fill=(255, 214, 60), outline=INK, width=4)
     d.text((X(335), Y(-445)), "ENTREGAS", font=ImageFont.truetype(FONT, int(24 * s)), fill=INK, anchor="mm")
-    d.text((X(335), Y(-365)), "GIBI", font=ImageFont.truetype(FONT, int(44 * s)), fill=(255, 255, 255), anchor="mm")
+    for yy, w in ((-385, "TITO"), (-340, "FAST")):
+        d.text((X(335), Y(yy)), w, font=ImageFont.truetype(FONT, int(40 * s)), fill=(255, 255, 255), anchor="mm")
 
 
 def _roda(img, cx, cy, r):
