@@ -1,5 +1,6 @@
 """Gibilândia City ep. 1: teste de animação dos primeiros segundos (1920x1080, 24 fps, ~12 s).
 
+Os tempos se ajustam ao tamanho das falas (vozes em studio/gibilandia/ep01/vozes/, geradas por gibilandia_vozes.py).
 Plano A (0 a 4 s): Dona Gibi na janela, a câmera chega perto devagar e o balão pula.
 Plano B (4 a 8,5 s): rua vazia, o caminhão da Mudanças Teixeirinha chega, freia e buzina (BI-BIII!).
 Plano C (8,5 a 12 s): Léo e Bia na frente do caminhão; os balões pulam um depois do outro.
@@ -20,8 +21,36 @@ import gibilandia_canal as gc  # noqa: E402
 import gibilandia_ep01 as ep  # noqa: E402
 
 W, H, FPS = ep.W, ep.H, 24
-T_A, T_B, T_C = 4.0, 8.5, 12.0
 SR = 44100
+VOZES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "gibilandia", "ep01", "vozes")
+
+
+def le_voz(nome):
+    """Lê a voz do Gemini (24 kHz) e passa para 44,1 kHz. Sem o arquivo, devolve None."""
+    c = os.path.join(VOZES, nome + ".wav")
+    if not os.path.exists(c):
+        return None
+    with wave.open(c) as w:
+        sr = w.getframerate()
+        x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
+    n = int(len(x) * SR / sr)
+    return np.interp(np.arange(n) * sr / SR, np.arange(len(x)), x).astype(np.float32)
+
+
+V_DONA, V_LEO, V_BIA = le_voz("01-dona"), le_voz("02-leo"), le_voz("03-bia")
+
+
+def dur(v, padrao):
+    return len(v) / SR if v is not None else padrao
+
+
+# linha do tempo: cada plano dura o que a fala precisa
+T_FALA_DONA = 0.5
+T_A = max(4.0, T_FALA_DONA + dur(V_DONA, 3.0) + 0.6)
+T_B = T_A + 4.5
+T_FALA_LEO = T_B + 0.4
+T_FALA_BIA = T_FALA_LEO + dur(V_LEO, 1.1) + 0.35
+T_C = max(T_B + 3.5, T_FALA_BIA + dur(V_BIA, 1.4) + 1.0)
 
 
 def ease_out(t):
@@ -102,7 +131,7 @@ def quadros():
             img.alpha_composite(dona, (pos[0], pos[1] + bob))
             img.alpha_composite(frente)
             img = ep.acabamento(img)
-            cola_escalado(img, bal1, pop(t - 0.5), ep.BALAO1[3])
+            cola_escalado(img, bal1, pop(t - T_FALA_DONA), ep.BALAO1[3])
             img = zoom(img, 1 + 0.05 * ease_out(t / T_A), (1010, 540))
         elif t < T_B:
             tb = t - T_A
@@ -125,8 +154,8 @@ def quadros():
         else:
             tc = t - T_B
             img = c2.copy()
-            cola_escalado(img, bal2[0], pop(tc - 0.4), ep.BALOES2[0][3])
-            cola_escalado(img, bal2[1], pop(tc - 1.8), ep.BALOES2[1][3])
+            cola_escalado(img, bal2[0], pop(t - T_FALA_LEO), ep.BALOES2[0][3])
+            cola_escalado(img, bal2[1], pop(t - T_FALA_BIA), ep.BALOES2[1][3])
         yield img.convert("RGB")
 
 
@@ -158,11 +187,19 @@ def audio(caminho):
         env = np.clip(t / 0.02, 0, 1) * np.clip((dur - t) / 0.05, 0, 1)
         a[s] += 0.16 * env * som
     # pop dos balões
-    for t0 in (0.5, T_B + 0.4, T_B + 1.8):
+    for t0 in (T_FALA_DONA, T_FALA_LEO, T_FALA_BIA):
         s = janela(t0, t0 + 0.12)
         t = tt[s] - t0
         a[s] += 0.25 * np.sin(2 * np.pi * (900 - 4000 * t) * t) * np.exp(-t * 40)
+    # vozes do Gemini, um tiquinho depois do pop do balão; os efeitos ficam mais baixos que as falas
+    for v, t0 in ((V_DONA, T_FALA_DONA), (V_LEO, T_FALA_LEO), (V_BIA, T_FALA_BIA)):
+        if v is None:
+            continue
+        i0 = int((t0 + 0.08) * SR)
+        v = v[: n - i0]
+        a[i0:i0 + len(v)] += 0.9 * v / max(1e-3, np.abs(v).max())
     a = np.clip(a, -1, 1)
+    print('vozes:', [x is not None for x in (V_DONA, V_LEO, V_BIA)], f'duração {T_C:.1f} s')
     with wave.open(caminho, "wb") as w:
         w.setnchannels(1)
         w.setsampwidth(2)
