@@ -1,7 +1,7 @@
 """Voz da Dona Gibi para o trailer: as 9 falas num pedido só (economiza a cota grátis) e depois recortadas.
 
 Saída: studio/gibilandia/trailer/vozes/trailer-inteiro.wav e t1.wav ... t9.wav
-Uso: python3 gibilandia_trailer_voz.py [--so-recortar]
+Uso: python3 gibilandia_trailer_voz.py [--so-recortar | --refazer N]
 """
 import os
 import sys
@@ -16,6 +16,23 @@ SAIDA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "gibiland
 DIRECAO = ("Leia em voz alta TODO o texto a seguir, do começo ao fim, sem pular nada, como uma senhora brasileira fofoqueira "
            "e simpática apresentando a vizinhança para uma visita: voz normal e bem audível (NÃO sussurre), animada e cheia de malícia, "
            "em português do Brasil. Entre uma linha e a próxima, faça uma pausa longa, de dois segundos.")
+
+
+# Como se fala (o texto da tela continua com a grafia certa)
+PRONUNCIA = {"ASMR": "ásmir"}
+
+
+def falado(texto):
+    for a, b in PRONUNCIA.items():
+        texto = texto.replace(a, b)
+    return texto
+
+
+def refazer(k):
+    """Regrava só a fala k (1 a 9) num pedido, com a mesma voz e direção."""
+    gv.SAIDA = SAIDA
+    gv.gerar(f"t{k}", gv.VOZES["dona"], DIRECAO.replace("Entre uma linha e a próxima, faça uma pausa longa, de dois segundos.", "")
+             + "\n\nTexto:", falado(FALAS[k - 1]))
 
 
 def recortar():
@@ -51,7 +68,10 @@ def recortar():
 
 if __name__ == "__main__":
     os.makedirs(SAIDA, exist_ok=True)
+    if "--refazer" in sys.argv:
+        refazer(int(sys.argv[sys.argv.index("--refazer") + 1]))
+        sys.exit()
     if "--so-recortar" not in sys.argv:
         gv.SAIDA = SAIDA
-        gv.gerar("trailer-inteiro", gv.VOZES["dona"], DIRECAO + "\n\nTexto:", "\n".join(FALAS))
+        gv.gerar("trailer-inteiro", gv.VOZES["dona"], DIRECAO + "\n\nTexto:", "\n".join(falado(f) for f in FALAS))
     recortar()
