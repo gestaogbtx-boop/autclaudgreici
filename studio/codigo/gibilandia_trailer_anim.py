@@ -153,7 +153,7 @@ def q3(fala):
 
 
 def cartao(ficha, nome, cor_nome, c1, c2, frase, extra=None, legenda=None, t_extra=1.0, estilo="tarja", tema=None,
-           fundo=None, atras=None, frente=None, selo=None, nome_x=1440):
+           fundo=None, atras=None, frente=None, selo=None, nome_x=1440, cor_leg=None):
     """fundo: cenário fixo no lugar da explosão; atras/frente: peças desenhadas antes/depois do personagem
     (ex.: moto do Tito); selo: (imagem, x, y) adesivo que pula do lado do nome."""
     # tchau: o antebraço balança pelo cotovelo; quadros prontos para alguns ângulos
@@ -175,7 +175,7 @@ def cartao(ficha, nome, cor_nome, c1, c2, frase, extra=None, legenda=None, t_ext
     img_nome = gt.nome(estilo, nome, 190 if len(nome) < 9 else 150, tema, angulo=4)
     nm = camada(lambda L: tr.cola(L, img_nome, nome_x, 540))
     # legenda colada logo embaixo do nome (sem espaço sobrando)
-    img_leg = gt.legenda(legenda, cor_nome, 42, angulo=2) if legenda else None
+    img_leg = gt.legenda(legenda, cor_leg or cor_nome, 42, angulo=2) if legenda else None
     leg_y = 540 + img_nome.height // 2 + (img_leg.height // 2 - 30 if img_leg else 0)
     lg = camada(lambda L: tr.cola(L, img_leg, nome_x, leg_y)) if legenda else None
     rec = recordatorio_camada(frase, x=1000, y=60, larg=780)
@@ -306,7 +306,7 @@ def monta():
     fichas = [
         lambda fl: cartao(gp.ORLANDO, "SEU ORLANDO", (60, 150, 70), (200, 236, 170), (170, 220, 140), tr.FALAS[3],
                           extra=tr._fala_rosa, legenda="O VÉIO DAS PLANTAS", t_extra=0.9, estilo="imagem", tema="jardim",
-                          fundo=gf.fundo_orlando()),
+                          fundo=gf.fundo_orlando(), cor_leg=(255, 255, 255)),
         lambda fl: cartao(gp.MARI, "MARI", (60, 70, 160), (196, 214, 250), (170, 192, 244), tr.FALAS[4],
                           extra=tr._gotas_mari, legenda="ANSIOSA (E BEM PAGA)", t_extra=1.0, estilo="onda"),
         lambda fl: cartao({k: v for k, v in gp.TITO.items() if k != "objeto"}, "TITO", (240, 100, 30), (228, 212, 250), (206, 184, 244), tr.FALAS[5],
@@ -314,7 +314,7 @@ def monta():
                           atras=gf.moto_atras, frente=gf.moto_frente, selo=(gf.adesivo_microfone(150), 1845, 390), nome_x=1560),
         lambda fl: cartao(gp.CLARA, "DRA. CLARA", (40, 160, 150), (190, 236, 228), (160, 220, 212), tr.FALAS[6],
                           extra=tr._shhh, legenda="SÓ FALA SUSSURRANDO", t_extra=1.0, estilo="vhs",
-                          fundo=gf.fundo_clara()),
+                          fundo=gf.fundo_clara(), cor_leg=(245, 130, 40)),
     ]
     construtores = [q1, q2, q3] + fichas + [q8]
     for k, v in enumerate(vozes):
