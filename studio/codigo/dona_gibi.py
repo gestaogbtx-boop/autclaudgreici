@@ -96,7 +96,10 @@ def dona_gibi(fundo=True, boca="sorriso", janela=True):
     piece(img, lambda d: (d.line(P(410, 240, 392, 380), fill=255, width=4), d.line(P(672, 240, 690, 380), fill=255, width=4)), (230, 190, 70), None)
     # nariz, boca de sorrisinho de lado com batom e a pinta
     piece(img, lambda d: d.arc(P(515, 290, 565, 345), 20, 160, fill=255, width=7), (196, 136, 118), None)
-    if boca == "sorriso":
+    if boca == "fechada":  # boca fechada: lábios de batom num sorrisinho, sem mostrar os dentes (capas)
+        piece(img, lambda d: d.chord(P(505, 372, 605, 408), 0, 180, fill=255), (204, 36, 64), SM)
+        piece(img, lambda d: d.arc(P(512, 352, 598, 394), 20, 160, fill=255, width=5), (120, 20, 40), None)
+    elif boca == "sorriso":
         piece(img, lambda d: d.chord(P(500, 360, 610, 425), 0, 180, fill=255), (204, 36, 64), SM)
         piece(img, lambda d: d.chord(P(522, 365, 596, 398), 0, 180, fill=255), (252, 250, 244), None)
     else:
