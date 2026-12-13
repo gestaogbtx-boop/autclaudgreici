@@ -101,8 +101,8 @@ def dona_gibi(fundo=True, boca="sorriso", janela=True):
         piece(img, lambda d: d.arc(P(512, 352, 598, 394), 20, 160, fill=255, width=5), (120, 20, 40), None)
     elif boca == "sorriso":
         piece(img, lambda d: d.chord(P(500, 360, 610, 425), 0, 180, fill=255), (204, 36, 64), SM)
-        # dentes de cima: uma faixa logo embaixo da linha reta da boca (antes saía para fora dos lábios)
-        piece(img, lambda d: d.rounded_rectangle(P(510, 389, 600, 403), 4, fill=255), (252, 250, 244), None)
+        # dentes de cima: uma faixa por dentro da boca, abaixo do lábio de cima (antes saía para fora)
+        piece(img, lambda d: d.polygon(P(509, 398, 601, 398, 596, 409, 514, 409), fill=255), (252, 250, 244), None)
     else:
         y1 = 440 if boca == "aberta" else 412
         piece(img, lambda d: d.ellipse(P(505, 352, 605, y1), fill=255), (204, 36, 64), SM)

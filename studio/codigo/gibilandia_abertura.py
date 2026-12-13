@@ -139,24 +139,32 @@ def carro_dona(giro=0.0):
     L = Image.new("RGBA", (900, 640))
     base = 600
     peca(L, lambda m: m.chord([150, 10, 760, 650], 180, 360, fill=255), (170, 214, 240), ow=8)
-    k = 0.45
-    cab = ep.dona_img("sorriso").crop((300, 440, 820, 1300))
-    cab = cab.resize((int(cab.width * k), int(cab.height * k)), Image.LANCZOS)
-    hx, hy = 355, 40
-    L.alpha_composite(cab, (hx, hy))
-    # binóculo de lado: os dois canos saem dos olhos para a frente (para a direita, para onde o carro vai),
-    # e as duas mãos seguram os canos por baixo
-    ey = hy + 480 * k
-    ex0, ex1 = hx + 190 * k, hx + 324 * k
-    for dy, cor in ((-14, (52, 52, 60)), (14, (40, 40, 48))):  # cano de trás e cano da frente
-        y = ey + dy
-        peca(L, lambda m, y=y: m.rounded_rectangle([ex0 - 10, y - 19, ex1 + 90, y + 19], 12, fill=255), cor, ow=5)
-        peca(L, lambda m, y=y: m.ellipse([ex1 + 76, y - 23, ex1 + 104, y + 23], fill=255), (110, 170, 220), ow=5)
-        ImageDraw.Draw(L).ellipse([ex1 + 84, y - 15, ex1 + 93, y - 5], fill=(240, 250, 255))
+    # a Dona de perfil (virada para a frente do carro, para a direita), olhando de binóculo
+    LIL, ROSA, PELE, PELE2 = (204, 196, 222), (240, 120, 160), (240, 196, 165), (236, 188, 156)
+    peca(L, lambda m: m.ellipse([395, 300, 555, 420], fill=255), (64, 168, 168))           # ombro (casaquinho)
+    peca(L, lambda m: m.rectangle([455, 270, 505, 330], fill=255), PELE)                   # pescoço
+    peca(L, lambda m: m.ellipse([360, 120, 510, 300], fill=255), LIL)                       # cabelo de trás
+    peca(L, lambda m: m.ellipse([405, 40, 495, 130], fill=255), LIL)                        # coque
+    for x, y in ((420, 46), (470, 34)):                                                      # bobes
+        peca(L, lambda m, x=x, y=y: m.rounded_rectangle([x - 26, y - 15, x + 26, y + 15], 12, fill=255), ROSA)
+    peca(L, lambda m: m.ellipse([425, 135, 585, 300], fill=255), PELE)                      # rosto
+    peca(L, lambda m: m.ellipse([568, 200, 604, 236], fill=255), PELE)                      # nariz
+    peca(L, lambda m: [m.ellipse([x - 38, y - 30, x + 38, y + 30], fill=255) for x, y in ((420, 150), (470, 128), (530, 135))], LIL)  # franja
+    peca(L, lambda m: m.ellipse([430, 205, 466, 250], fill=255), PELE2)                     # orelha
     d = ImageDraw.Draw(L)
-    d.rectangle([ex0 + 50, ey - 14, ex0 + 80, ey + 14], fill=(90, 90, 100), outline=INK, width=3)  # a ponte do meio
-    for mx in (ex0 + 20, ex1 + 40):  # as mãos, por baixo dos canos
-        peca(L, lambda m, mx=mx: m.rounded_rectangle([mx - 18, ey + 20, mx + 18, ey + 46], 12, fill=255), (240, 196, 165), ow=4)
+    d.ellipse([440, 248, 456, 264], fill=(252, 250, 244), outline=INK, width=3)             # brinco de pérola
+    d.ellipse([505, 238, 545, 262], fill=(246, 160, 150))                                   # bochecha
+    d.chord([548, 250, 588, 280], 0, 180, fill=(204, 36, 64), outline=INK, width=4)        # boca, sorrisinho
+    d.ellipse([538, 270, 546, 278], fill=(90, 50, 40))                                      # a pinta
+    d.line([(455, 196), (540, 196)], fill=(214, 40, 48), width=7)                           # haste dos óculos
+    # o binóculo: os canos saem do olho para a frente; o de trás aparece um pouco mais alto
+    ey = 196
+    for dy, cor in ((-16, (60, 60, 68)), (10, (40, 40, 48))):
+        y = ey + dy
+        peca(L, lambda m, y=y: m.rounded_rectangle([540, y - 18, 660, y + 18], 10, fill=255), cor, ow=5)
+        peca(L, lambda m, y=y: m.ellipse([646, y - 22, 674, y + 22], fill=255), (110, 170, 220), ow=5)
+        ImageDraw.Draw(L).ellipse([653, y - 14, 662, y - 4], fill=(240, 250, 255))
+    peca(L, lambda m: m.rounded_rectangle([586, 214, 628, 246], 12, fill=255), PELE, ow=4)  # a mão segurando
     # o vidro: um azul clarinho transparente por cima da Dona, com um brilho
     vidro = Image.new("L", L.size)
     ImageDraw.Draw(vidro).chord([150, 10, 760, 650], 180, 360, fill=60)
