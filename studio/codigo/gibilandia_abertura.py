@@ -62,9 +62,9 @@ def selo_episodio(numero, titulo, size=96, cores=((230, 40, 50), (255, 214, 40),
         linhas = [" ".join(pal[:k]), " ".join(pal[k:])]
     tmp = ImageDraw.Draw(Image.new("RGB", (10, 10)))
     w = max([tmp.textlength(l1, font=f1)] + [tmp.textlength(l, font=f2) for l in linhas])
-    alt = size * 0.82 + size * linha * len(linhas)
+    alt = size * 0.98 + size * linha * len(linhas)
     if sobra:  # fundo bem maior que o texto, com sobra dos lados (tela final)
-        rx, ry = w / 2 * 1.5 + size * 0.6, alt / 2 * 1.5 + size * 0.6
+        rx, ry = w / 2 * 1.6 + size * 0.7, alt / 2 * 1.22 + size * 0.5  # comprido, não alto
     else:  # abertura: do tamanho aprovado
         rx, ry = w / 2 + size * 0.8, alt / 2 + size * 0.75
     pad = 60
@@ -90,7 +90,7 @@ def selo_episodio(numero, titulo, size=96, cores=((230, 40, 50), (255, 214, 40),
         d.line([(c[0] + math.cos(a) * rx * 0.66, c[1] + math.sin(a) * ry * 0.66),
                 (c[0] + math.cos(a) * rx * 0.78, c[1] + math.sin(a) * ry * 0.76)], fill=cores[2], width=6)
     y = c[1] - alt / 2 + size * 0.3
-    itens = [(l1, f1, cores[3], size * 0.82)] + [(l, f2, (255, 255, 255), size * linha) for l in linhas]
+    itens = [(l1, f1, cores[3], size * 0.98)] + [(l, f2, (255, 255, 255), size * linha) for l in linhas]
     for txt, f, cor, h in itens:
         yc = y + h / 2 - size * 0.05
         sw = max(5, f.size // 12)
