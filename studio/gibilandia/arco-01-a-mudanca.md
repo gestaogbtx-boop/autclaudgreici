@@ -1,0 +1,41 @@
+# Gibilândia, arco 1: "A mudança" (rascunho para aprovação)
+
+Ideia da dona (13/12/2026): a Dona Gibi recebe o casal novo e conta a fofoca de todo mundo. Depois, o casal dá uma festa de boas-vindas no bairro, e todos aparecem para conhecê-los, trazendo presentes.
+
+## Moradores (primeira proposta)
+
+| Morador | Quem é | Jeito |
+|---|---|---|
+| **Dona Gibi** (68) | A vizinha da janela, na Rua das Flores | Fofoqueira, carinhosa, sabe de tudo antes de todo mundo |
+| **Léo** (32) | Fotógrafo, recém-chegado (o rapaz de moletom vermelho dos testes) | Animado, distraído, sempre com a câmera |
+| **Bia** (30) | Veterinária, esposa do Léo | Prática, curiosa, quer fazer amigos |
+| **Pipoca** | O gato laranja do casal | Foge o tempo todo, aparece onde não deve |
+| **Seu Orlando** (72) | Vizinho do lado, viúvo | Ranzinza, reclama de tudo, cuida das plantas; no fundo, um coração mole |
+| **Mari** (25) | Mora com a mãe, emprego novo | Ansiosa, tímida, engraçada sem querer |
+| **Tito, o Gibizeira** (28) | Entregador de dia, comediante à noite na casa de shows | Faz piada de tudo e de todos |
+| **Dra. Clara** (35) | Dentista da cidade (a do ASMR) | Calma, fala baixinho, misteriosa |
+
+## Episódios (vídeos longos de 8 a 12 minutos; cada um rende também 3 ou 4 Shorts)
+
+### Ep. 1: "O caminhão de mudança"
+- A Dona Gibi, na janela, vê um caminhão parar na casa 12, vazia desde "aquele escândalo que ninguém comenta (mas eu comento)".
+- Ela desce com um bolo e recebe o Léo e a Bia.
+- Enquanto ajuda a carregar as caixas, apresenta cada vizinho que passa, contando uma fofoca de cada um: o Seu Orlando, a Mari, o Tito e a Dra. Clara.
+- **Gancho:** o Pipoca foge da caixa e pula direto no jardim do Seu Orlando...
+
+### Ep. 2: "O convite"
+- O Léo devolve as plantas amassadas pelo Pipoca, e o Seu Orlando bate a porta na cara dele.
+- O casal decide dar uma festa de boas-vindas e entrega convites de porta em porta. Cada vizinho reage de um jeito: a Mari entra em pânico com a ideia de ir; o Tito já quer fazer show; a Dra. Clara aceita sussurrando.
+- A Dona Gibi espalha a notícia, e a cidade inteira fica sabendo antes do almoço.
+- **Gancho:** arrumando o sótão, a Bia acha uma caixa antiga do antigo morador, com o tal "escândalo" lá dentro...
+
+### Ep. 3: "A festa de boas-vindas"
+- Todos chegam com presentes, e cada presente mostra quem é a pessoa: a Dona Gibi traz um bolo e um caderninho de anotações; a Mari, uma planta que ela mesma quase matou; o Tito, uma piada emoldurada; a Dra. Clara, um kit de escova de dentes.
+- O Tito faz um stand-up improvisado sobre os vizinhos.
+- O Seu Orlando aparece no final, sem jeito, trazendo mudas de plantas novas. É o momento emocionante do episódio.
+- **Gancho:** a festa acaba, e a Dona Gibi, na janela: "mas o que ninguém viu foi quem saiu escondido pelos fundos..." (puxa o arco 2).
+
+## Por que funciona
+- Cada episódio termina com um gancho que faz voltar para o próximo.
+- O arco apresenta todos os moradores de um jeito natural.
+- Rende Shorts: cada fofoca da Dona Gibi, cada piada do Tito e cada presente da festa vira um Short.
