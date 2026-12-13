@@ -18,7 +18,8 @@ import gibilandia_ep01 as ep  # noqa: E402
 import gibilandia_ep01_anim as an  # noqa: E402
 import gibilandia_personagens as gp  # noqa: E402
 import gibilandia_trailer as tr
-import gibilandia_textos as gt  # noqa: E402
+import gibilandia_textos as gt
+import gibilandia_fundos as gf  # noqa: E402
 from gibilandia_personagens import INK, pessoa  # noqa: E402
 
 W, H, FPS, SR = 1920, 1080, 24, 44100
@@ -122,7 +123,7 @@ def q2(fala):
 
 
 def q3(fala):
-    base = ep.cena2(baloes=False)
+    base = ep.cena2(baloes=False, colo=True)
     nome = camada(lambda L: tr.cola(L, gt.nome("papel", "LÉO & BIA", 84, (63, 124, 199), angulo=-3), 1000, 150))
     rec = recordatorio_camada(tr.FALAS[2], x=60, y=50, larg=560, size=36)
     eventos.append((0.5, "pop"))
@@ -135,30 +136,48 @@ def q3(fala):
     return f
 
 
-def cartao(ficha, nome, cor_nome, c1, c2, frase, extra=None, legenda=None, t_extra=1.0, estilo="tarja", tema=None):
+def cartao(ficha, nome, cor_nome, c1, c2, frase, extra=None, legenda=None, t_extra=1.0, estilo="tarja", tema=None,
+           fundo=None, atras=None, frente=None, selo=None, nome_x=1440):
+    """fundo: cenário fixo no lugar da explosão; atras/frente: peças desenhadas antes/depois do personagem
+    (ex.: moto do Tito); selo: (imagem, x, y) adesivo que pula do lado do nome."""
     # tchau: o antebraço balança pelo cotovelo; quadros prontos para alguns ângulos
     ACENOS = list(range(-24, 25, 6))
-    pers = {ac: camada(lambda L, ac=ac: pessoa(L, 620, 1010, 1.32, tr.tchau(ficha, ac))) for ac in ACENOS}
+    X = lambda x: 620 + x * 1.32  # noqa: E731
+    Y = lambda y: 1010 + y * 1.32  # noqa: E731
+
+    def desenha_pessoa(L, ac):
+        if atras:
+            atras(L, X, Y, 1.32)
+        pessoa(L, 620, 1010, 1.32, tr.tchau(ficha, ac))
+        if frente:
+            frente(L, X, Y, 1.32)
+    pers = {ac: camada(lambda L, ac=ac: desenha_pessoa(L, ac)) for ac in ACENOS}
+    sl = camada(lambda L: tr.cola(L, selo[0], selo[1], selo[2])) if selo else None
     ext = camada(extra) if extra else None
     chao = camada(lambda L: (ImageDraw.Draw(L).rectangle([0, 1000, W, H], fill=(214, 210, 200)),
                              ImageDraw.Draw(L).line([(0, 1000), (W, 1000)], fill=INK, width=6)))
-    nm = camada(lambda L: tr.cola(L, gt.nome(estilo, nome, 190 if len(nome) < 9 else 150, tema, angulo=4), 1440, 540))
-    lg = camada(lambda L: tr.cola(L, gt.legenda(legenda, cor_nome, 42, angulo=2), 1440, 740)) if legenda else None
+    nm = camada(lambda L: tr.cola(L, gt.nome(estilo, nome, 190 if len(nome) < 9 else 150, tema, angulo=4), nome_x, 540))
+    lg = camada(lambda L: tr.cola(L, gt.legenda(legenda, cor_nome, 42, angulo=2), nome_x, 740)) if legenda else None
     rec = recordatorio_camada(frase, x=1000, y=60, larg=780)
     eventos.extend([(0.05, "boing"), (0.45, "pop"), (0.75, "pop"), (t_extra, "pop")])
 
     def f(t, dur):
-        img = burst(620, 1080, 30, c1, c2, t * 0.12)
-        img.alpha_composite(chao)
+        if fundo is not None:
+            img = fundo.copy()
+        else:
+            img = burst(620, 1080, 30, c1, c2, t * 0.12)
+            img.alpha_composite(chao)
         ac = 24 * math.sin(t * 2 * math.pi * 1.3)  # tchau, tchau!
         img.alpha_composite(pers[min(ACENOS, key=lambda v: abs(v - ac))])
         if ext is not None:
             cola_pop(img, ext, t - t_extra, (620, 500))
         img = ep.acabamento(img)
         cola_desce(img, rec, t - 0.15)
-        cola_pop(img, nm, t - 0.45, (1440, 540))
+        cola_pop(img, nm, t - 0.45, (nome_x, 540))
         if lg is not None:
-            cola_pop(img, lg, t - 0.75, (1440, 720))
+            cola_pop(img, lg, t - 0.75, (nome_x, 740))
+        if sl is not None:
+            cola_pop(img, sl, t - 0.6, (selo[1], selo[2]))
         return img
     return f
 
@@ -265,13 +284,16 @@ def monta():
     cenas, t0 = [], 0.0
     fichas = [
         lambda fl: cartao(gp.ORLANDO, "SEU ORLANDO", (60, 150, 70), (200, 236, 170), (170, 220, 140), tr.FALAS[3],
-                          extra=tr._fala_rosa, legenda="O VÉIO DAS PLANTAS", t_extra=0.9, estilo="imagem", tema="jardim"),
+                          extra=tr._fala_rosa, legenda="O VÉIO DAS PLANTAS", t_extra=0.9, estilo="imagem", tema="jardim",
+                          fundo=gf.fundo_orlando()),
         lambda fl: cartao(gp.MARI, "MARI", (60, 70, 160), (196, 214, 250), (170, 192, 244), tr.FALAS[4],
-                          extra=tr._gotas_mari, legenda="ANSIOSA (E BEM PAGA)", t_extra=1.0, estilo="vhs"),
-        lambda fl: cartao(gp.TITO, "TITO", (240, 100, 30), (255, 214, 120), (255, 190, 90), tr.FALAS[5],
-                          extra=tr._microfone_tito, legenda="ENTREGADOR E COMEDIANTE", t_extra=2.0, estilo="pow", tema=(240, 100, 30)),
+                          extra=tr._gotas_mari, legenda="ANSIOSA (E BEM PAGA)", t_extra=1.0, estilo="onda"),
+        lambda fl: cartao({k: v for k, v in gp.TITO.items() if k != "objeto"}, "TITO", (240, 100, 30), (255, 214, 120), (255, 190, 90), tr.FALAS[5],
+                          legenda="ENTREGADOR E COMEDIANTE", estilo="pow", tema=(240, 100, 30),
+                          atras=gf.moto_atras, frente=gf.moto_frente, selo=(gf.adesivo_microfone(150), 1845, 390), nome_x=1560),
         lambda fl: cartao(gp.CLARA, "DRA. CLARA", (40, 160, 150), (190, 236, 228), (160, 220, 212), tr.FALAS[6],
-                          extra=tr._shhh, legenda="SÓ FALA SUSSURRANDO", t_extra=1.0, estilo="neon", tema=(40, 200, 190)),
+                          extra=tr._shhh, legenda="SÓ FALA SUSSURRANDO", t_extra=1.0, estilo="vhs",
+                          fundo=gf.fundo_clara()),
     ]
     construtores = [q1, q2, q3] + fichas + [q8]
     for k, v in enumerate(vozes):

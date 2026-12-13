@@ -305,7 +305,7 @@ def _caixa_pipoca(im, X, Y, s):
     dd.ellipse([X(10), Y(-300), X(30), Y(-282)], fill=(255, 210, 60))
 
 
-def cena2(baloes=True, boca_leo="sorriso", boca_bia="sorriso"):
+def cena2(baloes=True, boca_leo="sorriso", boca_bia="sorriso", colo=False):
     """Rua das Flores: o caminhão para na casa 12 (na rua); Léo fotografa, Bia segura a caixa do Pipoca."""
     img = Image.new("RGBA", (W, H))
 
@@ -315,6 +315,9 @@ def cena2(baloes=True, boca_leo="sorriso", boca_bia="sorriso"):
         leo["detalhes_frente"] = [lambda im2, X, Y, s: peca(im2, lambda m: m.rounded_rectangle([X(-50), Y(-592), X(50), Y(-518)], int(10 * s), fill=255), (60, 60, 70))]
         pessoa(im, 200, CHAO + 10, 0.62, leo)
         bia = dict(gp.BIA, pose=("segura", "segura"), objeto=_caixa_pipoca, olhar=-1, boca=boca_bia)
+        if colo:  # o Pipoca no colo da Bia
+            import gibilandia_fundos as gf
+            bia["objeto"] = gf.pipoca_colo
         pessoa(im, 1790, CHAO + 10, 0.62, bia)
     cena_rua(img, caminhao_x=680, caixas_x=330, personagens=gente)
     img = acabamento(img)
