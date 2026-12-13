@@ -75,6 +75,7 @@ Rascunho para aprovação da dona, 13/12/2026.
 *🔎 FRED 2: pela janela da sala, atrás da Dona Gibi, o cabelo ruivo enrolado sobe devagar, um olho espia... e desce.*
 
 *SOM: TOC TOC TOC na porta. Os três dão um pulo.*
+**DONA GIBI:** Ué! Quem será a essa hora?
 *O Léo abre. Na porta, de corpo inteiro pela primeira vez, o FRED: ruivo, cabelo enrolado, óculos escuros, terno colorido, sorriso largo demais. Lá atrás, o carro preto parado.*
 **FRED:** E aí, vizinhos! Desculpa o horário.
 **FRED:** Vocês por acaso viram... um tal de Seu Valdemar?
@@ -84,9 +85,8 @@ Rascunho para aprovação da dona, 13/12/2026.
 *(ele entrega um cartãozinho dourado para o Léo)*
 **FRED:** Se ele aparecer, me liga. Eu sou o Fred. Eu sempre encontro quem me deve.
 *Ele vai embora. A porta fecha. Silêncio.*
-**DONA GIBI:** *(engole o bolo, para a câmera, baixinho)* Ihhh. Chegou o cobrador.
 
-✂️ **SHORT 2: "A fofoca que a Dona Gibi não conta"** (a cena inteira, até o "chegou o cobrador")
+✂️ **SHORT 2: "A fofoca que a Dona Gibi não conta"** (a cena inteira, até a porta fechar)
 
 
 ---

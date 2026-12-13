@@ -230,6 +230,7 @@ def roteiro_som():
     add("toc")
     add(("pausa", 0.4))
     add("boing")  # os três dão um pulo
+    add(fala("Ué! Quem será a essa hora?"))
     add(("pausa", 0.4))
     add(fala("E aí, vizinhos!"))
     add(fala("Vocês por acaso viram"))
@@ -239,9 +240,7 @@ def roteiro_som():
     add(fala("Se ele aparecer, me liga"))
     add(("pausa", 0.4))
     add("bate-porta")
-    add(("pausa", 1.2))  # silêncio
-    add(fala("Ihhh. Chegou o cobrador"))
-    add(("pausa", 1.0))
+    add(("pausa", 1.5))  # silêncio
     # PARTE 3
     add("ding-dong")
     add("papel")
