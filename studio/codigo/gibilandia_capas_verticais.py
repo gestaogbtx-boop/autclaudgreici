@@ -2,7 +2,8 @@
 rearrumado em pé (regra da dona: toda capa sai em horizontal E vertical).
 
 Em pé: em cima o selo (placa do episódio ou etiqueta do trailer), no meio GIBILÂNDIA CITY e o botão,
-embaixo a Dona Gibi grande. O que importa fica entre y 250 e 1670 (o que o feed mostra).
+embaixo a Dona Gibi. Tudo fica centrado no recorte do feed (1080x1350 do meio, y 285 a 1635).
+Regra da dona: capa NUNCA tem botão de inscrever-se (nem mãozinha): o anúncio da Meta recusa botão falso.
 
 Uso: python3 gibilandia_capas_verticais.py ep 1 "A casa 12" saida.png
      python3 gibilandia_capas_verticais.py trailer saida.png
@@ -16,6 +17,7 @@ import gibilandia_abertura as ga
 import gibilandia_canal as gc
 import gibilandia_capa_trailer as ct
 import gibilandia_ep01 as ep
+import gibilandia_personagens as gp
 import gibilandia_selo_opcoes as so
 import gibilandia_trailer_anim as ta
 
@@ -50,19 +52,36 @@ def nome_e_city(cola, nome, city, y_nome, tam):
     return yc + city[0].height / 2
 
 
+FEED_TOPO, FEED_PE = (H - 1350) // 2, (H + 1350) // 2  # o feed do Instagram mostra o meio, 1080x1350
+
+
+def dona_corpo_inteiro(alto):
+    """Dona Gibi de corpo inteiro com a MESMA roupa dos episódios (casaquinho verde-água florido,
+    blusa branca, saia lilás): o desenho de gibilandia_ep01.dona(). alto = dos bobes ao sapato."""
+    tela = Image.new("RGBA", (1400, 2200))
+    gp.pessoa(tela, 700, 2150, 2.0, ep.dona())
+    fig = tela.crop(tela.getbbox())
+    k = alto / fig.height
+    return fig.resize((int(fig.width * k), int(alto)), Image.LANCZOS)
+
+
 def fundo_com_dona(cor, boca, topo_livre):
-    """Explosão e Dona Gibi embaixo, do tamanho que cabe entre o texto e o pé da capa:
-    o alto dos bobes fica sempre abaixo do texto (nada em cima dos bobes)."""
+    """Explosão e Dona Gibi de corpo inteiro: bobes logo abaixo do texto (nada em cima dos bobes)
+    e sapatos no pé da capa; o recorte do feed (1350 do meio) pega ela até o meio do corpo."""
     img = burst(W / 2, 1250, 36, *cor)
-    k = min(1.0, (H + 40 - topo_livre - 30) / 1260)
-    dn = ta.dona_busto(boca, k, janela=False)
-    y = max(H - dn.height + 40, int(topo_livre) + 30)
-    img.alpha_composite(dn, (W // 2 - dn.width // 2, y))
+    topo = topo_livre + 30
+    # grande, até o pé da capa (pedido da dona): o feed corta ela mais ou menos no meio do corpo
+    # sempre do mesmo tamanho grande (1130): se o texto for comprido, as pernas passam do pé da capa
+    dn = dona_corpo_inteiro(max(H - 15 - topo, 1130))
+    img.alpha_composite(dn, (W // 2 - dn.width // 2, int(topo)))
     return ep.acabamento(img)
 
 
 def montar(cor, boca, pecas):
-    """pecas: lista de (imagem, cx, cy) do texto; a Dona fica abaixo da última."""
+    """pecas: lista de (imagem, cx, cy) do texto; o texto começa logo abaixo do topo do feed
+    e a Dona fica abaixo da última peça."""
+    dy = FEED_TOPO + 40 - min(cy - p.height / 2 for p, cx, cy in pecas)
+    pecas = [(p, cx, cy + dy) for p, cx, cy in pecas]
     fundo = max(cy + p.height / 2 for p, cx, cy in pecas)
     img = fundo_com_dona(cor, boca, fundo)
     for p, cx, cy in pecas:
@@ -78,14 +97,12 @@ class Pecas(list):
 def capa_ep(numero, titulo, cor=((248, 196, 214), (255, 224, 234))):
     P = Pecas()
     placa = so.placa_rua(numero, titulo)
-    k = min(1.45, 900 / placa.width)
+    k = min(1.2, 700 / placa.width)
     placa = placa.resize((int(placa.width * k), int(placa.height * k)), Image.LANCZOS)
     P(placa, W / 2, 300)
-    nome = cabe(gc.lettering("GIBILÂNDIA", 158, stroke=15, shadow=15, angle=4), 1000)
+    nome = cabe(gc.lettering("GIBILÂNDIA", 158, stroke=15, shadow=15, angle=4), 860)
     y_nome = 300 + placa.height / 2 + nome.height / 2 - 110  # placa colada no nome
-    fim = nome_e_city(P, nome, ga.city_recortado(84), y_nome, 158)
-    botao = gc.botao_inscrever(48)
-    P(botao, W / 2 + 190, fim + botao.height / 2 + 10)
+    nome_e_city(P, nome, ga.city_recortado(84), y_nome, 158)
     return montar(cor, "fechada", P)
 
 
@@ -96,13 +113,8 @@ def capa_trailer():
     tj = ct.tarja("NOVELA EM DESENHO!", 62, angulo=4)
     # etiqueta em cima do começo do nome, encostada nele (como na horizontal)
     P(tj, W / 2 - nome.width / 2 + 60 + tj.width / 2, y_nome - nome.height / 2 - tj.height / 2 + 115)
-    fim = nome_e_city(P, nome, ga.city_recortado(98), y_nome, 168)
-    botao = gc.botao_inscrever(80)
-    yb = fim + botao.height / 2 + 10
-    P(botao, W / 2, yb)
-    img = montar(((70, 150, 230), (120, 190, 250)), "sorriso", P)
-    ta.mao_cursor(img, W / 2 + botao.width / 2 - 40, yb + 80, False)
-    return img
+    nome_e_city(P, nome, ga.city_recortado(98), y_nome, 168)
+    return montar(((70, 150, 230), (120, 190, 250)), "sorriso", P)
 
 
 def quadro_horizontal(capa, cor):
