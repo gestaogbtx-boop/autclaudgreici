@@ -646,11 +646,11 @@ def episodio():
     # close na Dona: o zíper na boca e a fofoca que ela não conta; o Fred espia pela fresta da janela
     p = Plano(fundo_sala_noite, sala_atores(), corte="seco", pre=0.2)
     p.extras_antes.insert(0, cortina_sala(-10))
-    bal_dc = (900, 240, (480, 520), 520, 40)
+    bal_dc = (900, 330, (480, 560), 520, 40)
     t23 = p.fala(23, balao=bal_dc)
     zip_ = onomatopeia("ZÍÍÍP!", 70, cor=(250, 250, 250), angulo=6)
     p.extras.append(lambda img, t: cola_pop(img, zip_, t - t23 - 0.9, 560, 600) if 0 <= t - t23 - 0.9 < 1.2 else None)
-    p.fala(24, balao=(1250, 240, (1500, 470), 520, 40))
+    p.fala(24, balao=(1250, 330, (1500, 560), 520, 40))
     p.fala(25, balao=bal_dc)
     p.pausa(0.6)
     p.fala(26, balao=bal_dc)
@@ -682,7 +682,7 @@ def episodio():
     p.pausa(0.6)
     p.fala(27, balao=bal_dc)
     p.pausa(0.4)
-    p.zoom = lambda t: (1.25, (560, 560))
+    p.zoom = lambda t: (1.15, (800, 560))
     P.append(p)
 
     # ===== a porta: o Fred de corpo inteiro =====
