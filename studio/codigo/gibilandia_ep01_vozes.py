@@ -257,14 +257,28 @@ def recorta(nome, lista):
 
 
 def miado():
-    """Mrrrrau do Pipoca: tom que sobe e desce, com vibrato e um pouco de ruído."""
-    sr, d = 24000, 0.9
+    """Miau do Pipoca: "mi-áau" de gato, com o som da vogal mudando (i -> a -> u) e o tom subindo e descendo.
+    (O de antes era um zumbido de tom grave e parecia um elefante.)"""
+    sr, d = 24000, 0.75
     t = np.linspace(0, d, int(sr * d), endpoint=False)
-    f0 = 520 + 380 * np.sin(np.pi * t / d) ** 2
-    fase = 2 * np.pi * np.cumsum(f0 * (1 + 0.02 * np.sin(2 * np.pi * 28 * t))) / sr
-    y = sum(np.sin(k * fase) / k for k in range(1, 6))
-    y += 0.08 * np.random.default_rng(1).standard_normal(len(t))
-    y *= np.minimum(1, t / 0.08) * np.minimum(1, (d - t) / 0.25) * (0.6 + 0.4 * (t < 0.18))
+    u = t / d
+    f0 = 620 + 420 * np.sin(np.pi * np.clip(u * 1.15, 0, 1)) ** 1.5 - 120 * u  # sobe no "mi", desce no "au"
+    f0 *= 1 + 0.008 * np.sin(2 * np.pi * 6 * t)  # vibrato leve, de gato
+    # formantes da boca: i (fechado) -> a (aberto) -> u (fechando)
+    def interp(a, b, c):
+        return np.where(u < 0.35, a + (b - a) * u / 0.35, b + (c - b) * (u - 0.35) / 0.65)
+    F1 = interp(450.0, 1100.0, 700.0)
+    F2 = interp(2600.0, 1700.0, 1100.0)
+    fase = 2 * np.pi * np.cumsum(f0) / sr
+    y = np.zeros_like(t)
+    for k in range(1, 14):
+        fk = k * f0
+        amp = np.exp(-((fk - F1) / 380) ** 2) + 0.7 * np.exp(-((fk - F2) / 500) ** 2) + 0.05 / k
+        y += amp * np.sin(k * fase)
+    ruido = np.random.default_rng(1).standard_normal(len(t))
+    y += 0.03 * ruido * np.exp(-t / 0.05)  # um pouquinho de ar no começo
+    env = np.minimum(1, t / 0.05) * np.minimum(1, (d - t) / 0.22)
+    y *= env
     return (y / np.abs(y).max() * 0.6).astype(np.float32), sr
 
 

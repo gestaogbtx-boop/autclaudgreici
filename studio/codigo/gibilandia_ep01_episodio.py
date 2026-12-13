@@ -1063,7 +1063,7 @@ def audio(caminho, lt, total):
     env = np.convolve(np.abs(voz_), np.ones(SR // 5) / (SR // 5), mode="same")
     duck = 1 - 0.65 * np.clip(env / 0.08, 0, 1)
     fim = np.clip((total - np.arange(n) / SR) / 2.0, 0, 1)
-    a = voz_ + sfx + 0.07 * musica_fofoca(n) * duck * mus_g * fim
+    a = voz_ + sfx  # sem música de fundo no episódio (pedido da dona, 13/12/2026); a vinheta da abertura continua
     a = np.clip(a[: int(total * SR)], -1, 1)
     with wave.open(caminho, "wb") as w:
         w.setnchannels(1)
