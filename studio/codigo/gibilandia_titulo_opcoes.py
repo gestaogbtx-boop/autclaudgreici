@@ -40,25 +40,34 @@ def _texto(d, xy, t, f, fill, sw, sc=INK, sombra=0):
     d.text(xy, t, font=f, fill=fill, anchor="mm", stroke_width=sw, stroke_fill=sc)
 
 
-def manchete():
-    """1. Recorte de jornal: EXTRA! em vermelho e a manchete em letra de jornal."""
-    f = gt.F("abril-fatface", 92)
-    f2 = gt.F("abril-fatface", 78)
-    fe = gt.F("anton", 64)
-    w = 900
-    im = Image.new("RGBA", (w, 360))
+def manchete(numero=2, linha1=("O ", "ESCÂNDALO"), linha2="DO SR. VALDEMAR", giro=3):
+    """1. Recorte de jornal: etiqueta vermelha PRÓXIMO EPISÓDIO e a manchete com a palavra forte em destaque.
+    Escolhido pela dona para a tela final (inclinado subindo para a direita)."""
+    fd = gt.F("abril-fatface", 150)   # palavra em destaque
+    fp = gt.F("abril-fatface", 92)
+    f2 = gt.F("abril-fatface", 88)
+    fe = gt.F("anton", 58)
+    w = 1100
+    im = Image.new("RGBA", (w, 470))
     d = ImageDraw.Draw(im)
     rnd = random.Random(4)
     borda = [(x, rnd.randint(0, 10)) for x in range(0, w + 1, 18)] + \
-            [(x, 350 - rnd.randint(0, 10)) for x in range(w, -1, -18)]
+            [(x, 460 - rnd.randint(0, 10)) for x in range(w, -1, -18)]
     d.polygon(borda, fill=(246, 240, 222))
-    for y in (300, 318, 336):
+    for y in (408, 426, 444):
         d.line([(40, y), (w - 40, y)], fill=(170, 165, 150), width=6)
-    d.rectangle((30, 22, 250, 96), fill=(220, 36, 46))
-    d.text((140, 59), "EXTRA!", font=fe, fill=(255, 255, 255), anchor="mm")
-    d.text((w / 2, 155), L1, font=f, fill=INK, anchor="mm")
-    d.text((w / 2, 245), L2, font=f2, fill=INK, anchor="mm")
-    return _borda_branca(im.rotate(-3, resample=Image.BICUBIC, expand=True), 14)
+    etq = f"PRÓXIMO EPISÓDIO"
+    we = d.textlength(etq, font=fe)
+    d.rectangle((30, 24, 30 + we + 50, 100), fill=(220, 36, 46))
+    d.text((55 + we / 2, 62), etq, font=fe, fill=(255, 255, 255), anchor="mm")
+    pa, pb = linha1
+    wa, wb = d.textlength(pa, font=fp), d.textlength(pb, font=fd)
+    x0 = w / 2 - (wa + wb) / 2
+    d.text((x0, 215), pa, font=fp, fill=INK, anchor="ls")
+    d.text((x0 + wa, 215 + 4), pb, font=fd, fill=(205, 28, 40), anchor="ls")
+    d.line([(x0 + wa, 236), (x0 + wa + wb, 232)], fill=(205, 28, 40), width=9)
+    d.text((w / 2, 330), linha2, font=f2, fill=INK, anchor="mm")
+    return _borda_branca(im.rotate(giro, resample=Image.BICUBIC, expand=True), 14)
 
 
 def faixa():
@@ -149,36 +158,6 @@ def caixa_narracao():
     return _borda_branca(im.rotate(2, resample=Image.BICUBIC, expand=True), 12)
 
 
-def claquete():
-    """7. Claquete de cinema: batedor listrado aberto em cima, lousa preta com o título em giz."""
-    f = gt.F("bebas-neue", 118)
-    f2 = gt.F("bebas-neue", 100)
-    fp = gt.F("bebas-neue", 44)
-    w, h = 820, 400
-    im = Image.new("RGBA", (w + 80, h + 260))
-    d = ImageDraw.Draw(im)
-    ox, oy = 40, 200
-    d.rounded_rectangle((ox, oy, ox + w, oy + h), 14, fill=(34, 34, 38), outline=INK, width=6)
-    d.line([(ox + 30, oy + 80), (ox + w - 30, oy + 80)], fill=(235, 235, 235), width=4)
-    d.text((ox + 40, oy + 45), "GIBILÂNDIA CITY", font=fp, fill=(235, 235, 235), anchor="lm")
-    d.text((ox + w - 40, oy + 45), "EPISÓDIO 2", font=fp, fill=(255, 214, 60), anchor="rm")
-    d.text((ox + w / 2, oy + 175), L1, font=f, fill=(250, 250, 250), anchor="mm")
-    d.text((ox + w / 2, oy + 300), L2, font=f2, fill=(250, 250, 250), anchor="mm")
-    # base listrada fixa
-    base = Image.new("RGBA", (w, 70))
-    db = ImageDraw.Draw(base)
-    db.rectangle((0, 0, w, 70), fill=(250, 250, 250))
-    for x in range(-70, w + 70, 110):
-        db.polygon([(x, 70), (x + 55, 70), (x + 125, 0), (x + 70, 0)], fill=INK)
-    db.rectangle((0, 0, w - 1, 69), outline=INK, width=6)
-    im.alpha_composite(base, (ox, oy - 66))
-    # batedor aberto, girando na dobradiça da esquerda
-    bat = base.transpose(Image.FLIP_LEFT_RIGHT)
-    batr = bat.rotate(14, resample=Image.BICUBIC, expand=True, center=(0, 70))
-    im.alpha_composite(batr, (ox - 6, oy - 66 - batr.height + 66))
-    return _borda_branca(im.crop(im.getbbox()).rotate(-3, resample=Image.BICUBIC, expand=True), 14)
-
-
 def postit():
     """8. Post-it amarelo colado com fita, letra de caneta (Permanent Marker)."""
     f = gt.F("permanent-marker", 84)
@@ -202,6 +181,61 @@ def postit():
     fita = fita.rotate(-6, resample=Image.BICUBIC, expand=True)
     im.alpha_composite(fita, (ox + lado // 2 - 110, oy - 32))
     return im.rotate(4, resample=Image.BICUBIC, expand=True)
+
+
+def claquete_partes(numero=2, l1=L1, l2=L2, w=1100):
+    """Claquete escolhida pela dona para a tela final, em duas partes para animar a batida.
+    Devolve (corpo, batedor, dobradica): o corpo já tem a base listrada; o batedor gira em volta
+    da dobradiça (ponto no corpo, canto de cima à esquerda)."""
+    e = w / 820
+    f = gt.F("bebas-neue", 118 * e)
+    f2 = gt.F("bebas-neue", 100 * e)
+    fp = gt.F("bebas-neue", 46 * e)
+    hb = int(70 * e)
+    h = int(400 * e)
+    pad = 30
+    corpo = Image.new("RGBA", (w + 2 * pad, h + hb + 2 * pad))
+    d = ImageDraw.Draw(corpo)
+    ox, oy = pad, pad + hb - 4
+    d.rounded_rectangle((ox, oy, ox + w, oy + h), int(14 * e), fill=(34, 34, 38), outline=INK, width=6)
+    d.line([(ox + 30 * e, oy + 82 * e), (ox + w - 30 * e, oy + 82 * e)], fill=(235, 235, 235), width=4)
+    d.text((ox + 40 * e, oy + 46 * e), "PRÓXIMO EPISÓDIO", font=fp, fill=(255, 214, 60), anchor="lm")
+    d.text((ox + w - 40 * e, oy + 46 * e), f"EP. {numero}", font=fp, fill=(235, 235, 235), anchor="rm")
+    d.text((ox + w / 2, oy + 178 * e), l1, font=f, fill=(250, 250, 250), anchor="mm")
+    d.text((ox + w / 2, oy + 305 * e), l2, font=f2, fill=(250, 250, 250), anchor="mm")
+
+    def listra(invertida):
+        b = Image.new("RGBA", (w, hb))
+        db = ImageDraw.Draw(b)
+        db.rectangle((0, 0, w, hb), fill=(250, 250, 250))
+        for x in range(-hb, w + hb, int(110 * e)):
+            db.polygon([(x, hb), (x + 55 * e, hb), (x + 55 * e + hb, 0), (x + hb, 0)], fill=INK)
+        b = b.transpose(Image.FLIP_LEFT_RIGHT) if invertida else b
+        ImageDraw.Draw(b).rectangle((0, 0, w - 1, hb - 1), outline=INK, width=6)
+        return b
+    corpo.alpha_composite(listra(False), (ox, pad))
+    batedor = listra(True)
+    return corpo, batedor, (ox, pad)
+
+
+def claquete():
+    """7. Claquete de cinema (folha de opções): batedor aberto."""
+    corpo, bat, (hx, hy) = claquete_partes(w=820)
+    return _cola_batedor(corpo, bat, (hx, hy), 16)
+
+
+def _cola_batedor(corpo, bat, dob, ang):
+    """Cola o batedor aberto 'ang' graus em volta da dobradiça (0 = fechado)."""
+    hx, hy = dob
+    L = max(bat.size) * 2
+    tela = Image.new("RGBA", (L, L))
+    tela.alpha_composite(bat, (L // 2, L // 2 - bat.height))  # dobradiça no centro (canto de baixo à esquerda)
+    rot = tela.rotate(ang, resample=Image.BICUBIC)
+    m = L // 2
+    out = Image.new("RGBA", (corpo.width + m, corpo.height + m))
+    out.alpha_composite(corpo, (0, m))
+    out.alpha_composite(rot, (hx - m, hy + m - m))
+    return out.crop(out.getbbox())
 
 
 OPCOES = [("1  JORNAL EXTRA", manchete), ("2  FAIXA DE FITA", faixa), ("3  LETRAS DE REVISTA", revista),

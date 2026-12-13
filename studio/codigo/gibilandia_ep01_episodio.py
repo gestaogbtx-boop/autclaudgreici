@@ -25,6 +25,7 @@ import numpy as np  # noqa: E402
 from PIL import Image, ImageDraw, ImageFont  # noqa: E402
 import gibilandia_abertura as ga  # noqa: E402
 import gibilandia_canal as gc  # noqa: E402
+import gibilandia_titulo_opcoes as tto  # noqa: E402
 import gibilandia_ep01 as ep  # noqa: E402
 import gibilandia_ep01_anim as an  # noqa: E402
 import gibilandia_ep01_vozes as vz  # noqa: E402
@@ -529,6 +530,13 @@ def efeito(tipo):
     rng = np.random.default_rng(5)
     if tipo in ("pop", "boing", "clique", "ding", "vush"):
         return ta.efeito(tipo)
+    if tipo == "claquete":  # CLAC! madeira batendo
+        n = int(0.25 * SR)
+        t = np.arange(n) / SR
+        estalo = rng.standard_normal(n) * np.exp(-t * 90)
+        estalo = estalo - np.convolve(estalo, np.ones(6) / 6, mode="same")  # tira o grave, fica o estalo seco
+        madeira = np.sin(2 * np.pi * 820 * t) * np.exp(-t * 55) + 0.6 * np.sin(2 * np.pi * 1340 * t) * np.exp(-t * 70)
+        return (0.5 * estalo + 0.35 * madeira).astype(np.float32)
     if tipo == "buzina":  # BI-BIII do caminhão
         out = np.zeros(int(0.9 * SR), np.float32)
         for t0, d in ((0.0, 0.16), (0.25, 0.55)):
@@ -905,7 +913,7 @@ def episodio():
     P.append(p)
 
     # ===== TELA FINAL =====
-    P.append(PlanoFuncao(tela_final(), 6.0, sons=[(0.15, "pop"), (0.5, "pop"), (0.7, "pop"), (0.9, "pop"), (2.6, "clique"), (3.6, "clique"), (3.65, "ding")], musica=1.4))
+    P.append(PlanoFuncao(tela_final(), 6.0, sons=[(0.15, "vush"), (T_CLAQUE, "claquete"), (1.4, "pop"), (2.6, "clique"), (3.6, "clique"), (3.65, "ding")], musica=1.4))
     return P
 
 
@@ -935,24 +943,49 @@ def cartao_morador(quem):
     return PlanoFuncao(f, 4.2, sons=[(0.05, "boing"), (0.45, "pop"), (0.75, "pop"), (kw.get("t_extra", 1.0), "pop")])
 
 
+T_CLAQUE = 1.0  # hora em que a claquete bate
+
+
 def tela_final():
+    """Tela final: a claquete (escolha da dona) entra aberta e bate; depois o botão de inscrever."""
     donas = {b: ta.dona_busto(BOCA_DONA[b], 0.62, janela=False) for b in ("fechada",)}
-    prox = gc.lettering("PRÓXIMO CAPÍTULO:", 70, stroke=8, shadow=8, angle=3)
-    # título do próximo capítulo no selo da abertura, em roxo e rosa (a abertura é vermelha e amarela)
-    selo = ga.selo_episodio(2, "O escândalo do Sr. Valdemar", 84,
-                            cores=((120, 60, 200), (255, 110, 180), (236, 70, 150), (255, 230, 120)), sobra=True)
+    corpo, bat, (hx, hy) = tto.claquete_partes(2, w=900)
+    CX = 1110  # bloco mais para o meio, porque a Dona fica no canto esquerdo
+    x0, y0 = CX - corpo.width // 2, 235  # canto do corpo na tela (o batedor fica acima dele)
+    L = max(bat.size) * 2
+    base_bat = Image.new("RGBA", (L, L))
+    base_bat.alpha_composite(bat, (L // 2, L // 2 - bat.height))
+    rots = {}
     botao = gc.botao_inscrever(70)
     inscrito = ta.botao_inscrito(70)
     t1, t2 = 2.6, 3.6
+
+    def angulo(t):
+        if t < T_CLAQUE - 0.14:
+            return 13.0
+        if t < T_CLAQUE:
+            return 13.0 * (1 - ease((t - (T_CLAQUE - 0.14)) / 0.14))
+        return 3.0 * math.exp(-(t - T_CLAQUE) * 9) * abs(math.sin((t - T_CLAQUE) * 25))  # quique depois da batida
 
     def f(t, d):
         img = ta.burst(960, 540, 36, (116, 184, 236), (150, 206, 246), t * 0.10)
         dn = donas["fechada"]
         img.alpha_composite(dn, (330 - dn.width // 2, H - dn.height + 20))
         img = ep.acabamento(img)
-        cola_pop(img, prox, t - 0.15, 1220, 170)
-        cola_pop(img, selo, t - 0.5, 1220, 470)
-        s = an.pop(t - 0.9)
+        s = an.pop(t - 0.15)
+        if s > 0.02:
+            ang = round(angulo(t), 1)
+            if ang not in rots:
+                rots[ang] = base_bat.rotate(ang, resample=Image.BICUBIC)
+            peca_ = Image.new("RGBA", (corpo.width, corpo.height + L // 2))
+            peca_.alpha_composite(corpo, (0, L // 2))
+            peca_.alpha_composite(rots[ang].crop((L // 2 - hx, 0, L // 2 - hx + corpo.width, L // 2)), (0, hy))
+            tremor = int(6 * math.sin(t * 80) * math.exp(-(t - T_CLAQUE) * 10)) if t > T_CLAQUE else 0
+            cy = y0 - L // 2 + peca_.height / 2
+            if s < 0.999:
+                peca_ = peca_.resize((max(1, int(peca_.width * s)), max(1, int(peca_.height * s))), Image.BICUBIC)
+            img.alpha_composite(peca_, (int(CX - peca_.width / 2), int(cy - peca_.height / 2 + tremor)))
+        s = an.pop(t - 1.4)
         aperto = any(0 <= t - tc < 0.18 for tc in (t1, t2))
         b = inscrito if t >= t1 else botao
         if s > 0.02:
@@ -960,10 +993,10 @@ def tela_final():
             bb = b.resize((max(1, int(b.width * sc)), max(1, int(b.height * sc))), Image.BICUBIC)
             if t2 <= t < t2 + 0.8:
                 bb = bb.rotate(8 * math.sin((t - t2) * 30) * math.exp(-(t - t2) * 3), resample=Image.BICUBIC, expand=True)
-            tr.cola(img, bb, 1220, 800)
-        if 1.6 < t < t2 + 0.6:
-            k = ease((t - 1.6) / 0.6)
-            ta.mao_cursor(img, 1900 + (1170 - 1900) * k, 1100 + (880 - 1100) * k, aperto)
+            tr.cola(img, bb, CX, 950)
+        if 1.8 < t < t2 + 0.6:
+            k = ease((t - 1.8) / 0.6)
+            ta.mao_cursor(img, 1900 + (1060 - 1900) * k, 1100 + (1020 - 1100) * k, aperto)
         return img
     return f
 
