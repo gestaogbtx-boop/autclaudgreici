@@ -62,8 +62,8 @@ def capa():
     nome = gc.lettering("GIBILÂNDIA", 168, stroke=15, shadow=15, angle=4)
     cola(nome, 1360, 360)
     # etiqueta rosa "NOVELA EM DESENHO!" em cima do começo do nome (pedido da dona)
-    tj = tarja("NOVELA EM DESENHO!", 72, angulo=4)  # girada para o outro lado (pedido da dona)
-    cola(tj, 1360 - nome.width / 2 + 60 + tj.width / 2, 360 - nome.height / 2 - tj.height / 2 + 70)
+    tj = tarja("NOVELA EM DESENHO!", 56, angulo=4)  # girada para o outro lado (pedido da dona)
+    cola(tj, 1360 - nome.width / 2 + 60 + tj.width / 2, 360 - nome.height / 2 - tj.height / 2 + 115)
     city = ga.city_recortado(98)  # menor e colado embaixo do fim do nome, como na abertura
     junta = 30  # letras do CITY coladinhas uma na outra
     x = 1600 - sum(p.width - junta for p in city) / 2
@@ -72,8 +72,8 @@ def capa():
         x += p.width - junta
     # chamada e botão
     botao = gc.botao_inscrever(92)
-    cola(botao, 1370, 840)
-    ta.mao_cursor(img, 1700, 930, False)
+    cola(botao, 1370, 720)
+    ta.mao_cursor(img, 1700, 810, False)
     return img
 
 
