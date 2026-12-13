@@ -202,13 +202,13 @@ def banner(dona):
     d.text((px + pw / 2, py + 106), "GIBILÂNDIA", font=f, fill=(255, 255, 255), anchor="mm")
     img = halftone(img, period=16)
     # letreiro, carimbo CITY e botão de inscrever, no meio da área segura
-    tx = 1665
+    tx = 1610
     t1 = lettering("GIBILÂNDIA", 122, stroke=13, shadow=13, angle=-3)
     img.alpha_composite(t1, (tx - t1.width // 2, 682 - t1.height // 2))
-    st = adesivo("CITY", 92, angle=9)
-    img.alpha_composite(st, (tx + 232 - st.width // 2, 598 - st.height // 2))
-    bt = botao_inscrever()
-    img.alpha_composite(bt, (tx - bt.width // 2, 852 - bt.height // 2))
+    st = adesivo("CITY", 64, branco=14, angle=-6)
+    img.alpha_composite(st, (tx + 330 - st.width // 2, 772 - st.height // 2))
+    bt = botao_inscrever(52)
+    img.alpha_composite(bt, (tx - 40 - bt.width // 2, 868 - bt.height // 2))
     return img
 
 def main(out):
