@@ -183,7 +183,7 @@ def postit():
     return im.rotate(4, resample=Image.BICUBIC, expand=True)
 
 
-def claquete_partes(numero=2, l1=L1, l2=L2, w=1100):
+def claquete_partes(numero=2, l1=L1, l2=L2, w=1100, topo=None):
     """Claquete escolhida pela dona para a tela final, em duas partes para animar a batida.
     Devolve (corpo, batedor, dobradica): o corpo já tem a base listrada; o batedor gira em volta
     da dobradiça (ponto no corpo, canto de cima à esquerda)."""
@@ -199,10 +199,14 @@ def claquete_partes(numero=2, l1=L1, l2=L2, w=1100):
     ox, oy = pad, pad + hb - 4
     d.rounded_rectangle((ox, oy, ox + w, oy + h), int(14 * e), fill=(34, 34, 38), outline=INK, width=6)
     d.line([(ox + 30 * e, oy + 82 * e), (ox + w - 30 * e, oy + 82 * e)], fill=(235, 235, 235), width=4)
-    d.text((ox + 40 * e, oy + 46 * e), "PRÓXIMO EPISÓDIO", font=fp, fill=(255, 214, 60), anchor="lm")
-    d.text((ox + w - 40 * e, oy + 46 * e), f"EP. {numero}", font=fp, fill=(235, 235, 235), anchor="rm")
-    d.text((ox + w / 2, oy + 178 * e), l1, font=f, fill=(250, 250, 250), anchor="mm")
-    d.text((ox + w / 2, oy + 305 * e), l2, font=f2, fill=(250, 250, 250), anchor="mm")
+    esq, dir_ = topo or ("PRÓXIMO EPISÓDIO", f"EP. {numero}")
+    d.text((ox + 40 * e, oy + 46 * e), esq, font=fp, fill=(255, 214, 60), anchor="lm")
+    d.text((ox + w - 40 * e, oy + 46 * e), dir_, font=fp, fill=(235, 235, 235), anchor="rm")
+    if l2:
+        d.text((ox + w / 2, oy + 178 * e), l1, font=f, fill=(250, 250, 250), anchor="mm")
+        d.text((ox + w / 2, oy + 305 * e), l2, font=f2, fill=(250, 250, 250), anchor="mm")
+    else:  # uma linha só, maior, no meio da lousa
+        d.text((ox + w / 2, oy + 245 * e), l1, font=gt.F("bebas-neue", 170 * e), fill=(250, 250, 250), anchor="mm")
 
     def listra(invertida):
         b = Image.new("RGBA", (w, hb))
