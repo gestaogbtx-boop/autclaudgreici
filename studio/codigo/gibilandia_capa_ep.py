@@ -44,3 +44,60 @@ if __name__ == "__main__":
     n, t, saida = int(sys.argv[1]), sys.argv[2], sys.argv[3]
     capa(n, t).convert("RGB").resize((1280, 720), Image.LANCZOS).save(saida)
     print("ok", saida)
+
+
+# ---------------- modelo do Ep. 2 em diante (pedidos da dona, 13/12/2026) ----------------
+# - fundo nunca amarelo (o GIBILÂNDIA é amarelo e some);
+# - selo = a etiqueta rosa (o outro modelo salvo), colada em cima do nome e começando no começo dele;
+# - a Dona Gibi com a mesma roupa dos episódios (casaquinho verde-água florido, blusa branca, saia lilás).
+
+COR_EP2 = ((150, 212, 186), (192, 236, 214))  # verde-menta
+
+
+def dona_episodio(alto, boca="fechada", pose=("cintura", "acena")):
+    """Dona Gibi de corpo inteiro na roupa dos episódios; alto = dos bobes ao sapato."""
+    import gibilandia_personagens as gp
+
+    def cab(img, hc, s):
+        k = 0.58 * s
+        crop = ep.dona_img(boca).crop((180, 440, 900, 1205))
+        crop = crop.resize((int(crop.width * k), int(crop.height * k)), Image.LANCZOS)
+        img.alpha_composite(crop, (int(hc[0] - (540 - 180) * k), int(hc[1] + 118 * s - (1180 - 440) * k)))
+    f = ep.dona(pose)
+    f["cabeca_img"] = cab
+    tela = Image.new("RGBA", (1600, 2300))
+    gp.pessoa(tela, 800, 2250, 2.0, f)
+    fig = tela.crop(tela.getbbox())
+    k = alto / fig.height
+    return fig.resize((int(fig.width * k), int(alto)), Image.LANCZOS)
+
+
+def selo_etiqueta(numero, titulo, larg):
+    e = so.etiqueta(numero, titulo)
+    k = min(1.0, larg / e.width)
+    return e.resize((int(e.width * k), int(e.height * k)), Image.LANCZOS)
+
+
+def capa_v2(numero, titulo, cor=COR_EP2):
+    img = ta.burst(500, 620, 36, *cor, 0.0)
+    dn = dona_episodio(1300)
+    img.alpha_composite(dn, (450 - dn.width // 2, 70), (0, 0, dn.width, min(dn.height, H - 70)))
+    img = ep.acabamento(img)
+
+    def cola(p, cx, cy):
+        img.alpha_composite(p, (int(cx - p.width / 2), int(cy - p.height / 2)))
+
+    nome = gc.lettering("GIBILÂNDIA", 158, stroke=15, shadow=15, angle=4)
+    nx, ny = 1330, 580
+    esq = nx - nome.width / 2
+    selo = selo_etiqueta(numero, titulo, W - 50 - esq)
+    cola(selo, esq + selo.width / 2, ny - nome.height / 2 - selo.height / 2 + 70)  # colado e começando no G
+    cola(nome, nx, ny)
+    city = ga.city_recortado(84)
+    junta = 24
+    x = 1590 - sum(p.width - junta for p in city) / 2
+    for i, p in enumerate(city):
+        cola(p, x + p.width / 2, ny + 130 + (i % 2) * 10)
+        x += p.width - junta
+    cola(gc.botao_inscrever(48), 1600, ny + 260)
+    return img
