@@ -48,10 +48,10 @@ def gerar(nome, voz, direcao, texto):
             "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voz}}},
         },
     }
-    req = urllib.request.Request(url, data=json.dumps(corpo).encode(), method="POST", headers={
-        "Content-Type": "application/json",
-        "x-goog-api-key": os.environ.get("GEMINI_API_KEY", "chave-no-proxy"),
-    })
+    cab = {"Content-Type": "application/json"}
+    if os.environ.get("GEMINI_API_KEY"):  # no computador; na nuvem o proxy coloca a chave
+        cab["x-goog-api-key"] = os.environ["GEMINI_API_KEY"]
+    req = urllib.request.Request(url, data=json.dumps(corpo).encode(), method="POST", headers=cab)
     for tentativa in range(3):  # às vezes volta sem áudio: tenta de novo
         try:
             with urllib.request.urlopen(req, timeout=120) as r:

@@ -33,6 +33,9 @@ def le_voz(nome):
     with wave.open(c) as w:
         sr = w.getframerate()
         x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
+    on = np.flatnonzero(np.abs(x) > 0.02)  # corta o silêncio do começo e do fim
+    if len(on):
+        x = x[max(0, on[0] - int(0.05 * sr)): on[-1] + int(0.15 * sr)]
     n = int(len(x) * SR / sr)
     return np.interp(np.arange(n) * sr / SR, np.arange(len(x)), x).astype(np.float32)
 
