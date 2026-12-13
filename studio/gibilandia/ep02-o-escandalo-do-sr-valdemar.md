@@ -25,7 +25,7 @@ Rascunho para aprovação da dona, 13/12/2026.
 ## PARTE 1: A LURDES
 
 **CENA 2. Jardim do Seu Orlando.**
-*O Seu Orlando está ajoelhado diante do vaso quebrado, com a roseira (a Lurdes) caída na terra.*
+*O Seu Orlando está ajoelhado diante do vaso quebrado, com a roseira (a Lurdes) caída na terra. Do outro lado da rua, a Dona Gibi está na janela, só olhando, de xícara na mão.*
 
 **SEU ORLANDO:** *(choramingando)* Lurdes... trinta anos juntos. Trinta anos, Lurdes!
 *O Léo chega com o Pipoca no colo e um saquinho de terra.*
@@ -37,7 +37,18 @@ Rascunho para aprovação da dona, 13/12/2026.
 *SOM: porta batendo. O Léo fica sozinho com o Pipoca.*
 **LÉO:** Ele aceitou, né?
 
-*🔎 FRED 1: no canto de cima da tela, uma cabeça ruiva de cabelo enrolado aparece de ponta-cabeça, pendurada no telhado, olhando a rua. Some num piscar.*
+**CENA 2B. Janela da Dona Gibi.**
+**DONA GIBI:** Psiu! Léo! Vem cá.
+*O Léo atravessa a rua com o Pipoca.*
+**DONA GIBI:** Não liga pro Orlando. Ele chora pela Lurdes desde o dia que plantou.
+**LÉO:** Dona Gibi... e o Seu Valdemar? A senhora ficou de contar.
+**DONA GIBI:** *(olha para um lado, para o outro, e chega perto)* O Valdemar...
+*(para no meio)*
+**DONA GIBI:** Não. Aqui não. Essa rua tem ouvido.
+
+*🔎 FRED 1: bem nessa hora, no canto de cima da tela, uma cabeça ruiva de cabelo enrolado aparece de ponta-cabeça, pendurada no telhado da Dona Gibi, ouvindo. Some num piscar.*
+
+**DONA GIBI:** Hoje à noite, na sua casa. Leva a Bia. E eu levo o bolo.
 
 ✂️ **SHORT 1: "Trinta anos, Lurdes!"**
 
@@ -101,7 +112,7 @@ Rascunho para aprovação da dona, 13/12/2026.
 **CENA 8. Sala da casa 12, à noite, ainda cheia de caixas.**
 *A Dona Gibi está na cadeira, com bolo novo. O Léo e a Bia nas caixas.*
 
-**BIA:** Dona Gibi, a senhora prometeu. O Seu Valdemar.
+**BIA:** E então, Dona Gibi? O Léo disse que hoje a senhora conta. O Seu Valdemar.
 **DONA GIBI:** *(olha para os lados, fecha a cortina)* Tá. O Seu Valdemar devia dinheiro.
 **LÉO:** Pra quem?
 **DONA GIBI:** Pra um agiota. Gente ruim. Cobra juro até do ar que você respira.
