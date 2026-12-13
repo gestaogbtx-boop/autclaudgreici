@@ -189,7 +189,47 @@ def noite(img, forca=110):
     return img
 
 
-JAN_SALA = (1240, 110, 1600, 420)  # janela da sala, em cima da poltrona da Dona
+JAN_SALA = (1440, 110, 1800, 420)  # janela da sala, em cima da poltrona da Dona
+# sala: o sofá de um lado e a poltrona do outro, virados um para o outro (a ponta de dentro fica mais longe)
+SOFA_X = (460, 1020)
+POLT_CX = 1620
+Y_ASS = 880                 # altura do assento
+Y_COLO = Y_ASS - 40         # o colo de quem senta fica aqui
+SOFA_K = (390, 1.0, 1090, 0.78)   # (x de fora, escala, x de dentro, escala)
+POLT_K = (1840, 1.0, 1400, 0.78)
+ELEV = 220                  # o que fica mais longe sobe na tela
+S_SALA = 0.74
+LUGAR_LEO = SOFA_X[0] + 30 + (SOFA_X[1] - SOFA_X[0] - 60) / 4
+LUGAR_BIA = SOFA_X[0] + 30 + 3 * (SOFA_X[1] - SOFA_X[0] - 60) / 4
+
+
+def k_em(x, kk):
+    xa, ka, xb, kb = kk
+    u = max(0.0, min(1.0, (x - xa) / (xb - xa)))
+    return ka + (kb - ka) * u
+
+
+def em_perspectiva(img, desenha, kk):
+    """Desenha um móvel numa tela à parte e encolhe cada fatia na vertical em volta do assento:
+    a ponta de dentro fica menor (mais longe), e o móvel parece virado para o meio da sala."""
+    L = Image.new("RGBA", img.size)
+    desenha(L)
+    bb = L.getbbox()
+    if not bb:
+        return
+    for x in range(bb[0], bb[2], 6):
+        k = k_em(x + 3, kk)
+        fat = L.crop((x, 0, x + 6, img.height))
+        nh = max(1, int(img.height * k))
+        fat = fat.resize((6, nh), Image.LANCZOS)
+        img.alpha_composite(fat, (x, int(Y_COLO - Y_COLO * k - (1 - k) * ELEV)))
+
+
+def sentado_em(x, kk):
+    """Escala e chão (linha dos pés) de quem senta no lugar x de um móvel em perspectiva."""
+    k = k_em(x, kk)
+    s = S_SALA * k
+    return s, Y_COLO - (1 - k) * ELEV + 176 * s
 
 
 def sofa_grande(img, x0, x1, y_assento, lugares=3):
@@ -263,15 +303,15 @@ def fundo_sala_noite():
     img.alpha_composite(quadro.rotate(-6, resample=Image.BICUBIC, expand=True), (640, 220))
     porta_fechada(img)
     # abajur e plantinha
-    peca(img, lambda m: m.rectangle([1720, 560, 1800, 840], fill=255), (110, 80, 60))
-    peca(img, lambda m: m.polygon([(1680, 560), (1840, 560), (1800, 440), (1720, 440)], fill=255), (255, 214, 120))
-    gf.vaso(img, 1610, 850, 0.9, "folhas", (240, 236, 226), __import__("random").Random(3))
-    # tapete e sofá
-    peca(img, lambda m: m.ellipse([420, 930, 1660, 1070], fill=255), (200, 90, 90))
-    sofa_grande(img, 500, 1130, 860, lugares=2)
-    poltrona(img, 1420, 860)
-    mesa_centro(img, 1110, 1290, 930)
-    gp.pipoca(img, 400, 1050, 0.55, olhando=1)
+    peca(img, lambda m: m.rectangle([1130, 560, 1180, 840], fill=255), (110, 80, 60))
+    peca(img, lambda m: m.polygon([(1085, 560), (1225, 560), (1190, 450), (1120, 450)], fill=255), (255, 214, 120))
+    gf.vaso(img, 1300, 850, 0.7, "folhas", (240, 236, 226), __import__("random").Random(3))
+    # tapete; o sofá (esquerda) e a poltrona (direita) virados um para o outro; a mesinha no meio
+    peca(img, lambda m: m.ellipse([360, 930, 1780, 1070], fill=255), (200, 90, 90))
+    em_perspectiva(img, lambda L: sofa_grande(L, *SOFA_X, Y_ASS, lugares=2), SOFA_K)
+    em_perspectiva(img, lambda L: poltrona(L, POLT_CX, Y_ASS), POLT_K)
+    mesa_centro(img, 1210, 1370, 940)
+    gp.pipoca(img, 290, 1060, 0.55, olhando=1)
     img = noite(img, 60)
     luz = Image.new("RGBA", (W, H))
     ImageDraw.Draw(luz).ellipse([1300, 300, 2200, 1100], fill=(255, 220, 140, 45))
@@ -700,9 +740,12 @@ def episodio():
             if pula_t is None or not (pula_t <= t < pula_t + 0.45):
                 return (0, 0)
             return (0, -90 * math.sin(math.pi * (t - pula_t) / 0.45))
-        return [Ator("dona", sentada(ficha_dona()), 1420, chao=1000, s=0.7, mov=mov_pula),
-                Ator("leo", ficha(sem(gp.LEO, "detalhes_frente"), olhar=1.4, sentado=True, pose=("segura", "segura")), 680, chao=1000, s=0.7, mov=mov_pula),
-                Ator("bia", ficha(gp.BIA, olhar=1.4, sentado=True, pose=("segura", "segura")), 950, chao=1000, s=0.7, mov=mov_pula)]
+        sd, cd = sentado_em(POLT_CX, POLT_K)
+        sl, cl = sentado_em(LUGAR_LEO, SOFA_K)
+        sb, cb = sentado_em(LUGAR_BIA, SOFA_K)
+        return [Ator("dona", sentada(ficha_dona()), POLT_CX, chao=cd, s=sd, mov=mov_pula),
+                Ator("leo", ficha(sem(gp.LEO, "detalhes_frente"), olhar=1.4, sentado=True, pose=("segura", "segura")), LUGAR_LEO, chao=cl, s=sl, mov=mov_pula),
+                Ator("bia", ficha(gp.BIA, olhar=1.4, sentado=True, pose=("segura", "segura")), LUGAR_BIA, chao=cb, s=sb, mov=mov_pula)]
     jx0, jy0, jx1, jy1 = JAN_SALA
 
     def cortina_sala(t_ini):
@@ -718,29 +761,29 @@ def episodio():
                 xx = jx0 + (xr - jx0) * k2 / 4
                 d.line([(xx, jy0), (xx, jy1)], fill=(160, 70, 100), width=5)
         return f
-    bal_d = (1420, 180, (1420, 470), 560, 40)
+    bal_d = (1560, 180, (1620, 470), 560, 40)
     p = Plano(fundo_sala_noite, sala_atores(), pre=0.4)
-    p.fala(14, balao=(900, 180, (950, 470), 560, 40))
+    p.fala(14, balao=(900, 180, (865, 490), 560, 40))
     t_cort = p.marca("cortina")
     p.som("cortina")
     p.pausa(0.5)
     p.extras_antes.insert(0, cortina_sala(t_cort))
     for n in (15, 16, 17, 18, 19, 20, 21, 22):
         quem = e1.FALAS[n][2]
-        bal = bal_d if quem == "dona" else ((620, 180, (680, 470), 560, 40) if quem == "leo" else (900, 180, (950, 470), 560, 40))
+        bal = bal_d if quem == "dona" else ((600, 180, (615, 480), 560, 40) if quem == "leo" else (900, 180, (865, 490), 560, 40))
         if n == 22:
-            bal = (840, 180, (840, 470), 560, 40)
+            bal = (740, 180, (740, 480), 560, 40)
         p.fala(n, balao=bal)
     p.pausa(0.2)
     P.append(p)
     # close na Dona: o zíper na boca e a fofoca que ela não conta; o Fred espia pela fresta da janela
     p = Plano(fundo_sala_noite, sala_atores(), corte="seco", pre=0.2)
     p.extras_antes.insert(0, cortina_sala(-10))
-    bal_dc = (900, 300, (1330, 560), 520, 40)
+    bal_dc = (1100, 300, (1540, 560), 520, 40)
     t23 = p.fala(23, balao=bal_dc)
     zip_ = onomatopeia("ZÍÍÍP!", 70, cor=(250, 250, 250), angulo=6)
-    p.extras.append(lambda img, t: cola_pop(img, zip_, t - t23 - 0.9, 1580, 620) if 0 <= t - t23 - 0.9 < 1.2 else None)
-    p.fala(24, balao=(760, 300, (950, 560), 520, 40))
+    p.extras.append(lambda img, t: cola_pop(img, zip_, t - t23 - 0.9, 1790, 620) if 0 <= t - t23 - 0.9 < 1.2 else None)
+    p.fala(24, balao=(700, 300, (865, 560), 520, 40))
     p.fala(25, balao=bal_dc)
     p.pausa(0.6)
     p.fala(26, balao=bal_dc)
@@ -789,12 +832,12 @@ def episodio():
     # a Dona com a boca cheia de bolo
     # close na Dona, de boca cheia: ela pegou o bolo da mesinha
     atores_b = sala_atores()
-    dona_bolo = Ator("dona", sentada(ficha_dona(objeto=ep._bolo)), 1420, chao=1000, s=0.7)
+    dona_bolo = Ator("dona", sentada(ficha_dona(objeto=ep._bolo)), POLT_CX, chao=atores_b[0].chao, s=atores_b[0].s)
     atores_b[0] = dona_bolo
     p = Plano(fundo_sala_noite, atores_b, corte="seco", pre=0.5)
     p.extras_antes.insert(0, cortina_sala(-10))
     nhac = onomatopeia("NHAC!", 50, cor=(255, 200, 80), angulo=8)
-    p.extras.append(lambda img, t: cola_pop(img, nhac, t - 0.05, 1590, 470) if t < 1.0 else None)
+    p.extras.append(lambda img, t: cola_pop(img, nhac, t - 0.05, 1790, 470) if t < 1.0 else None)
     hx, hy = dona_bolo.cabeca()
     hy += 70 * dona_bolo.s  # sentada: a cabeça fica mais baixa
     k = dona_bolo.s
@@ -807,9 +850,9 @@ def episodio():
         for sx in (-1, 1):  # bochechas cheias
             d.ellipse([hx + (sx * 95 - 40) * k, hy - 10 * k, hx + (sx * 95 + 40) * k, hy + 70 * k], outline=INK, width=4)
     p.extras_antes.append(migalhas)
-    p.fala(30, balao=(1170, 420, (1360, 520), 320, 26))
+    p.fala(30, balao=(1370, 420, (1560, 520), 320, 26))
     p.pausa(0.3)
-    p.zoom = lambda t: (1.75, (1420, 620))
+    p.zoom = lambda t: (1.75, (1620, 620))
     P.append(p)
     # de volta à porta: o cartão dourado e a saída
     fred = Ator("fred", ficha(gp.FRED), 960, chao=1010, s=0.92)
