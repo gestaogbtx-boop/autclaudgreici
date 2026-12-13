@@ -184,6 +184,12 @@ def pessoa(img, cx, chao, s, f):
         elif pose == "acena":
             pts = [o, (o[0] + sx * 70 * s, Y(-420)), (o[0] + sx * 80 * s, Y(-520))]
             maos.append((pts[-1][0], pts[-1][1] - 30 * s, -sx * 8, sx))
+        elif pose == "tchau":  # dando tchau: antebraço para cima, balança pelo cotovelo (f["aceno"], em graus)
+            cot = (o[0] + sx * 78 * s, Y(-330))
+            a = math.radians(sx * (18 + f.get("aceno", 0)))
+            mao = (cot[0] + 120 * s * math.sin(a), cot[1] - 120 * s * math.cos(a))
+            pts = [o, cot, mao]
+            maos.append((mao[0], mao[1] - 22 * s, -sx * (18 + f.get("aceno", 0)), sx))
         elif pose == "cintura":
             pts = [o, (o[0] + sx * 62 * s, Y(-310)), (X(sx * 58), Y(-260))]
             maos.append((pts[-1][0], pts[-1][1], sx * 110, sx))

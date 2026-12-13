@@ -51,8 +51,100 @@ def recordatorio(img, texto, x=60, y=50, larg=900, size=40):
         d.text((x + 30, y + 20 + i * lh), l, font=f, fill=INK)
 
 
+FONTES_RECORTE = [
+    "/usr/share/fonts/opentype/inter/Inter-Black.otf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf",
+    "/usr/share/fonts/truetype/crosextra/Caladea-Bold.ttf",
+    "/usr/share/fonts/truetype/freefont/FreeSerifBold.ttf",
+    "/usr/share/fonts/truetype/crosextra/Carlito-Bold.ttf",
+    "/usr/share/fonts/truetype/freefont/FreeSansBold.ttf",
+    "/usr/share/fonts/truetype/crosextra/Caladea-BoldItalic.ttf",
+]
+# papel e cor da letra (revista, jornal, papel kraft, cartolina colorida)
+PAPEIS = [((250, 248, 238), INK), ((24, 24, 28), (255, 255, 255)), ((255, 214, 64), INK), ((236, 200, 150), (120, 40, 30)),
+          ((240, 110, 150), (255, 255, 255)), ((90, 190, 180), INK), ((250, 248, 238), (214, 36, 44)), ((70, 110, 200), (255, 255, 255))]
+
+
+def recorte(texto, size=110, seed=1, angulo=0):
+    """Letras de recorte e colagem: cada letra recortada de um papel diferente, com fonte própria,
+    bordas tortinhas, um pouco girada e com sombra, coladas lado a lado."""
+    import random
+    from PIL import ImageFilter
+    rnd = random.Random(seed * 7919 + len(texto))
+    pecas = []
+    for i, ch in enumerate(texto):
+        if ch == " ":
+            pecas.append(None)
+            continue
+        sz = int(size * rnd.uniform(0.85, 1.12))
+        f = ImageFont.truetype(FONTES_RECORTE[rnd.randrange(len(FONTES_RECORTE))], sz)
+        papel, tinta = PAPEIS[rnd.randrange(len(PAPEIS))]
+        l, t, r, b = f.getbbox(ch)
+        pad = int(size * 0.14)
+        w, h = r - l + 2 * pad, b - t + 2 * pad
+        # contorno do recorte: polígono irregular em volta da letra
+        pts = []
+        for k in range(10):
+            ang = 2 * 3.14159 * k / 10
+            import math
+            ex = w / 2 * 1.06 * (1 if abs(math.cos(ang)) > 0.3 else abs(math.cos(ang)) / 0.3) * (1 if math.cos(ang) >= 0 else -1)
+            ey = h / 2 * 1.06 * (1 if abs(math.sin(ang)) > 0.3 else abs(math.sin(ang)) / 0.3) * (1 if math.sin(ang) >= 0 else -1)
+            pts.append((ex + rnd.uniform(-pad * 0.5, pad * 0.5), ey + rnd.uniform(-pad * 0.5, pad * 0.5)))
+        M = int(max(w, h) * 1.4) + 20
+        c = M / 2
+        lay = Image.new("RGBA", (M, M))
+        sombra = Image.new("L", (M, M))
+        ImageDraw.Draw(sombra).polygon([(c + x + 6, c + y + 8) for x, y in pts], fill=110)
+        lay.paste(Image.new("RGBA", (M, M), INK), mask=sombra.filter(ImageFilter.GaussianBlur(2)))
+        ImageDraw.Draw(lay).polygon([(c + x, c + y) for x, y in pts], fill=papel)
+        ImageDraw.Draw(lay).text((c - (r - l) / 2 - l, c - (b - t) / 2 - t), ch, font=f, fill=tinta)
+        lay = lay.rotate(rnd.uniform(-9, 9), resample=Image.BICUBIC)
+        pecas.append((lay, w, rnd.uniform(-size * 0.08, size * 0.08)))
+    larg = sum(p[1] * 0.92 if p else size * 0.35 for p in pecas) + size
+    out = Image.new("RGBA", (int(larg), int(size * 2.2)))
+    x = size * 0.5
+    for p in pecas:
+        if p is None:
+            x += size * 0.35
+            continue
+        lay, w, dy = p
+        out.alpha_composite(lay, (int(x + w / 2 - lay.width / 2), int(out.height / 2 + dy - lay.height / 2)))
+        x += w * 0.92
+    out = out.crop(out.getbbox())
+    return out.rotate(angulo, resample=Image.BICUBIC, expand=True)
+
+
+def etiqueta(texto, size=40, angulo=-2):
+    """Tira de papel rasgada com o texto à máquina de escrever (legenda colada embaixo do nome)."""
+    import random
+    from PIL import ImageFilter
+    rnd = random.Random(len(texto))
+    f = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", size)
+    tw = f.getlength(texto)
+    w, h = int(tw + size * 1.4), int(size * 1.9)
+    M = 30
+    lay = Image.new("RGBA", (w + 2 * M, h + 2 * M))
+    topo = [(M + x, M + rnd.uniform(-5, 5)) for x in range(0, w + 1, 14)]
+    base = [(M + x, M + h + rnd.uniform(-5, 5)) for x in range(w, -1, -14)]
+    sombra = Image.new("L", lay.size)
+    ImageDraw.Draw(sombra).polygon([(x + 6, y + 8) for x, y in topo + base], fill=110)
+    lay.paste(Image.new("RGBA", lay.size, INK), mask=sombra.filter(ImageFilter.GaussianBlur(2)))
+    ImageDraw.Draw(lay).polygon(topo + base, fill=(250, 248, 238))
+    ImageDraw.Draw(lay).text((M + w / 2, M + h / 2), texto, font=f, fill=INK, anchor="mm")
+    return lay.rotate(angulo, resample=Image.BICUBIC, expand=True)
+
+
 def cola(img, peca_img, cx, cy):
     img.alpha_composite(peca_img, (int(cx - peca_img.width / 2), int(cy - peca_img.height / 2)))
+
+
+def tchau(ficha, aceno):
+    """Mesma ficha, com a mão do lado direito da tela dando tchau (a outra continua segurando o objeto)."""
+    f = dict(ficha)
+    esq = f.get("pose", ("baixo", "baixo"))[0]
+    f["pose"] = (esq, "tchau")
+    f["aceno"] = aceno
+    return f
 
 
 def cartao(ficha, nome, cor_nome, c1, c2, frase, extra=None, legenda=None):
@@ -61,13 +153,13 @@ def cartao(ficha, nome, cor_nome, c1, c2, frase, extra=None, legenda=None):
     d = ImageDraw.Draw(img)
     d.rectangle([0, 1000, W, H], fill=(214, 210, 200))
     d.line([(0, 1000), (W, 1000)], fill=INK, width=6)
-    pessoa(img, 620, 1010, 1.32, dict(ficha))
+    pessoa(img, 620, 1010, 1.32, tchau(ficha, 20))
     if extra:
         extra(img)
     img = ep.acabamento(img)
-    cola(img, gc.adesivo(nome, 120, cor=cor_nome, branco=18, angle=6), 1400, 520)
+    cola(img, recorte(nome, 120 if len(nome) < 9 else 100, seed=len(nome), angulo=4), 1440, 540)
     if legenda:
-        cola(img, gc.lettering(legenda, 54, fill=(255, 255, 255), stroke=8, shadow=8, angle=-3), 1400, 700)
+        cola(img, etiqueta(legenda), 1440, 720)
     recordatorio(img, frase, x=1000, y=60, larg=780)
     return img
 
@@ -88,21 +180,21 @@ def q2_rua():
     img = ep.acabamento(img)
     t1 = gc.lettering("GIBILÂNDIA", 150, stroke=14, shadow=14, angle=4)
     cola(img, t1, 1000, 560)
-    cola(img, gc.adesivo("CITY", 80, branco=16, angle=4), 1420, 680)
+    cola(img, recorte("CITY", 90, seed=11, angulo=4), 1420, 690)
     recordatorio(img, FALAS[1], x=600, y=60, larg=760)
     return img
 
 
 def q3_casal():
     img = ep.cena2(baloes=False)
-    cola(img, gc.adesivo("LÉO & BIA", 70, cor=(240, 110, 60), branco=14, angle=-5), 1000, 150)
+    cola(img, recorte("LÉO & BIA", 72, seed=3, angulo=-3), 1000, 150)
     recordatorio(img, FALAS[2], x=60, y=50, larg=560, size=36)
     return img
 
 
 def _fala_rosa(img):
     """A Lurdes (a rosa) respondendo: balãozinho."""
-    ep.balao(img, "OI!", 920, 300, (700, 470), larg=120, size=44)
+    ep.balao(img, "OI!", 330, 330, (560, 480), larg=120, size=44)
 
 
 def _gotas_mari(img):
@@ -160,7 +252,7 @@ def q8_cafe():
     for x in (1430, 1460, 1490):
         d.arc([x - 14, 660, x + 14, 730], 100, 260, fill=(250, 250, 250), width=6)
     img = ep.acabamento(img)
-    cola(img, gc.adesivo("PRA VOCÊ", 60, cor=(220, 50, 90), branco=12, angle=8), 1640, 690)
+    cola(img, recorte("PRA VOCÊ", 70, seed=5, angulo=6), 1640, 690)
     ep.balao(img, FALAS[7].upper(), 1450, 230, (1000, 420), larg=600, size=38)
     return img
 
@@ -173,7 +265,7 @@ def q9_inscreva():
     img.alpha_composite(dona, (330 - dona.width // 2, H - dona.height + 20))
     img = ep.acabamento(img)
     cola(img, gc.lettering("GIBILÂNDIA", 170, stroke=15, shadow=15, angle=4), 1220, 330)
-    cola(img, gc.adesivo("CITY", 92, branco=16, angle=4), 1700, 450)
+    cola(img, recorte("CITY", 100, seed=11, angulo=4), 1700, 460)
     cola(img, gc.botao_inscrever(70), 1180, 620)
     recordatorio(img, "SE INSCREVE E ATIVA O SININHO!", x=860, y=770, larg=820, size=36)
     return img

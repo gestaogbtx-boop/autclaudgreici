@@ -107,14 +107,14 @@ def q2(fala):
     ep.cena_rua(rua, com_caminhao=False)
     rua = ep.acabamento(rua)
     logo = lettering_camada("GIBILÂNDIA", 1000, 560, 150, stroke=14, shadow=14, angle=4)
-    city = adesivo_camada("CITY", 1420, 680, size=80, branco=16, angle=4)
+    city = camada(lambda L: tr.cola(L, tr.recorte("CITY", 90, seed=11, angulo=4), 1420, 690))
     rec = recordatorio_camada(tr.FALAS[1], x=600, y=60, larg=760)
     eventos.extend([(0.2, "pop"), (0.55, "pop")])
 
     def f(t, dur):
         img = an.zoom(rua, 1.10 - 0.10 * an.ease_out(t / dur), (960, 600)).copy()
         cola_pop(img, logo, t - 0.2, (1000, 560))
-        cola_pop(img, city, t - 0.55, (1420, 680))
+        cola_pop(img, city, t - 0.55, (1420, 690))
         cola_desce(img, rec, t - 0.1)
         return img
     return f
@@ -122,7 +122,7 @@ def q2(fala):
 
 def q3(fala):
     base = ep.cena2(baloes=False)
-    nome = adesivo_camada("LÉO & BIA", 1000, 150, size=70, cor=(240, 110, 60), branco=14, angle=-5)
+    nome = camada(lambda L: tr.cola(L, tr.recorte("LÉO & BIA", 72, seed=3, angulo=-3), 1000, 150))
     rec = recordatorio_camada(tr.FALAS[2], x=60, y=50, larg=560, size=36)
     eventos.append((0.5, "pop"))
 
@@ -135,30 +135,29 @@ def q3(fala):
 
 
 def cartao(ficha, nome, cor_nome, c1, c2, frase, extra=None, legenda=None, t_extra=1.0):
-    pers = camada(lambda L: pessoa(L, 620, 1010, 1.32, dict(ficha)))
+    # tchau: o antebraço balança pelo cotovelo; quadros prontos para alguns ângulos
+    ACENOS = list(range(-24, 25, 6))
+    pers = {ac: camada(lambda L, ac=ac: pessoa(L, 620, 1010, 1.32, tr.tchau(ficha, ac))) for ac in ACENOS}
     ext = camada(extra) if extra else None
     chao = camada(lambda L: (ImageDraw.Draw(L).rectangle([0, 1000, W, H], fill=(214, 210, 200)),
                              ImageDraw.Draw(L).line([(0, 1000), (W, 1000)], fill=INK, width=6)))
-    nm = adesivo_camada(nome, 1400, 520, size=120, cor=cor_nome, branco=18, angle=6)
-    lg = lettering_camada(legenda, 1400, 700, 54, fill=(255, 255, 255), stroke=8, shadow=8, angle=-3) if legenda else None
+    nm = camada(lambda L: tr.cola(L, tr.recorte(nome, 120 if len(nome) < 9 else 100, seed=len(nome), angulo=4), 1440, 540))
+    lg = camada(lambda L: tr.cola(L, tr.etiqueta(legenda), 1440, 720)) if legenda else None
     rec = recordatorio_camada(frase, x=1000, y=60, larg=780)
     eventos.extend([(0.05, "boing"), (0.45, "pop"), (0.75, "pop"), (t_extra, "pop")])
 
     def f(t, dur):
         img = burst(620, 1080, 30, c1, c2, t * 0.12)
         img.alpha_composite(chao)
-        # o morador pula para dentro do quadro, preso pelos pés
-        s = an.pop(t * 1.1 - 0.05)
-        if s > 0.02:
-            amassa = 1 + 0.03 * math.sin(t * 2 * math.pi * 0.8)  # respiração
-            an.cola_escalado(img, pers, s * amassa if s >= 1 else s, (620, 1010))
+        ac = 24 * math.sin(t * 2 * math.pi * 1.3)  # tchau, tchau!
+        img.alpha_composite(pers[min(ACENOS, key=lambda v: abs(v - ac))])
         if ext is not None:
             cola_pop(img, ext, t - t_extra, (620, 500))
         img = ep.acabamento(img)
         cola_desce(img, rec, t - 0.15)
-        cola_pop(img, nm, t - 0.45, (1400, 520))
+        cola_pop(img, nm, t - 0.45, (1440, 540))
         if lg is not None:
-            cola_pop(img, lg, t - 0.75, (1400, 700))
+            cola_pop(img, lg, t - 0.75, (1440, 720))
         return img
     return f
 
@@ -170,7 +169,7 @@ def q8(fala):
                              ep.peca(L, lambda m: m.ellipse([1360, 830, 1560, 870], fill=255), (250, 250, 250)),
                              ep.peca(L, lambda m: m.rounded_rectangle([1400, 740, 1520, 850], 30, fill=255), (240, 120, 150)),
                              ep.peca(L, lambda m: m.ellipse([1500, 765, 1560, 825], fill=255), (240, 120, 150))])
-    pra = adesivo_camada("PRA VOCÊ", 1640, 690, size=60, cor=(220, 50, 90), branco=12, angle=8)
+    pra = camada(lambda L: tr.cola(L, tr.recorte("PRA VOCÊ", 70, seed=5, angulo=6), 1640, 690))
     bal = camada(lambda L: ep.balao(L, tr.FALAS[7].upper(), 1450, 230, (1000, 420), larg=600, size=38))
     eventos.extend([(0.25, "pop"), (1.2, "pop")])
 
@@ -218,7 +217,7 @@ def botao_inscrito(size):
 def q9(fala, dur_fala):
     donas = {b: dona_busto(BOCA_DONA[b], 0.62) for b in ("fechada", "meia", "aberta")}
     logo = lettering_camada("GIBILÂNDIA", 1220, 330, 170, stroke=15, shadow=15, angle=4)
-    city = adesivo_camada("CITY", 1700, 450, size=92, branco=16, angle=4)
+    city = camada(lambda L: tr.cola(L, tr.recorte("CITY", 100, seed=11, angulo=4), 1700, 460))
     botao = gc.botao_inscrever(70)
     inscrito = botao_inscrito(70)
     rec = recordatorio_camada("SE INSCREVE E ATIVA O SININHO!", x=860, y=770, larg=820, size=36)
@@ -232,7 +231,7 @@ def q9(fala, dur_fala):
         img.alpha_composite(dn, (330 - dn.width // 2, H - dn.height + 20 + bob(t)))
         img = ep.acabamento(img)
         cola_pop(img, logo, t - 0.15, (1220, 330))
-        cola_pop(img, city, t - 0.45, (1700, 450))
+        cola_pop(img, city, t - 0.45, (1700, 460))
         # botão: aparece, depois é apertado duas vezes e fica cinza de "inscrito"
         s = an.pop(t - 0.5)
         aperto = any(0 <= t - tc < 0.18 for tc in (t_clique1, t_clique2))
