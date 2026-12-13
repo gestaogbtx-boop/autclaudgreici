@@ -107,19 +107,18 @@ def dona_gibi():
     # braços apoiados na almofada: antebraços deitados, mãos no meio
     piece(img, lambda d: rp.thick(d, T(340, 720, 292, 955, 410, 960), 92), (64, 168, 168))
     piece(img, lambda d: rp.thick(d, T(740, 720, 788, 955, 718, 960), 92), (56, 150, 150))
-    # mão direita (do leitor) deitada na almofada: palma e quatro dedos para a esquerda
-    piece(img, lambda d: [d.rounded_rectangle(P(598 + k * 4, 920 + k * 16, 662, 936 + k * 16), 8, fill=255) for k in range(4)], SKIN)
-    piece(img, lambda d: d.rounded_rectangle(P(644, 914, 726, 988), 30, fill=255), SKIN)
-    piece(img, lambda d: d.rounded_rectangle(P(636, 896, 676, 924), 12, fill=255), SKIN)  # polegar
-    # mão esquerda segurando a xícara por baixo: a xícara apoiada na palma,
-    # as pontas dos dedos aparecendo do lado direito e o polegar encostado na lateral
-    piece(img, lambda d: [d.rounded_rectangle(P(500, 930 + k * 13, 556 - k * 4, 944 + k * 13), 7, fill=255) for k in range(4)], SKIN)
-    piece(img, lambda d: d.rounded_rectangle(P(392, 924, 530, 990), 30, fill=255), SKIN)
-    piece(img, lambda d: d.rounded_rectangle(P(420, 830, 540, 950), 22, fill=255), (252, 250, 244))
-    piece(img, lambda d: d.arc(P(515, 856, 572, 922), 270, 90, fill=255, width=14), (252, 250, 244))
-    piece(img, lambda d: d.ellipse(P(432, 835, 528, 860), fill=255), (120, 72, 44), None)
-    piece(img, lambda d: d.rounded_rectangle(P(396, 880, 428, 946), 14, fill=255), SKIN)  # polegar na lateral
-    piece(img, lambda d: [d.arc(P(x - 20, 740, x + 20, 830), 90, 270, fill=255, width=6) for x in (465, 505)], (250, 250, 250), None)
+    # mãos no estilo "luvinha": uma forma só para os dedos, mais o polegar,
+    # num contorno único (sem desenhar cada dedo)
+    # mão direita (do leitor) deitada na almofada, com os dedos para a esquerda
+    piece(img, lambda d: (d.rounded_rectangle(P(608, 918, 730, 990), 36, fill=255),
+                          d.ellipse(P(626, 886, 676, 946), fill=255)), SKIN)
+    # xícara e a mão esquerda segurando pela lateral, com o polegar por cima da borda
+    piece(img, lambda d: d.rounded_rectangle(P(430, 830, 550, 950), 22, fill=255), (252, 250, 244))
+    piece(img, lambda d: d.arc(P(525, 856, 582, 922), 270, 90, fill=255, width=14), (252, 250, 244))
+    piece(img, lambda d: d.ellipse(P(442, 835, 538, 860), fill=255), (120, 72, 44), None)
+    piece(img, lambda d: (d.rounded_rectangle(P(378, 880, 456, 978), 36, fill=255),
+                          d.ellipse(P(420, 860, 466, 906), fill=255)), SKIN)
+    piece(img, lambda d: [d.arc(P(x - 20, 740, x + 20, 830), 90, 270, fill=255, width=6) for x in (475, 515)], (250, 250, 250), None)
     # vasinho de violetas no canto do parapeito
     piece(img, lambda d: d.polygon(P(790, 1000, 900, 1000, 885, 1065, 805, 1065), fill=255), (196, 110, 70))
     piece(img, lambda d: [d.ellipse(P(x - 30, y - 30, x + 30, y + 30), fill=255) for x, y in [(815, 975), (875, 975), (845, 945)]], (80, 150, 70))
