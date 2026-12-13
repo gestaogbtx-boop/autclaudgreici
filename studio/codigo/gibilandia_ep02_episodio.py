@@ -693,7 +693,7 @@ def episodio():
     # ===== a capa no primeiro segundo =====
     import gibilandia_capa_ep as gce
     capa_img = gce.capa_v2(2, TITULO).convert("RGBA")
-    P.append(PlanoFuncao(lambda t, d: capa_img.copy(), 1.0, corte="seco", musica=0))
+    P.append(PlanoFuncao(lambda t, d: capa_img.copy(), 0.6, corte="seco", musica=0, sons=[(0.0, "pop")]))  # rapidinha, com um POP (miniatura em 0,5 s)
 
     # ===== CENA 1: janela da Dona Gibi =====
     fundo1, _, pos1, frente1 = ep.cena1_camadas()
