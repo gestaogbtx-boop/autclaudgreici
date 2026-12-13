@@ -71,9 +71,9 @@ def perfil(dona):
     side = 1000
     top = 470
     crop = img.crop((cx - side // 2, top, cx + side // 2, top + side)).resize((800, 800), Image.LANCZOS)
-    # anel preto: o YouTube mostra a foto em círculo
-    d = ImageDraw.Draw(crop)
-    d.ellipse([6, 6, 794, 794], outline=INK, width=14)
+    # nome na parte de baixo, dentro do círculo que o YouTube mostra
+    tag = lettering("DONA GIBI", 92, stroke=10, shadow=9, angle=-5)
+    crop.alpha_composite(tag, (400 - tag.width // 2, 655 - tag.height // 2))
     return crop
 
 # ---------- banner ----------
@@ -92,6 +92,60 @@ def predio(d, x, y, w, h, cor, janelas=True, telhado=None):
             for xx in range(int(x + 34), int(x + w - jw - 20), 92):
                 acesa = (xx * 7 + yy * 3) % 5 < 2
                 d.rounded_rectangle([xx, yy, xx + jw, yy + jh], 8, fill=(255, 224, 120) if acesa else (120, 160, 210), outline=INK, width=5)
+
+def carimbo(texto, size=96, cor=(214, 36, 44), angle=12, seed=7):
+    """Carimbo de borracha: moldura dupla, letras vazadas e falhas de tinta."""
+    f = ImageFont.truetype(FONT, size)
+    tw = int(f.getlength(texto))
+    w, h = tw + 90, size + 70
+    img = Image.new("RGBA", (w + 20, h + 20))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([10, 10, w + 10, h + 10], 18, fill=(255, 248, 232, 235), outline=cor, width=9)
+    d.rounded_rectangle([24, 24, w - 4, h - 4], 12, outline=cor, width=4)
+    d.text(((w + 20) / 2, (h + 20) / 2 + 2), texto, font=f, fill=cor, anchor="mm")
+    a = np.array(img)
+    rng = np.random.default_rng(seed)
+    falha = rng.random(a.shape[:2]) < 0.06
+    a[..., 3] = np.where(falha, a[..., 3] * 0.25, a[..., 3]).astype(np.uint8)
+    return Image.fromarray(a).rotate(angle, resample=Image.BICUBIC, expand=True)
+
+def adesivo(texto, size=110, cor=(240, 70, 60), branco=18, angle=10):
+    """Adesivo recortado: letras coloridas, borda branca grossa, fio preto e sombra."""
+    from PIL import ImageFilter
+    f = ImageFont.truetype(FONT_IT, size)
+    pad = branco + 40
+    w, h = int(f.getlength(texto)) + 2 * pad, size + 2 * pad
+    m = Image.new("L", (w, h))
+    ImageDraw.Draw(m).text((w / 2, h / 2), texto, font=f, fill=255, anchor="mm", stroke_width=4, stroke_fill=255)
+    k = 2 * branco + 1
+    bran = m.filter(ImageFilter.MaxFilter(k)).filter(ImageFilter.GaussianBlur(3)).point(lambda v: 255 if v > 90 else 0)
+    fio = bran.filter(ImageFilter.MaxFilter(9))
+    out = Image.new("RGBA", (w + 16, h + 16))
+    sombra = Image.new("RGBA", (w, h), INK + (0,)); sombra.putalpha(fio.point(lambda v: v * 0.55))
+    out.alpha_composite(sombra, (12, 12))
+    camada = Image.new("RGBA", (w, h), INK); camada.putalpha(fio); out.alpha_composite(camada, (0, 0))
+    camada = Image.new("RGBA", (w, h), (255, 255, 255)); camada.putalpha(bran); out.alpha_composite(camada, (0, 0))
+    camada = Image.new("RGBA", (w, h), cor); camada.putalpha(m); out.alpha_composite(camada, (0, 0))
+    # brilho de adesivo: faixa clara no alto das letras
+    a = np.array(out)
+    return Image.fromarray(a).rotate(angle, resample=Image.BICUBIC, expand=True)
+
+def botao_inscrever(size=62):
+    f = ImageFont.truetype(FONT, size)
+    tw = int(f.getlength("INSCREVA-SE"))
+    w, h = tw + 190, size + 64
+    img = Image.new("RGBA", (w + 16, h + 16))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([14, 14, w + 14, h + 14], h // 2, fill=INK)
+    d.rounded_rectangle([0, 0, w, h], h // 2, fill=(232, 30, 30), outline=INK, width=7)
+    # sininho
+    bx, by = 72, h / 2
+    d.pieslice([bx - 26, by - 30, bx + 26, by + 22], 180, 360, fill=(255, 255, 255))
+    d.rectangle([bx - 26, by - 4, bx + 26, by + 14], fill=(255, 255, 255))
+    d.rectangle([bx - 33, by + 12, bx + 33, by + 20], fill=(255, 255, 255))
+    d.ellipse([bx - 9, by + 18, bx + 9, by + 34], fill=(255, 255, 255))
+    d.text((122 + tw / 2, h / 2 + 2), "INSCREVA-SE", font=f, fill=(255, 255, 255), anchor="mm")
+    return img.rotate(-2, resample=Image.BICUBIC, expand=True)
 
 def banner(dona):
     img = Image.new("RGBA", (BW, BH))
@@ -137,30 +191,24 @@ def banner(dona):
     d.rectangle(win, outline=INK, width=5)
     d.rounded_rectangle([win[0] - 20, win[3] - 10, win[2] + 20, win[3] + 30], 10, fill=(220, 64, 80), outline=INK, width=6)
     d.rectangle([hx + 150, BH - 400, hx + 270, BH - 190], fill=(150, 90, 60), outline=INK, width=7)
-    # placa da cidade, à direita
-    px, py = 2170, 900
-    d.rectangle([px + 70, py + 120, px + 90, BH - 190], fill=(120, 120, 130), outline=INK, width=5)
-    d.rectangle([px + 170, py + 120, px + 190, BH - 190], fill=(120, 120, 130), outline=INK, width=5)
-    d.rounded_rectangle([px, py, px + 260, py + 140], 14, fill=(64, 168, 96), outline=INK, width=7)
-    f = ImageFont.truetype(FONT, 34)
-    d.text((px + 130, py + 48), "BEM-VINDO A", font=f, fill=(255, 255, 255), anchor="mm")
-    d.text((px + 130, py + 95), "GIBILÂNDIA", font=f, fill=(255, 255, 255), anchor="mm")
+    # placa da cidade, ao lado da casa (dentro da área que aparece no celular)
+    px, py, pw, ph = 968, 720, 300, 160
+    d.rectangle([px + 70, py + ph - 10, px + 92, BH - 190], fill=(120, 120, 130), outline=INK, width=5)
+    d.rectangle([px + pw - 92, py + ph - 10, px + pw - 70, BH - 190], fill=(120, 120, 130), outline=INK, width=5)
+    d.rounded_rectangle([px, py, px + pw, py + ph], 16, fill=(64, 168, 96), outline=INK, width=7)
+    d.rounded_rectangle([px + 12, py + 12, px + pw - 12, py + ph - 12], 10, outline=(255, 255, 255), width=4)
+    f = ImageFont.truetype(FONT, 33)
+    d.text((px + pw / 2, py + 56), "BEM-VINDO A", font=f, fill=(255, 255, 255), anchor="mm")
+    d.text((px + pw / 2, py + 106), "GIBILÂNDIA", font=f, fill=(255, 255, 255), anchor="mm")
     img = halftone(img, period=16)
-    # letreiro e frase, no meio da área segura
-    tx = 1510  # centro do letreiro, à direita da casa, dentro da área segura
-    t1 = lettering("GIBILÂNDIA", 160, stroke=15, shadow=15, angle=-3)
-    t2 = lettering("CITY", 160, fill=(255, 120, 90), stroke=15, shadow=15, angle=-3)
-    img.alpha_composite(t1, (tx - t1.width // 2, 435))
-    img.alpha_composite(t2, (tx - t2.width // 2, 600))
-    f2 = ImageFont.truetype(FONT, 50)
-    txt = "ONDE TODA FOFOCA VIRA GIBI"
-    tw = int(f2.getlength(txt)) + 80
-    box = Image.new("RGBA", (tw + 16, 110))
-    bd = ImageDraw.Draw(box)
-    bd.rectangle([12, 12, tw + 12, 106], fill=INK)
-    bd.rectangle([0, 0, tw, 94], fill=(255, 255, 255), outline=INK, width=6)
-    bd.text((tw / 2, 47), txt, font=f2, fill=INK, anchor="mm")
-    img.alpha_composite(box, (tx - tw // 2, 832))
+    # letreiro, carimbo CITY e botão de inscrever, no meio da área segura
+    tx = 1665
+    t1 = lettering("GIBILÂNDIA", 122, stroke=13, shadow=13, angle=-3)
+    img.alpha_composite(t1, (tx - t1.width // 2, 682 - t1.height // 2))
+    st = adesivo("CITY", 92, angle=9)
+    img.alpha_composite(st, (tx + 232 - st.width // 2, 598 - st.height // 2))
+    bt = botao_inscrever()
+    img.alpha_composite(bt, (tx - bt.width // 2, 852 - bt.height // 2))
     return img
 
 def main(out):
