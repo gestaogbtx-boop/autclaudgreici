@@ -30,7 +30,8 @@ Ideia da dona (13/12/2026): a Dona Gibi recebe o casal novo e conta a fofoca de 
 - A Dona Gibi espalha a notícia, e a cidade inteira fica sabendo antes do almoço.
 - **Gancho:** arrumando o sótão, a Bia acha uma caixa antiga do antigo morador, com o tal "escândalo" lá dentro...
 
-### Ep. 3: "A festa de boas-vindas"
+### Ep. 3: "A recepção da casa 12"
+*(Atualizado pela dona em 13/12/2026: é a recepção do Léo e da Bia para agradecer à Dona Gibi por ajudar na mudança e a se encaixar no bairro. Vão todos os moradores, e entram moradores novos. O Richard aparece na festa, mas não se apresenta: ninguém sabe quem ele é.)*
 - Todos chegam com presentes, e cada presente mostra quem é a pessoa: a Dona Gibi traz um bolo e um caderninho de anotações; a Mari, uma planta que ela mesma quase matou; o Tito, uma piada emoldurada; a Dra. Clara, um kit de escova de dentes.
 - O Tito faz um stand-up improvisado sobre os vizinhos.
 - O Seu Orlando aparece no final, sem jeito, trazendo mudas de plantas novas. É o momento emocionante do episódio.
@@ -48,7 +49,7 @@ Ideia da dona (13/12/2026): a Dona Gibi recebe o casal novo e conta a fofoca de 
 ## Segredos da história (decididos pela dona em 13/12/2026)
 - **Seu Valdemar:** deve dinheiro a um agiota e está escondido na própria vizinhança, disfarçado. A Dona Gibi **sabe** (disse no ep. 1 que sabe para onde ele foi). No ep. 2 ela conta ao casal que ele fugiu do agiota, mas **não conta onde**, para o agiota não descobrir. Piada recorrente: quem aparece espiando num cantinho da cena, até de ponta-cabeça, e some antes de alguém ver é o **agiota Fred** (ruivo, cabelo enrolado), procurando o Valdemar pela rua.
 - **Dra. Clara:** é uma serial killer **à la Dexter**: só "some" com gente ruim. Nada de morte nem sangue na tela, tudo sugerido (o sussurro de duplo sentido, a pá, o canteiro novo e fofinho, as luvas, o Pipoca que não chega perto da casa dela, e um corte de cena).
-- **Richard, o morador novo rico:** estreia no fim do ep. 2 só pelo convite dourado da "festança" na casa dele (a maior do bairro, sexta-feira, traje esporte chique); o ep. 3 é a festa dele, e não mais a festa do Léo e da Bia. Ele chega à cidade e compra a maior casa do bairro. Ganhou na loteria e esconde isso para ninguém pedir dinheiro; manda presentes anônimos para a rua, e a Dona Gibi desconfia de todo mundo. (A ideia da loteria saiu do Valdemar e foi para esse morador.)
+- **Richard, o morador novo rico:** estreia no fim do ep. 2 só pelo convite dourado da "festança" na casa dele (a maior do bairro, sexta-feira, traje esporte chique); a festança dele fica para um episódio mais à frente. No ep. 3 (a recepção do Léo e da Bia) ele aparece, mas não se apresenta: ninguém sabe quem ele é. Ele chega à cidade e compra a maior casa do bairro. Ganhou na loteria e esconde isso para ninguém pedir dinheiro; manda presentes anônimos para a rua, e a Dona Gibi desconfia de todo mundo. (A ideia da loteria saiu do Valdemar e foi para esse morador.)
 - **Fred, o agiota:** ruivo de cabelo enrolado. Fica rondando a rua atrás do Valdemar.
 - **Ideia de encontro (bem mais para frente, por volta do ep. 10, final de temporada; não antecipar):** o agiota que procura o Valdemar é exatamente o tipo de "gente ruim" que a Clara faz sumir...
 - **O rico paga a dívida (ideia da dona, mais para frente, uns episódios depois que ele chega):** o morador novo rico descobre a dívida do Valdemar e paga para ajudar. Sugestão: o Fred pega o dinheiro e mesmo assim quer mais ("e os juros dos juros?"), mostrando que é gente ruim de verdade. Isso prepara o final de temporada (ep. 10), quando a Clara faz o Fred sumir.

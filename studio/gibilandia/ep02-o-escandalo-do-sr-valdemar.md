@@ -3,7 +3,7 @@
 Arco 1, "A mudança". Vídeo longo horizontal (16:9), cerca de 4 a 5 minutos (no mesmo ritmo do Ep. 1, com voz a 1,3x). Rende 3 Shorts (marcados com ✂️).
 Rascunho para aprovação da dona, 13/12/2026.
 
-**Elenco:** Dona Gibi, Léo, Bia, Pipoca, Seu Orlando, Mari, Tito, Dra. Clara, **Fred, o agiota** (ruivo de cabelo enrolado, estreia espiando) e **Richard**, o morador novo e rico (só a voz e o convite; ele ainda não aparece).
+**Elenco:** Dona Gibi, Léo, Bia, Pipoca, Seu Orlando, Mari, Tito, Dra. Clara, **Fred, o agiota** (ruivo de cabelo enrolado, estreia espiando) e **Richard**, o morador novo e rico (só a voz e o convite; a festança dele fica para um episódio mais à frente).
 **Lugar:** Rua das Flores. A casa 12, a janela da Dona Gibi, o jardim do Seu Orlando e as portas dos vizinhos.
 **Regras:** o episódio abre com a capa no 1º segundo; sem música de fundo (só a vinheta); cada personagem aparece uma vez por quadro; ninguém fala "bom dia" ou "boa noite"; o Fred aparece só no cantinho e some antes de alguém ver; a Clara é só sugestão, nada de morte; termina com a Dona Gibi pedindo inscrição em voz.
 
@@ -112,7 +112,7 @@ Rascunho para aprovação da dona, 13/12/2026.
 
 ✂️ **SHORT 3: "Quem é Richard?"** (a tela dividida e o convite)
 
-**TELA FINAL:** claquete "PRÓXIMO EPISÓDIO / EP. 3 / A FESTANÇA DO RICHARD" + a Dona Gibi: "Então se inscreve e ativa as notificações pra não perder o próximo capítulo" + botão INSCREVA-SE com sininho.
+**TELA FINAL:** claquete "PRÓXIMO EPISÓDIO / EP. 3 / A RECEPÇÃO DA CASA 12" + a Dona Gibi: "Então se inscreve e ativa as notificações pra não perder o próximo capítulo" + botão INSCREVA-SE com sininho.
 
 ---
 
