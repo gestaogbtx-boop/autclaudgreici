@@ -23,14 +23,14 @@ MODELO = "gemini-2.5-flash-preview-tts"
 
 # Vozes do elenco (vozes prontas do Gemini)
 VOZES = {
-    "dona": "Gacrux",   # voz madura: senhora fofoqueira da janela
+    "dona": "Gacrux",   # voz madura: senhora fofoqueira da janela, falando normal e animada (nunca sussurrando)
     "leo": "Puck",      # animado
     "bia": "Leda",      # jovem, irônica
 }
 
 # Falas do começo do ep. 1 (nome do arquivo, personagem, direção, texto)
 FALAS = [
-    ("01-dona", "dona", "Fale como uma senhora brasileira fofoqueira, cochichando cheia de suspense e animação, em português do Brasil:",
+    ("01-dona", "dona", "Fale como uma senhora brasileira fofoqueira, em voz normal e bem audível (NÃO sussurre), animada, ligeira e cheia de malícia, como quem mal pode esperar para contar a fofoca, em português do Brasil:",
      "Você não sabe o que aconteceu ontem na Rua das Flores..."),
     ("02-leo", "leo", "Fale como um rapaz brasileiro empolgado e encantado, em português do Brasil:",
      "Olha essa luz, Bia! Olha essa rua! Vou fotografar tudo!"),

@@ -25,14 +25,21 @@ SR = 44100
 VOZES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "gibilandia", "ep01", "vozes")
 
 
+VEL_VOZ = 1.2  # falas 20% mais rápidas, sem mudar o tom (pedido da dona)
+
+
 def le_voz(nome):
     """Lê a voz do Gemini (24 kHz) e passa para 44,1 kHz. Sem o arquivo, devolve None."""
     c = os.path.join(VOZES, nome + ".wav")
     if not os.path.exists(c):
         return None
+    rapido = c.replace(".wav", f"_x{VEL_VOZ}.tmp.wav")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", c, "-filter:a", f"atempo={VEL_VOZ}", rapido], check=True)
+    c = rapido
     with wave.open(c) as w:
         sr = w.getframerate()
         x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
+    os.remove(rapido)
     on = np.flatnonzero(np.abs(x) > 0.02)  # corta o silêncio do começo e do fim
     if len(on):
         x = x[max(0, on[0] - int(0.05 * sr)): on[-1] + int(0.15 * sr)]
@@ -49,11 +56,11 @@ def dur(v, padrao):
 
 # linha do tempo: cada plano dura o que a fala precisa
 T_FALA_DONA = 0.5
-T_A = max(4.0, T_FALA_DONA + dur(V_DONA, 3.0) + 0.6)
-T_B = T_A + 4.5
-T_FALA_LEO = T_B + 0.4
-T_FALA_BIA = T_FALA_LEO + dur(V_LEO, 1.1) + 0.35
-T_C = max(T_B + 3.5, T_FALA_BIA + dur(V_BIA, 1.4) + 1.0)
+T_A = max(3.0, T_FALA_DONA + dur(V_DONA, 3.0) + 0.4)
+T_B = T_A + 3.8
+T_FALA_LEO = T_B + 0.3
+T_FALA_BIA = T_FALA_LEO + dur(V_LEO, 1.1) + 0.2
+T_C = max(T_B + 3.5, T_FALA_BIA + dur(V_BIA, 1.4) + 0.7)
 
 
 def ease_out(t):
@@ -138,18 +145,18 @@ def quadros():
             img = zoom(img, 1 + 0.05 * ease_out(t / T_A), (1010, 540))
         elif t < T_B:
             tb = t - T_A
-            chegada = ease_out(tb / 2.4)
+            chegada = ease_out(tb / 1.9)
             x = 2000 + (560 - 2000) * chegada
             andou = 2000 - x
             giro = -andou / 105
-            if tb < 2.4:
+            if tb < 1.9:
                 dy = int(round(5 * math.sin(tb * 2 * math.pi * 4) * (1 - chegada)))
             else:  # freada: o baú afunda e volta
-                dy = int(round(10 * math.exp(-(tb - 2.4) * 6) * math.cos((tb - 2.4) * 22)))
+                dy = int(round(10 * math.exp(-(tb - 1.9) * 6) * math.cos((tb - 1.9) * 22)))
             img = rua.copy()
             ep.caminhao(img, int(x), caixas=False, giro=giro, dy=dy)
             img = ep.acabamento(img)
-            tbuz = tb - 2.6
+            tbuz = tb - 2.05
             if tbuz > 0:
                 o = onomatopeia("BI-BIII!", max(0.05, pop(tbuz)))
                 tremor = int(6 * math.sin(tbuz * 60)) if tbuz < 0.8 else 0
@@ -172,18 +179,18 @@ def audio(caminho):
         return slice(int(t0 * SR), int(t1 * SR))
 
     # motor: ronco grave enquanto o caminhão chega
-    s = janela(T_A, T_A + 2.7)
+    s = janela(T_A, T_A + 2.2)
     t = tt[s] - T_A
-    env = np.clip(t / 0.4, 0, 1) * np.clip((2.7 - t) / 0.5, 0, 1)
+    env = np.clip(t / 0.4, 0, 1) * np.clip((2.2 - t) / 0.5, 0, 1)
     ronco = np.sin(2 * np.pi * 48 * t + 0.6 * np.sin(2 * np.pi * 7 * t)) + 0.5 * np.sin(2 * np.pi * 96 * t)
     a[s] += 0.22 * env * ronco
     # freio: chiado curto filtrado
-    s = janela(T_A + 2.2, T_A + 2.6)
+    s = janela(T_A + 1.7, T_A + 2.05)
     ruido = rng.standard_normal(s.stop - s.start)
     ruido = np.convolve(ruido, np.ones(12) / 12, mode="same")
     a[s] += 0.10 * ruido * np.hanning(len(ruido))
     # buzina BI-BIII: duas notas juntas, onda quadrada suavizada
-    for t0, dur in ((T_A + 2.6, 0.16), (T_A + 2.85, 0.55)):
+    for t0, dur in ((T_A + 2.05, 0.16), (T_A + 2.3, 0.55)):
         s = janela(t0, t0 + dur)
         t = tt[s] - t0
         som = sum(np.tanh(3 * np.sin(2 * np.pi * f * t)) for f in (392, 494))
