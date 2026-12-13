@@ -75,7 +75,7 @@ Rascunho para aprovação da dona, 13/12/2026.
 *🔎 FRED 2: pela janela da sala, atrás da Dona Gibi, o cabelo ruivo enrolado sobe devagar, um olho espia... e desce.*
 
 *SOM: TOC TOC TOC na porta. Os três dão um pulo.*
-**DONA GIBI:** Ué! Quem será a essa hora?
+**BIA:** Ué! Quem será a essa hora?
 *O Léo abre. Na porta, de corpo inteiro pela primeira vez, o FRED: ruivo, cabelo enrolado, óculos escuros, terno colorido, sorriso largo demais. Lá atrás, o carro preto parado.*
 **FRED:** E aí, vizinhos! Desculpa o horário.
 **FRED:** Vocês por acaso viram... um tal de Seu Valdemar?

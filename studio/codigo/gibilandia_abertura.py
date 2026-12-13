@@ -144,19 +144,31 @@ def carro_dona(giro=0.0):
     cab = cab.resize((int(cab.width * k), int(cab.height * k)), Image.LANCZOS)
     hx, hy = 355, 40
     L.alpha_composite(cab, (hx, hy))
+    # binóculo de lado: os dois canos saem dos olhos para a frente (para a direita, para onde o carro vai),
+    # e as duas mãos seguram os canos por baixo
+    ey = hy + 480 * k
+    ex0, ex1 = hx + 190 * k, hx + 324 * k
+    for dy, cor in ((-14, (52, 52, 60)), (14, (40, 40, 48))):  # cano de trás e cano da frente
+        y = ey + dy
+        peca(L, lambda m, y=y: m.rounded_rectangle([ex0 - 10, y - 19, ex1 + 90, y + 19], 12, fill=255), cor, ow=5)
+        peca(L, lambda m, y=y: m.ellipse([ex1 + 76, y - 23, ex1 + 104, y + 23], fill=255), (110, 170, 220), ow=5)
+        ImageDraw.Draw(L).ellipse([ex1 + 84, y - 15, ex1 + 93, y - 5], fill=(240, 250, 255))
     d = ImageDraw.Draw(L)
-    for ex in (190, 324):  # binóculo na frente dos olhos
-        cx, cy = hx + ex * k, hy + 480 * k
-        d.ellipse([cx - 29, cy - 29, cx + 29, cy + 29], fill=(40, 40, 48), outline=INK, width=5)
-        d.ellipse([cx - 18, cy - 18, cx + 18, cy + 18], fill=(110, 170, 220), outline=(20, 20, 26), width=4)
-        d.ellipse([cx - 10, cy - 12, cx - 1, cy - 3], fill=(240, 250, 255))
-    peca(L, lambda m: m.ellipse([hx + 200 * k, hy + 480 * k + 20, hx + 200 * k + 70, hy + 480 * k + 80], fill=255), (240, 196, 165), ow=5)
+    d.rectangle([ex0 + 50, ey - 14, ex0 + 80, ey + 14], fill=(90, 90, 100), outline=INK, width=3)  # a ponte do meio
+    for mx in (ex0 + 20, ex1 + 40):  # as mãos, por baixo dos canos
+        peca(L, lambda m, mx=mx: m.rounded_rectangle([mx - 18, ey + 20, mx + 18, ey + 46], 12, fill=255), (240, 196, 165), ow=4)
+    # o vidro: um azul clarinho transparente por cima da Dona, com um brilho
+    vidro = Image.new("L", L.size)
+    ImageDraw.Draw(vidro).chord([150, 10, 760, 650], 180, 360, fill=60)
+    brilho = Image.new("RGBA", L.size, (215, 238, 252, 255))
+    brilho.putalpha(vidro)
+    L.alpha_composite(brilho)
     d = ImageDraw.Draw(L)
+    d.arc([210, 60, 700, 600], 200, 235, fill=(255, 255, 255), width=14)
     d.chord([150, 10, 760, 650], 180, 360, outline=INK, width=8)
-    d.rectangle([292, 110, 306, 360], fill=INK)
     peca(L, lambda m: m.rounded_rectangle([20, 330, 880, 560], 90, fill=255), (232, 70, 70), ow=8)
     d = ImageDraw.Draw(L)
-    d.line([(300, 360), (300, 540)], fill=INK, width=5)
+    d.line([(330, 360), (330, 470)], fill=INK, width=5)
     d.rounded_rectangle([330, 400, 380, 416], 6, fill=(250, 240, 230), outline=INK, width=3)
     d.ellipse([835, 400, 875, 440], fill=(255, 230, 120), outline=INK, width=4)
     d.rectangle([20, 470, 880, 500], fill=(250, 248, 240), outline=INK, width=4)
