@@ -21,7 +21,7 @@ W, H = 1920, 1080
 
 def tarja(texto, size=70, cor=(232, 40, 90), angulo=-3):
     """Etiqueta de quadrinho: caixa colorida com borda branca grossa, contorno preto e sombra; letra branca com contorno preto."""
-    f = gt.F("anton", size)
+    f = gt.F("bangers", size)
     tw = f.getlength(texto)
     w, h = int(tw + 90), int(size * 1.55)
     b = 14  # borda branca
@@ -60,14 +60,14 @@ def capa():
 
     # nome do canal à direita, como na abertura: GIBILÂNDIA amarelo e o CITY em adesivos recortados
     nome = gc.lettering("GIBILÂNDIA", 168, stroke=15, shadow=15, angle=4)
-    cola(nome, 1360, 380)
-    # placa "NOVELA EM DESENHO" em cima do começo do nome, como o selo do episódio na abertura
-    pl = placa("NOVELA EM DESENHO")
-    cola(pl, 1360 - nome.width / 2 + 40 + pl.width / 2, 380 - nome.height / 2 - pl.height / 2 + 45)
+    cola(nome, 1360, 360)
+    # etiqueta rosa "NOVELA EM DESENHO!" em cima do começo do nome (pedido da dona)
+    tj = tarja("NOVELA EM DESENHO!", 72)
+    cola(tj, 1360 - nome.width / 2 + 60 + tj.width / 2, 360 - nome.height / 2 - tj.height / 2 + 70)
     city = ga.city_recortado(92)  # menor e colado embaixo do fim do nome, como na abertura
     x = 1590 - sum(p.width - 4 for p in city) / 2
     for k, p in enumerate(city):
-        cola(p, x + p.width / 2, 520 + (k % 2) * 12)
+        cola(p, x + p.width / 2, 470 + (k % 2) * 12)
         x += p.width - 4
     # chamada e botão
     botao = gc.botao_inscrever(92)
