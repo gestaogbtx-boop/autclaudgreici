@@ -1,22 +1,26 @@
 # Trailer do canal Gibilândia City
 
 Vídeo fixo do canal (o que aparece para quem ainda não é inscrito).
-Horizontal 1920x1080, cerca de 40 segundos. Narração: só a Dona Gibi (voz Gacrux, normal e animada, nunca sussurrando, 1,2x).
+Horizontal 1920x1080, cerca de 45 a 50 segundos. Narração: só a Dona Gibi (voz Gacrux, normal e animada, nunca sussurrando, 1,2x).
 O trailer tem que funcionar nos 5 primeiros segundos: quem chega no canal decide ali se fica.
 
-## Cenas
+## Cenas (texto da dona do canal, v2)
 
-| # | Tempo | Imagem | Fala da Dona Gibi |
-|---|-------|--------|-------------------|
-| 1 | 0 a 4 s | Janela da Dona Gibi. Ela se debruça, olha para a câmera e aponta. | "Ah, você chegou! Senta aí que eu tenho cada fofoca..." |
-| 2 | 4 a 8 s | A Rua das Flores inteira, a câmera passando pelas casas. Letreiro GIBILÂNDIA CITY com o adesivo CITY. | "Bem-vindo a Gibilândia City. Uma cidade pequena, onde todo mundo tem um segredo." |
-| 3 | 8 a 12 s | O caminhão da Mudanças Teixeirinha, Léo fotografando e Bia com a caixinha do Pipoca. Plaquinha com o nome de cada um. | "O casal novo da casa doze. Quarenta e sete caixas. E um gato fujão." |
-| 4 | 12 a 16 s | Seu Orlando segurando o vaso da rosa vermelha. | "Seu Orlando conversa com as rosas. E a rosa responde, viu?" |
-| 5 | 16 a 20 s | Mari com o café, olhando o relógio. | "A Mari é a ansiosa mais bem paga da rua." |
-| 6 | 20 a 24 s | Tito com a caixa de entrega, e depois de microfone no palco da Casa de Shows Gibizeira. | "O Tito entrega pacote de dia e piada de noite." |
-| 7 | 24 a 28 s | Dra. Clara, dedo na frente da boca: "shhh". | "E a doutora Clara só fala sussurrando. Suspeitíssima." |
-| 8 | 28 a 34 s | Close na Dona Gibi, sobrancelha levantada, xícara na mão. | "E eu? Eu sou a Dona Gibi. Eu vejo tudo... e conto tudo." |
-| 9 | 34 a 40 s | Botão INSCREVA-SE com o sininho sendo clicado, logo GIBILÂNDIA CITY e "NOVO CAPÍTULO TODA SEMANA". | "Inscreva-se pra não perder nenhum capítulo. Amanhã eu te conto o resto!" |
+Narração só da Dona Gibi. Nas cenas dela, a fala aparece em balão; nas dos moradores, numa caixa amarela de narração (recordatório), como nos gibis. Quadros-chave em `trailer/prints/`.
+
+| # | Quadro | Imagem | Fala da Dona Gibi |
+|---|--------|--------|-------------------|
+| 1 | T1 | Janela da Dona Gibi, xícara na mão. | "Ah, você chegou! Senta aqui que eu tenho uma fofoca fresquinha!" |
+| 2 | T2 | A rua inteira com o letreiro GIBILÂNDIA e o adesivo CITY. | "É cada um que me aparece nessa cidade que você nem acredita." |
+| 3 | T3 | Caminhão da Mudanças Teixeirinha, Léo fotografando, Bia com o Pipoca. | "Tem o casal que se mudou agora, do gato fujão." |
+| 4 | T4 | Seu Orlando com a rosa Lurdes, que responde "OI!". | "Seu Orlando, o véio das plantas." |
+| 5 | T5 | Mari com o café e gotinhas de nervoso. | "A Mari é a ansiosa mais bem paga da rua. Viciada num ansiolítico." |
+| 6 | T6 | Tito com o pacote e o microfone do palco. | "O Tito... ah, o Tito é um querido! Entregador de dia e comediante à noite." |
+| 7 | T7 | Dra. Clara e um "shhh...". | "A doutora Clara, que parece que tá sempre fazendo ASMR, porque só fala sussurrando." |
+| 8 | T8 | Dona Gibi e a mesinha com a xícara "PRA VOCÊ". | "Ixi, é tanta gente que tu precisa vir tomar um café comigo pelo menos uma vez na semana." |
+| 9 | T9 | Logo GIBILÂNDIA CITY, botão INSCREVA-SE com sininho, "NOVO CAPÍTULO TODA SEMANA". | "Então se inscreve e ativa as notificações pra não perder o próximo capítulo. E seja bem-vindo a Gibilândia City!" |
+
+Duração estimada: 45 a 50 s.
 
 ## Notas de produção
 
