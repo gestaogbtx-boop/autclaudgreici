@@ -50,8 +50,8 @@ def placa(texto):
 
 def capa():
     img = ta.burst(520, 620, 36, (70, 150, 230), (120, 190, 250), 0.0)  # explosão azul: o nome amarelo salta na frente
-    # Dona Gibi grande à esquerda, de boca aberta (contando a fofoca)
-    dn = ta.dona_busto("aberta", 0.84, janela=False)
+    # Dona Gibi grande à esquerda, de boca fechada, com o sorrisinho dela (pedido da dona)
+    dn = ta.dona_busto("sorriso", 0.84, janela=False)
     img.alpha_composite(dn, (500 - dn.width // 2, H - dn.height + 40))
     img = ep.acabamento(img)
 
