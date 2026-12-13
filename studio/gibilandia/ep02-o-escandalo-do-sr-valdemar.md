@@ -1,9 +1,9 @@
 # Gibilândia City, episódio 2: "O escândalo do Sr. Valdemar"
 
-Arco 1, "A mudança". Vídeo longo horizontal (16:9), cerca de 4 a 5 minutos (no mesmo ritmo do Ep. 1, com voz a 1,3x). Rende 4 Shorts (marcados com ✂️).
+Arco 1, "A mudança". Vídeo longo horizontal (16:9), cerca de 4 a 5 minutos (no mesmo ritmo do Ep. 1, com voz a 1,3x). Rende 3 Shorts (marcados com ✂️).
 Rascunho para aprovação da dona, 13/12/2026.
 
-**Elenco:** Dona Gibi, Léo, Bia, Pipoca, Seu Orlando, Mari, Tito, Dra. Clara e **Fred, o agiota** (ruivo de cabelo enrolado, estreia espiando).
+**Elenco:** Dona Gibi, Léo, Bia, Pipoca, Seu Orlando, Mari, Tito, Dra. Clara, **Fred, o agiota** (ruivo de cabelo enrolado, estreia espiando) e **Richard**, o morador novo e rico (só a voz e o convite; ele ainda não aparece).
 **Lugar:** Rua das Flores. A casa 12, a janela da Dona Gibi, o jardim do Seu Orlando e as portas dos vizinhos.
 **Regras:** o episódio abre com a capa no 1º segundo; sem música de fundo (só a vinheta); cada personagem aparece uma vez por quadro; ninguém fala "bom dia" ou "boa noite"; o Fred aparece só no cantinho e some antes de alguém ver; a Clara é só sugestão, nada de morte; termina com a Dona Gibi pedindo inscrição em voz.
 
@@ -54,62 +54,9 @@ Rascunho para aprovação da dona, 13/12/2026.
 
 ---
 
-## PARTE 2: OS CONVITES
+## PARTE 2: O ESCÂNDALO
 
-**CENA 3. Rua das Flores.**
-*O Léo e a Bia com uma pilha de convites coloridos.*
-
-**BIA:** Vamos fazer uma festa de boas-vindas! Pra conhecer todo mundo.
-**LÉO:** E pra pedir desculpa pela Lurdes.
-
-**CENA 4. Porta da Mari.**
-**BIA:** Mari! Festa lá em casa, sábado!
-**MARI:** *(pálida)* Festa? Com... pessoas?
-**BIA:** É... festa é com pessoas.
-**MARI:** Eu vou! Eu acho. Talvez. Eu levo um prato! Que prato? Ai, que prato?
-*SOM: porta fechando devagar.*
-
-**CENA 5. A moto do Tito, parada na rua.**
-**TITO:** Festa?! Já tô ensaiando! Abro com a piada da Lurdes.
-**LÉO:** Melhor não...
-**TITO:** "O gato derrubou a Lurdes, e o Orlando foi o único que caiu em prantos!"
-*SOM: rimshot.*
-**TITO:** Pode deixar que eu trago o microfone.
-
-✂️ **SHORT 2: "O Tito já tem a piada"**
-
-**CENA 6. Porta da Dra. Clara.**
-*A porta abre devagar. A Clara está de luvas de jardinagem. Atrás dela, no quintal, um canteiro novo, enorme e fofinho.*
-
-**BIA:** Doutora Clara! Festa sábado, lá em casa.
-**CLARA:** *(sussurrando, sorrindo)* Que lindo... Eu adoro... conhecer gente nova.
-*(o Pipoca, no colo do Léo, arrepia o pelo inteiro e esconde a cara)*
-**LÉO:** Ele é tímido.
-**CLARA:** *(sussurrando)* Os bichos sempre sabem...
-**BIA:** Sabem o quê?
-**CLARA:** *(sussurrando)* ...quem gosta deles.
-*Ela fecha a porta. O Léo e a Bia ficam se olhando.*
-
-*🔎 FRED 2: no canto da tela, atrás de uma lixeira, o cabelo ruivo enrolado aparece, olha para a casa da Clara... e some.*
-
----
-
-## PARTE 3: A NOTÍCIA CORRE
-
-**CENA 7. Janela da Dona Gibi, telefone no ouvido.**
-**DONA GIBI:** Festa. Sábado. Casa 12. Não conta pra ninguém!
-*(desliga, disca de novo)*
-**DONA GIBI:** Festa. Sábado. Casa 12. Não conta pra ninguém!
-*(para a câmera)*
-**DONA GIBI:** Antes do almoço a cidade inteira sabe. É o meu jeito de ajudar.
-
-✂️ **SHORT 3: "Não conta pra ninguém!"**
-
----
-
-## PARTE 4: O ESCÂNDALO (e o gancho)
-
-**CENA 8. Sala da casa 12, à noite, ainda cheia de caixas.**
+**CENA 3. Sala da casa 12, à noite, ainda cheia de caixas.**
 *A Dona Gibi está na cadeira, com bolo novo. O Léo e a Bia nas caixas.*
 
 **BIA:** E então, Dona Gibi? O Léo disse que hoje a senhora conta. O Seu Valdemar.
@@ -127,7 +74,7 @@ Rascunho para aprovação da dona, 13/12/2026.
 *(pausa)*
 **DONA GIBI:** São poucas. Essa é uma.
 
-*🔎 FRED 3: pela janela da sala, atrás da Dona Gibi, o cabelo ruivo enrolado sobe devagar, um olho espia... e desce.*
+*🔎 FRED 2: pela janela da sala, atrás da Dona Gibi, o cabelo ruivo enrolado sobe devagar, um olho espia... e desce.*
 
 *SOM: TOC TOC TOC na porta. Os três dão um pulo.*
 *O Léo abre. Na porta, de corpo inteiro pela primeira vez, o FRED: ruivo, cabelo enrolado, óculos escuros, terno colorido, sorriso largo demais. Lá atrás, o carro preto parado.*
@@ -141,15 +88,36 @@ Rascunho para aprovação da dona, 13/12/2026.
 *Ele vai embora. A porta fecha. Silêncio.*
 **DONA GIBI:** *(engole o bolo, para a câmera, baixinho)* Ihhh. Chegou o cobrador.
 
-✂️ **SHORT 4: "A fofoca que a Dona Gibi não conta"** (a cena inteira, até o "chegou o cobrador")
+✂️ **SHORT 2: "A fofoca que a Dona Gibi não conta"** (a cena inteira, até o "chegou o cobrador")
 
 
-**TELA FINAL:** claquete "PRÓXIMO EPISÓDIO / EP. 3 / A FESTA DE BOAS-VINDAS" + a Dona Gibi: "Então se inscreve e ativa as notificações pra não perder o próximo capítulo" + botão INSCREVA-SE com sininho.
+---
+
+## PARTE 3: O CONVITE (final)
+
+**CENA 4. Tela dividida em três: a porta da Mari, a moto do Tito e a porta da Dra. Clara.**
+*SOM: DING-DONG nas três portas ao mesmo tempo. Na frente de cada uma, um envelope dourado e brilhante, com um lacre de cera vermelho.*
+
+**MARI:** *(abre o envelope, pálida)* Um convite? Pra mim? Com... pessoas?
+**TITO:** *(abre rasgando)* Festança?! Já tenho piada!
+**CLARA:** *(abre devagar, de luvas, sussurrando e sorrindo)* Que lindo... Eu adoro... conhecer gente nova.
+
+*🔎 FRED 3: no canto da tela da Clara, atrás da cerca, o cabelo ruivo enrolado aparece... e some.*
+
+**CENA 5. Close no convite, que abre ocupando a tela toda.**
+*Papel dourado, letra chique. Uma voz de homem, rica e satisfeita, lê:*
+
+> "Olá, vizinho! Você está convidado para a festança na minha casa. É a maior do bairro. Vai ser na sexta. O traje é esporte chique. Até lá!
+> **Richard**"
+
+✂️ **SHORT 3: "Quem é Richard?"** (a tela dividida e o convite)
+
+**TELA FINAL:** claquete "PRÓXIMO EPISÓDIO / EP. 3 / A FESTANÇA DO RICHARD" + a Dona Gibi: "Então se inscreve e ativa as notificações pra não perder o próximo capítulo" + botão INSCREVA-SE com sininho.
 
 ---
 
 ## Para produzir
 - **Personagem novo:** o Fred (ruivo, cabelo enrolado, óculos escuros, terno colorido), no mesmo traço dos moradores. Desenhar e mandar para a dona aprovar antes de tudo.
-- **Cenários novos:** a porta da Mari, a porta da Clara com o canteiro no quintal e o carro preto.
+- **Cenários novos:** a porta da Mari, a porta da Clara (com o canteiro fofinho no quintal), o carro preto, o envelope dourado e o convite aberto.
 - **Capa do Ep. 2:** modelo do Ep. 1 (placa de rua "EPISÓDIO 2 / O ESCÂNDALO DO SR. VALDEMAR"), com outra cor de fundo.
-- **Vozes:** as mesmas de cada personagem; voz nova para o Fred.
+- **Vozes:** as mesmas de cada personagem; vozes novas para o Fred e para o Richard (só lendo o convite).
