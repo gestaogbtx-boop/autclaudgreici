@@ -80,80 +80,94 @@ def nuvem(img, cx, cy, s):
     peca(img, forma, (252, 252, 248), ow=5)
 
 
-def janelas(d, x0, y0, x1, y1, cores=((90, 160, 220), (250, 214, 90))):
+def janelas(d, x0, y0, x1, y1, cores=((90, 160, 220), (250, 214, 90)), jw=96, jh=118, px=150, py=180):
+    """Janelas em escala de gente: um personagem tem mais ou menos 3 janelas de altura."""
     k = 0
-    for y in range(int(y0), int(y1) - 60, 90):
-        for x in range(int(x0), int(x1) - 40, 70):
-            d.rectangle([x, y, x + 44, y + 54], fill=cores[(k * 7 + x) % 3 == 0], outline=INK, width=5)
+    y = y1 - jh
+    while y > y0 - jh * 0.6:
+        x = x0
+        while x + jw < x1:
+            d.rectangle([x, y, x + jw, y + jh], fill=cores[(k * 7 + int(x)) % 3 == 0], outline=INK, width=6)
+            d.line([(x + jw / 2, y), (x + jw / 2, y + jh)], fill=INK, width=4)
+            x += px
             k += 1
+        y -= py
+    return k
 
 
 def rua(img):
     d = ImageDraw.Draw(img)
-    d.rectangle([0, CHAO, W, CHAO + 34], fill=(214, 210, 200), outline=INK, width=5)
-    for x in range(0, W, 240):
-        d.line([(x, CHAO), (x, CHAO + 34)], fill=INK, width=3)
-    d.rectangle([0, CHAO + 34, W, H], fill=(80, 82, 96), outline=INK, width=5)
-    for x in range(30, W, 200):
-        d.rectangle([x, H - 50, x + 100, H - 40], fill=(255, 220, 90))
+    d.rectangle([0, CHAO, W, CHAO + 40], fill=(214, 210, 200), outline=INK, width=5)
+    for x in range(0, W, 320):
+        d.line([(x, CHAO), (x, CHAO + 40)], fill=INK, width=3)
+    d.rectangle([0, CHAO + 40, W, H], fill=(80, 82, 96), outline=INK, width=5)
+    for x in range(30, W, 260):
+        d.rectangle([x, H - 50, x + 140, H - 38], fill=(255, 220, 90))
 
 
-def casa(d, x, larg, alto, cor, telhado=(222, 56, 50), porta=True, num=None):
-    topo = CHAO - alto
-    d.rectangle([x, topo, x + larg, CHAO], fill=cor, outline=INK, width=6)
-    d.polygon([(x - 18, topo), (x + larg / 2, topo - 110), (x + larg + 18, topo)], fill=telhado, outline=INK, width=6)
-    if porta:
-        px = x + larg / 2 - 45
-        d.rectangle([px, CHAO - 170, px + 90, CHAO], fill=(150, 90, 50), outline=INK, width=6)
-        d.ellipse([px + 68, CHAO - 90, px + 78, CHAO - 80], fill=(250, 210, 90))
-    return topo
+PORTA_H = 470  # porta um pouco mais alta que os personagens (~430 px)
 
 
-def caminhao(img, x):
+def porta(d, cx, cor=(150, 90, 50)):
+    d.rectangle([cx - 115, CHAO - PORTA_H - 30, cx + 115, CHAO], fill=(250, 248, 240), outline=INK, width=6)
+    d.rectangle([cx - 90, CHAO - PORTA_H, cx + 90, CHAO], fill=cor, outline=INK, width=6)
+    d.rectangle([cx - 60, CHAO - PORTA_H + 40, cx + 60, CHAO - PORTA_H + 160], fill=(150, 205, 235), outline=INK, width=5)
+    d.ellipse([cx + 52, CHAO - 250, cx + 72, CHAO - 230], fill=(250, 210, 90), outline=INK, width=3)
+
+
+def predio(d, x, larg, cor, topo=-80):
+    d.rectangle([x, topo, x + larg, CHAO], fill=cor, outline=INK, width=7)
+    # térreo: toldo e vitrine
+    d.rectangle([x, CHAO - 560, x + larg, CHAO - 520], fill=(250, 248, 240), outline=INK, width=6)
+    janelas(d, x + 40, topo + 40, x + larg - 20, CHAO - 620)
+    # vitrine do térreo
+    d.rectangle([x + 30, CHAO - 470, x + larg - 30, CHAO - 150], fill=(150, 205, 235), outline=INK, width=6)
+    d.line([(x + larg / 2, CHAO - 470), (x + larg / 2, CHAO - 150)], fill=INK, width=5)
+    d.rectangle([x + 30, CHAO - 150, x + larg - 30, CHAO], fill=(250, 248, 240), outline=INK, width=6)
+
+
+def caminhao(img, x, larg_bau=760):
+    """Caminhão em escala: o baú é mais alto que os personagens."""
     d = ImageDraw.Draw(img)
-    base = CHAO + 20
-    d.rounded_rectangle([x, base - 330, x + 470, base - 50], 14, fill=(240, 240, 236), outline=INK, width=7)
-    d.rectangle([x + 20, base - 300, x + 450, base - 230], fill=(64, 168, 168), outline=INK, width=5)
-    d.rounded_rectangle([x + 470, base - 220, x + 640, base - 50], 20, fill=(240, 196, 60), outline=INK, width=7)
-    d.polygon([(x + 490, base - 200), (x + 580, base - 200), (x + 620, base - 130), (x + 490, base - 130)], fill=(150, 205, 235), outline=INK)
-    for wx in (x + 110, x + 380, x + 560):
-        d.ellipse([wx - 50, base - 100, wx + 50, base], fill=INK)
-        d.ellipse([wx - 22, base - 72, wx + 22, base - 28], fill=(180, 180, 190))
-    # caixas na caçamba aberta
-    for i, (bx, by) in enumerate(((x + 40, base - 140), (x + 130, base - 140), (x + 70, base - 210))):
-        d.rectangle([bx, by, bx + 80, by + 70], fill=(206, 160, 100), outline=INK, width=5)
-        d.line([(bx + 40, by), (bx + 40, by + 70)], fill=(160, 120, 70), width=6)
+    base = CHAO + 30
+    bx1 = x + larg_bau
+    d.rounded_rectangle([x, base - 700, bx1, base - 120], 18, fill=(240, 240, 236), outline=INK, width=8)
+    d.rectangle([x + 30, base - 640, bx1 - 30, base - 520], fill=(64, 168, 168), outline=INK, width=6)
+    ImageDraw.Draw(img).text(((x + bx1) / 2, base - 580), "MUDANÇAS GIBI", font=ImageFont.truetype(FONT_B, 56), fill=(250, 248, 240), anchor="mm")
+    d.rounded_rectangle([bx1, base - 500, bx1 + 330, base - 120], 30, fill=(240, 196, 60), outline=INK, width=8)
+    d.polygon([(bx1 + 40, base - 460), (bx1 + 200, base - 460), (bx1 + 290, base - 300), (bx1 + 40, base - 300)], fill=(150, 205, 235), outline=INK, width=6)
+    for wx in (x + 170, bx1 - 150, bx1 + 190):
+        d.ellipse([wx - 105, base - 210, wx + 105, base], fill=INK)
+        d.ellipse([wx - 48, base - 153, wx + 48, base - 57], fill=(180, 180, 190), outline=(60, 60, 70), width=4)
+    # caixas empilhadas no chão ao lado do caminhão
+    for bx, by in ((x - 10, CHAO - 150), (x + 150, CHAO - 150), (x + 70, CHAO - 290)):
+        d.rectangle([bx, by, bx + 150, by + 140], fill=(206, 160, 100), outline=INK, width=6)
+        d.line([(bx + 75, by), (bx + 75, by + 140)], fill=(160, 120, 70), width=10)
 
 
-def cena_rua(img, com_caminhao=True):
+def cena_rua(img, com_caminhao=True, caminhao_x=560):
     ceu(img)
     d = ImageDraw.Draw(img)
-    d.ellipse([1700, 60, 1840, 200], fill=(255, 220, 70), outline=INK, width=6)
-    for cx, cy, s in ((260, 140, 1.0), (900, 100, 0.8), (1380, 200, 0.9)):
-        nuvem(img, cx, cy, s)
     d = ImageDraw.Draw(img)
-    # prédios do fundo
-    cores = [(246, 120, 100), (120, 196, 140), (170, 140, 220), (240, 150, 190), (110, 170, 230), (250, 200, 90)]
-    x, k = -30, 0
-    while x < W:
-        w = 200 + (k * 37) % 80
-        h = 470 + (k * 61) % 160
-        d.rectangle([x, CHAO - h, x + w, CHAO], fill=cores[k % 6], outline=INK, width=6)
-        janelas(d, x + 30, CHAO - h + 40, x + w, CHAO - 40)
-        x += w + 14
-        k += 1
-    # casa da Dona Gibi (esquerda) e casa 12 (direita)
-    casa(d, 40, 380, 470, (250, 204, 70))
-    d.rectangle([110, CHAO - 400, 230, CHAO - 290], fill=(92, 74, 104), outline=INK, width=6)
-    d.rectangle([250, CHAO - 400, 370, CHAO - 290], fill=(92, 74, 104), outline=INK, width=6)
-    t12 = casa(d, 1440, 420, 440, (120, 180, 230), telhado=(90, 90, 110))
-    d.rectangle([1480, CHAO - 380, 1600, CHAO - 280], fill=(200, 220, 235), outline=INK, width=6)
-    d.rectangle([1700, CHAO - 380, 1820, CHAO - 280], fill=(200, 220, 235), outline=INK, width=6)
-    peca(img, lambda m: m.ellipse([1615, t12 - 70, 1685, t12 - 20], fill=255), (255, 255, 255))
-    ImageDraw.Draw(img).text((1650, t12 - 45), "12", font=ImageFont.truetype(FONT_B, 34), fill=INK, anchor="mm")
+    # prédios do fundo, que passam do topo da tela (estão na escala dos personagens)
+    predio(d, 560, 380, (170, 140, 220), topo=250)
+    predio(d, 960, 400, (240, 150, 190), topo=-40)
+    predio(d, 1380, 300, (120, 196, 140), topo=200)
+    # casa da Dona Gibi (esquerda): parede amarela, janela da fofoca e porta
+    d.rectangle([-20, -20, 560, CHAO], fill=(250, 204, 70), outline=INK, width=8)
+    d.rectangle([60, 120, 300, 360], fill=(92, 74, 104), outline=INK, width=7)
+    d.polygon([(60, 120), (150, 120), (90, 360), (60, 360)], fill=(242, 120, 160), outline=INK)
+    d.polygon([(300, 120), (210, 120), (270, 360), (300, 360)], fill=(242, 120, 160), outline=INK)
+    d.rectangle([40, 360, 320, 390], fill=(150, 90, 50), outline=INK, width=6)
+    porta(d, 430)
+    # casa 12 (direita)
+    d.rectangle([1640, -20, 1940, CHAO], fill=(120, 180, 230), outline=INK, width=8)
+    porta(d, 1790, cor=(110, 80, 60))
+    peca(img, lambda m: m.ellipse([1735, 250, 1845, 330], fill=255), (255, 255, 255))
+    ImageDraw.Draw(img).text((1790, 290), "12", font=ImageFont.truetype(FONT_B, 48), fill=INK, anchor="mm")
     rua(img)
     if com_caminhao:
-        caminhao(img, 700)
+        caminhao(img, caminhao_x)
 
 
 def balao(img, texto, cx, cy, ponta, larg=560, size=40):
@@ -227,7 +241,7 @@ def cena2():
     cena_rua(img)
     leo = dict(gp.LEO, pose=("camera", "camera"), olhar=1)
     leo["detalhes_frente"] = [lambda im, X, Y, s: peca(im, lambda m: m.rounded_rectangle([X(-50), Y(-560), X(50), Y(-490)], int(10 * s), fill=255), (60, 60, 70))]
-    pessoa(img, 430, CHAO + 10, 0.78, leo)
+    pessoa(img, 400, CHAO + 10, 0.62, leo)
 
     def caixa(im, X, Y, s):
         peca(im, lambda m: m.rounded_rectangle([X(-80), Y(-340), X(80), Y(-220)], int(16 * s), fill=255), (110, 170, 230))
@@ -237,23 +251,22 @@ def cena2():
         dd.ellipse([X(-30), Y(-300), X(-10), Y(-282)], fill=(255, 210, 60))  # olho do Pipoca pela grade
         dd.ellipse([X(10), Y(-300), X(30), Y(-282)], fill=(255, 210, 60))
     bia = dict(gp.BIA, pose=("segura", "segura"), objeto=caixa, olhar=-1, boca="aberta")
-    pessoa(img, 1480, CHAO + 10, 0.78, bia)
+    pessoa(img, 1560, CHAO + 10, 0.62, bia)
     img = acabamento(img)
-    balao(img, "OLHA ESSA LUZ, BIA! OLHA ESSA RUA! VOU FOTOGRAFAR TUDO!", 560, 150, (450, 360), larg=440, size=38)
-    balao(img, "VOCÊ VAI É CARREGAR CAIXA. FORAM 47 CAIXAS. EU CONTEI.", 1300, 160, (1470, 360), larg=420, size=38)
+    balao(img, "OLHA ESSA LUZ, BIA! OLHA ESSA RUA! VOU FOTOGRAFAR TUDO!", 560, 170, (420, 450), larg=440, size=38)
+    balao(img, "VOCÊ VAI É CARREGAR CAIXA. FORAM 47 CAIXAS. EU CONTEI.", 1330, 170, (1540, 420), larg=420, size=38)
     return img
 
 
 def cena3():
     """A Dona Gibi atravessa a rua com o bolo de cenoura."""
     img = Image.new("RGBA", (W, H))
-    cena_rua(img, com_caminhao=False)
-    caminhao(img, 1260)
-    pessoa(img, 520, CHAO + 10, 0.82, dona(objeto=_bolo))
-    pessoa(img, 1060, CHAO + 10, 0.80, dict(gp.LEO, olhar=-1, boca="o"))
-    pessoa(img, 1360, CHAO + 10, 0.80, dict(gp.BIA, pose=("baixo", "cintura"), olhar=-1))
+    cena_rua(img, caminhao_x=1150)
+    pessoa(img, 300, CHAO + 10, 0.64, dona(objeto=_bolo))
+    pessoa(img, 760, CHAO + 10, 0.62, dict(gp.LEO, olhar=-1, boca="o"))
+    pessoa(img, 1060, CHAO + 10, 0.62, dict(gp.BIA, pose=("baixo", "cintura"), olhar=-1))
     img = acabamento(img)
-    balao(img, "OIIIII! BEM-VINDOS! EU SOU A GIBI. MORO BEM ALI. NA JANELA.", 1000, 150, (640, 330), larg=430, size=38)
+    balao(img, "OIIIII! BEM-VINDOS! EU SOU A GIBI. MORO BEM ALI. NA JANELA.", 720, 160, (360, 400), larg=430, size=38)
     return img
 
 
