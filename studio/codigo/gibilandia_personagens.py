@@ -87,6 +87,8 @@ def rosto(img, cx, cy, s, f):
     if boca == "aberta":
         d.chord([cx - 30 * s, cy + 40 * s, cx + 30 * s, cy + 86 * s], 0, 180, fill=(190, 50, 60), outline=INK, width=int(4 * s))
         d.rectangle([cx - 20 * s, cy + 63 * s, cx + 20 * s, cy + 70 * s], fill=(255, 255, 255))
+    elif boca == "nenhuma":  # a boca vem num detalhe (ex.: o sorrisão do Fred)
+        pass
     elif boca == "o":
         d.ellipse([cx - 12 * s, cy + 52 * s, cx + 12 * s, cy + 78 * s], fill=(190, 50, 60), outline=INK, width=int(4 * s))
     else:
@@ -106,6 +108,18 @@ def cabelo(img, cx, cy, s, tipo, cor):
                 d.ellipse([cx + x * s - 38 * s, cy - ry - 30 * s, cx + x * s + 38 * s, cy - ry + 40 * s], fill=255)
             d.ellipse([cx - rx, cy - ry - 10 * s, cx + rx, cy - 20 * s], fill=255)
         peca(img, f, cor)
+    elif tipo == "enrolado":  # cabeleira de cachinhos miúdos e volumosa (o Fred)
+        def f(d):
+            d.ellipse([cx - rx - 20 * s, cy - ry - 40 * s, cx + rx + 20 * s, cy - 10 * s], fill=255)
+            for a in range(160, 381, 14):
+                r = math.radians(a)
+                x, y = cx + (rx + 18 * s) * math.cos(r), cy - 40 * s + (ry + 14 * s) * math.sin(r) * 0.9
+                if y < cy + 30 * s:
+                    d.ellipse([x - 30 * s, y - 30 * s, x + 30 * s, y + 30 * s], fill=255)
+        peca(img, f, cor)
+        d = ImageDraw.Draw(img)
+        for x, y in ((-60, -120), (-10, -140), (45, -125), (-35, -85), (20, -95), (70, -80)):
+            d.arc([cx + x * s - 16 * s, cy + y * s - 16 * s, cx + x * s + 16 * s, cy + y * s + 16 * s], 30, 300, fill=(170, 60, 20), width=int(4 * s))
     elif tipo == "puff":
         def f(d):
             d.chord([cx - rx - 6 * s, cy - ry - 8 * s, cx + rx + 6 * s, cy + ry * 0.2], 180, 360, fill=255)
@@ -368,6 +382,40 @@ def _jaleco(img, X, Y, s):
     peca(img, lambda dd: dd.rounded_rectangle([X(-56), Y(-330), X(-28), Y(-300)], int(8 * s), fill=255), (255, 255, 255), ow=3)
 
 
+def _oculos_escuros(img, hc, s):
+    """Óculos escuros grandes (o Fred nunca tira)."""
+    cx, cy = hc
+    for sx in (-1, 1):
+        x = cx + sx * 40 * s
+        peca(img, lambda d, x=x: d.rounded_rectangle([x - 36 * s, cy - 30 * s, x + 36 * s, cy + 18 * s], int(16 * s), fill=255), (30, 30, 40))
+    d = ImageDraw.Draw(img)
+    d.line([(cx - 6 * s, cy - 10 * s), (cx + 6 * s, cy - 10 * s)], fill=INK, width=int(7 * s))
+    for sx in (-1, 1):  # brilho na lente
+        x = cx + sx * 40 * s
+        d.line([(x - 22 * s, cy - 18 * s), (x - 8 * s, cy - 24 * s)], fill=(200, 200, 220), width=int(5 * s))
+
+
+def _sorrisao(img, hc, s):
+    """Sorriso largo demais, de dentes."""
+    cx, cy = hc
+    d = ImageDraw.Draw(img)
+    d.chord([cx - 50 * s, cy + 30 * s, cx + 50 * s, cy + 86 * s], 0, 180, fill=(255, 255, 255), outline=INK, width=int(5 * s))
+    for x in (-25, 0, 25):
+        d.line([(cx + x * s, cy + 58 * s), (cx + x * s, cy + 80 * s)], fill=INK, width=int(3 * s))
+
+
+def _terno(img, X, Y, s):
+    """Camisa amarela, gravata rosa e lapelas do terno roxo."""
+    peca(img, lambda d: d.polygon([(X(-30), Y(-402)), (X(30), Y(-402)), (X(0), Y(-300))], fill=255), (255, 214, 60), ow=4)
+    peca(img, lambda d: d.polygon([(X(-10), Y(-392)), (X(10), Y(-392)), (X(14), Y(-310)), (X(0), Y(-292)), (X(-14), Y(-310))], fill=255), (240, 70, 140), ow=4)
+    for sx in (-1, 1):
+        peca(img, lambda d, sx=sx: d.polygon([(X(sx * 30), Y(-402)), (X(sx * 52), Y(-402)), (X(sx * 22), Y(-300)), (X(0), Y(-292))], fill=255), (100, 40, 140), ow=4)
+    d = ImageDraw.Draw(img)
+    for y in (-275, -248):
+        d.ellipse([X(-7), Y(y - 7), X(7), Y(y + 7)], fill=(255, 214, 60), outline=INK, width=int(3 * s))
+    peca(img, lambda d: d.polygon([(X(40), Y(-372)), (X(64), Y(-372)), (X(60), Y(-350)), (X(44), Y(-350))], fill=255), (255, 255, 255), ow=3)  # lencinho no bolso
+
+
 ORLANDO = dict(pele=(232, 186, 150), camisa=(214, 190, 140), calca=(120, 90, 60), baixo="calca", sapato=(90, 60, 40),
                cabelo="careca", cor_cabelo=(245, 245, 240), cor_sobr=(230, 230, 225), sobrancelha=0,
                detalhes_cabeca=[_bigode, _oculos_redondos], detalhes_tronco=[_cardiga],
@@ -381,3 +429,6 @@ TITO = dict(pele=(120, 80, 56), camisa=(60, 170, 90), calca=(50, 60, 90), baixo=
 CLARA = dict(pele=(240, 200, 170), camisa=(252, 252, 250), calca=(90, 190, 180), baixo="calca", sapato=(250, 250, 250),
              cabelo="rabo", cor_cabelo=(200, 80, 40), cor_sobr=(170, 60, 30), olhar=1, sobrancelha=8,
              detalhes_tronco=[_jaleco], pose=("cintura", "baixo"))
+FRED = dict(pele=(246, 210, 186), camisa=(140, 60, 190), calca=(140, 60, 190), baixo="calca", sapato=INK,
+            cabelo="enrolado", cor_cabelo=(226, 96, 30), cor_sobr=(200, 80, 25), bochecha=False, boca="nenhuma",
+            detalhes_cabeca=[_oculos_escuros, _sorrisao], detalhes_tronco=[_terno], pose=("cintura", "baixo"))
