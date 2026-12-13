@@ -745,10 +745,12 @@ def episodio():
     # ===== CENA 1: janela da Dona Gibi =====
     fundo1, _, pos1, frente1 = ep.cena1_camadas()
     donas_j = {b: ep.dona_janela(BOCA_DONA[b]) for b in ("fechada", "meia", "aberta")}
+    donas_cam = {b: ep.dona_janela(BOCA_DONA[b], olhar=0) for b in ("fechada", "meia", "aberta")}  # falando com o público
     bal_j = (1560, 250, (1240, 430), 440, 40)
 
-    def plano_janela(falas, zoom_fim=1.08, corte="slide", fecha=False):
-        dona = Ator("dona", sprites=lambda b: (donas_j[b], pos1))
+    def plano_janela(falas, zoom_fim=1.08, corte="slide", fecha=False, camera=False):
+        dj = donas_cam if camera else donas_j  # sozinha: olha para a câmera; com o Léo na rua: olha para ele
+        dona = Ator("dona", sprites=lambda b: (dj[b], pos1))
         p = Plano(lambda: fundo1.copy(), [dona], corte=corte)
         jx0, jy0, jx1, jy1 = 520, 70, 1400, 1010
         for n in falas:
@@ -780,7 +782,7 @@ def episodio():
         dd = p.duracao
         p.zoom = lambda t: (1 + (zoom_fim - 1) * ease(t / dd), (1000, 520))
         return p
-    p = plano_janela([1, 2], zoom_fim=1.10)
+    p = plano_janela([1, 2], zoom_fim=1.10, camera=True)
     p.corte = "seco"
     P.append(p)
 

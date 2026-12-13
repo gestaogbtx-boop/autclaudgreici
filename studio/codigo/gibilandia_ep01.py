@@ -241,9 +241,9 @@ def acabamento(img):
 
 # ---------------- cenas ----------------
 
-def dona_janela(boca="sorriso"):
+def dona_janela(boca="sorriso", olhar=1):
     """Dona Gibi recortada e no tamanho da cena da janela (boca: sorriso, meia ou aberta)."""
-    dona = dona_img(boca).crop((60, 440, 1020, 1790))
+    dona = dona_img(boca, olhar=olhar).crop((60, 440, 1020, 1790))
     k = 0.70
     return dona.resize((int(dona.width * k), int(dona.height * k)), Image.LANCZOS)
 
