@@ -201,6 +201,9 @@ def moto_atras(img, X, Y, s):
     d.text((X(335), Y(-445)), "ENTREGAS", font=ImageFont.truetype(FONT, int(24 * s)), fill=INK, anchor="mm")
     for yy, w in ((-385, "TITO"), (-340, "FAST")):
         d.text((X(335), Y(yy)), w, font=ImageFont.truetype(FONT, int(40 * s)), fill=(255, 255, 255), anchor="mm")
+    # raio amarelo (TITO FAST) saindo pela lateral do baú
+    raio = [(458, -430), (412, -362), (440, -362), (404, -290), (476, -378), (446, -378), (474, -430)]
+    peca(img, lambda m: m.polygon([(X(x), Y(y)) for x, y in raio], fill=255), (255, 214, 40), ow=5)
 
 
 def _roda(img, cx, cy, r):
