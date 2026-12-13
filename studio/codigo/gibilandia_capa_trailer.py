@@ -4,35 +4,72 @@ Uso: python3 gibilandia_capa_trailer.py saida.png   (gera 1280x720, o tamanho de
 """
 import sys
 
+from PIL import ImageDraw, ImageFont
+
+import gibilandia_textos as gt
+
 from PIL import Image
 
 import gibilandia_abertura as ga
 import gibilandia_canal as gc
 import gibilandia_ep01 as ep
 import gibilandia_trailer_anim as ta
+import gibilandia_selo_opcoes as so
 
 W, H = 1920, 1080
 
 
+def tarja(texto, size=70, cor=(232, 40, 90), angulo=-3):
+    """Etiqueta de quadrinho: caixa colorida com borda branca grossa, contorno preto e sombra; letra branca com contorno preto."""
+    f = gt.F("anton", size)
+    tw = f.getlength(texto)
+    w, h = int(tw + 90), int(size * 1.55)
+    b = 14  # borda branca
+    im = Image.new("RGBA", (w + 2 * b + 30, h + 2 * b + 30))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle([14, 14, w + 2 * b + 14, h + 2 * b + 14], 30, fill=(20, 20, 30))  # sombra
+    d.rounded_rectangle([0, 0, w + 2 * b, h + 2 * b], 30, fill=(255, 255, 255), outline=(20, 20, 30), width=5)
+    d.rounded_rectangle([b, b, w + b, h + b], 22, fill=cor, outline=(20, 20, 30), width=5)
+    d.text((b + w / 2 + 4, b + h / 2 + 8), texto, font=f, fill=(20, 20, 30), anchor="mm", stroke_width=6, stroke_fill=(20, 20, 30))
+    d.text((b + w / 2, b + h / 2 + 4), texto, font=f, fill=(255, 255, 255), anchor="mm", stroke_width=6, stroke_fill=(20, 20, 30))
+    return im.rotate(angulo, resample=Image.BICUBIC, expand=True)
+
+
+def placa(texto):
+    """Placa de rua verde, no mesmo modelo do selo da abertura (só a placa, sem a plaquinha amarela)."""
+    f = gt.F("bebas-neue", 110)
+    w, h = int(so._medida(texto, f) + 110), 160
+    im = Image.new("RGBA", (w + 40, h + 40))
+    d = ImageDraw.Draw(im)
+    ox, oy = 20, 20
+    d.rounded_rectangle((ox, oy, ox + w, oy + h), 22, fill=(30, 130, 80), outline=so.INK, width=6)
+    d.rounded_rectangle((ox + 12, oy + 12, ox + w - 12, oy + h - 12), 14, outline=(255, 255, 255), width=5)
+    d.text((ox + w / 2, oy + h / 2 + 4), texto, font=f, fill=(255, 255, 255), anchor="mm")
+    return so.borda(im.rotate(-3, resample=Image.BICUBIC, expand=True), 12)
+
+
 def capa():
-    img = ta.burst(560, 620, 36, (255, 196, 40), (255, 222, 110), 0.0)  # explosão amarela atrás da Dona
+    img = ta.burst(520, 620, 36, (70, 150, 230), (120, 190, 250), 0.0)  # explosão azul: o nome amarelo salta na frente
     # Dona Gibi grande à esquerda, de boca aberta (contando a fofoca)
     dn = ta.dona_busto("aberta", 0.84, janela=False)
-    img.alpha_composite(dn, (540 - dn.width // 2, H - dn.height + 40))
+    img.alpha_composite(dn, (500 - dn.width // 2, H - dn.height + 40))
     img = ep.acabamento(img)
 
     def cola(peca, cx, cy):
         img.alpha_composite(peca, (int(cx - peca.width / 2), int(cy - peca.height / 2)))
 
     # nome do canal à direita, como na abertura: GIBILÂNDIA amarelo e o CITY em adesivos recortados
-    cola(gc.lettering("GIBILÂNDIA", 150, stroke=14, shadow=14, angle=4), 1370, 250)
-    city = ga.city_recortado(120)
-    x = 1500 - sum(p.width - 4 for p in city) / 2
+    nome = gc.lettering("GIBILÂNDIA", 168, stroke=15, shadow=15, angle=4)
+    cola(nome, 1360, 380)
+    # placa "NOVELA EM DESENHO" em cima do começo do nome, como o selo do episódio na abertura
+    pl = placa("NOVELA EM DESENHO")
+    cola(pl, 1360 - nome.width / 2 + 40 + pl.width / 2, 380 - nome.height / 2 - pl.height / 2 + 45)
+    city = ga.city_recortado(92)  # menor e colado embaixo do fim do nome, como na abertura
+    x = 1590 - sum(p.width - 4 for p in city) / 2
     for k, p in enumerate(city):
-        cola(p, x + p.width / 2, 420 + (k % 2) * 14)
+        cola(p, x + p.width / 2, 520 + (k % 2) * 12)
         x += p.width - 4
     # chamada e botão
-    cola(gc.adesivo("NOVELA EM DESENHO!", size=64, cor=(58, 111, 240), branco=14, angle=-3), 1370, 600)
     botao = gc.botao_inscrever(92)
     cola(botao, 1370, 840)
     ta.mao_cursor(img, 1700, 930, False)
