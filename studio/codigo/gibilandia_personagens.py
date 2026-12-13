@@ -5,11 +5,12 @@ Cada pessoa é desenhada por `pessoa(img, cx, chao, s, ficha)`, com os pés em (
 e altura de cerca de 690*s pixels.
 """
 import math
+FONT_GP = "/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf"
 import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from PIL import Image, ImageDraw, ImageFilter  # noqa: E402
+from PIL import Image, ImageDraw, ImageFont, ImageFilter  # noqa: E402
 
 INK = (22, 22, 26)
 OW = 6  # espessura do contorno
@@ -115,8 +116,38 @@ def cabelo(img, cx, cy, s, tipo, cor):
         d.arc([cx - 60 * s, cy - ry + 10 * s, cx + 10 * s, cy - 30 * s], 200, 300, fill=INK, width=int(4 * s))
 
 
+    elif tipo == "careca":  # careca em cima, tufos brancos dos lados
+        for sx in (-1, 1):
+            peca(img, lambda d, sx=sx: d.ellipse([cx + sx * 98 * s - 20 * s, cy - 44 * s, cx + sx * 98 * s + 20 * s, cy + 6 * s], fill=255), cor)
+        d = ImageDraw.Draw(img)
+        d.arc([cx - 50 * s, cy - ry + 14 * s, cx + 10 * s, cy - ry + 60 * s], 200, 290, fill=(255, 240, 225), width=int(7 * s))
+    elif tipo == "liso":  # chanel com franja reta; laterais só até a bochecha (nunca na frente do queixo)
+        def f(d):
+            d.chord([cx - rx - 10 * s, cy - ry - 12 * s, cx + rx + 10 * s, cy + ry * 0.5], 180, 360, fill=255)
+            d.rectangle([cx - rx * 0.92, cy - ry * 0.75, cx + rx * 0.92, cy - ry * 0.32], fill=255)
+            for sx in (-1, 1):
+                d.rounded_rectangle([cx + sx * rx - 26 * s, cy - 60 * s, cx + sx * rx + 26 * s, cy + 46 * s], int(14 * s), fill=255)
+        peca(img, f, cor)
+    elif tipo == "rabo":  # cabelo puxado para trás
+        peca(img, lambda d: d.chord([cx - rx - 6 * s, cy - ry - 10 * s, cx + rx + 6 * s, cy + ry * 0.1], 180, 360, fill=255), cor)
+        d = ImageDraw.Draw(img)
+        for x in (-40, 0, 40):
+            d.arc([cx + x * s - 50 * s, cy - ry + 4 * s, cx + x * s + 50 * s, cy - 40 * s], 200, 290, fill=INK, width=int(4 * s))
+    elif tipo == "bone":  # boné com aba virada para a frente
+        def f(d):
+            d.chord([cx - rx - 4 * s, cy - ry - 14 * s, cx + rx + 4 * s, cy + ry * 0.15], 180, 360, fill=255)
+        peca(img, f, cor)
+        peca(img, lambda d: d.rounded_rectangle([cx - rx - 30 * s, cy - 52 * s, cx + 40 * s, cy - 24 * s], int(12 * s), fill=255), cor)
+        peca(img, lambda d: d.ellipse([cx + 20 * s, cy - ry - 2 * s, cx + 70 * s, cy - ry + 40 * s], fill=255), (255, 255, 255))
+        ImageDraw.Draw(img).text((cx + 45 * s, cy - ry + 19 * s), "G", font=ImageFont.truetype(FONT_GP, int(30 * s)), fill=cor, anchor="mm")
+
+
 def cabelo_tras(img, cx, cy, s, tipo, cor):
     """Parte de trás do cabelo, desenhada antes da cabeça."""
+    if tipo == "rabo":  # rabo de cavalo alto, aparecendo atrás da cabeça
+        peca(img, lambda d: d.ellipse([cx + 60 * s, cy - 150 * s, cx + 170 * s, cy + 40 * s], fill=255), cor)
+    if tipo == "bone":  # cabelo curto aparecendo embaixo do boné
+        peca(img, lambda d: d.ellipse([cx - 110 * s, cy - 70 * s, cx + 110 * s, cy + 10 * s], fill=255), (30, 22, 20))
     if tipo == "puff":
         peca(img, lambda d: d.ellipse([cx - 82 * s, cy - 250 * s, cx + 82 * s, cy - 100 * s], fill=255), cor)
 
@@ -254,3 +285,93 @@ def pipoca(img, cx, chao, s, olhando=1):
             d.line([(X(sx * 20), Y(-176 + k * 4)), (X(sx * 58), Y(-180 + k * 10))], fill=INK, width=int(3 * s))
     for sx in (-1, 1):
         peca(img, lambda dd, sx=sx: dd.ellipse([min(X(sx * 28 - 20), X(sx * 28 + 20)), Y(-24), max(X(sx * 28 - 20), X(sx * 28 + 20)), Y(4)], fill=255), LAR)
+
+
+# ---------------- moradores da Rua das Flores ----------------
+
+def _bigode(img, hc, s):
+    """Bigode branco cheio, embaixo do nariz (a boca continua aparecendo)."""
+    cx, cy = hc
+    for sx in (-1, 1):
+        x0, x1 = sorted((cx + sx * 2 * s, cx + sx * 44 * s))
+        peca(img, lambda d, x0=x0, x1=x1: d.ellipse([x0, cy + 26 * s, x1, cy + 50 * s], fill=255), (245, 245, 240), ow=4)
+
+
+def _oculos_redondos(img, hc, s):
+    cx, cy = hc
+    d = ImageDraw.Draw(img)
+    for sx in (-1, 1):
+        x = cx + sx * 42 * s
+        d.ellipse([x - 28 * s, cy - 28 * s, x + 28 * s, cy + 22 * s], outline=INK, width=int(5 * s))
+    d.line([(cx - 14 * s, cy - 6 * s), (cx + 14 * s, cy - 6 * s)], fill=INK, width=int(5 * s))
+
+
+def _cardiga(img, X, Y, s):
+    """Cardigã bege aberto sobre a camisa verde, com botões."""
+    peca(img, lambda d: d.polygon([(X(-22), Y(-402)), (X(22), Y(-402)), (X(10), Y(-232)), (X(-10), Y(-232))], fill=255), (110, 140, 90), ow=4)
+    d = ImageDraw.Draw(img)
+    for y in (-350, -300, -255):
+        d.ellipse([X(-34), Y(y - 7), X(-20), Y(y + 7)], fill=(120, 80, 50))
+
+
+def _vaso_lurdes(img, X, Y, s):
+    """Vasinho com a rosa vermelha (a Lurdes), na altura da barriga para não tapar o rosto."""
+    peca(img, lambda d: d.line([(X(0), Y(-320)), (X(0), Y(-372))], fill=255, width=int(10 * s)), (70, 150, 70), ow=4)
+    peca(img, lambda d: d.ellipse([X(-34), Y(-352), X(-4), Y(-334)], fill=255), (90, 170, 80), ow=4)
+    peca(img, lambda d: d.ellipse([X(-30), Y(-420), X(30), Y(-362)], fill=255), (220, 40, 60))
+    d = ImageDraw.Draw(img)
+    d.arc([X(-16), Y(-406), X(16), Y(-376)], 0, 300, fill=(150, 20, 40), width=int(5 * s))
+    peca(img, lambda d: d.polygon([(X(-58), Y(-330)), (X(58), Y(-330)), (X(44), Y(-245)), (X(-44), Y(-245))], fill=255), (200, 100, 60))
+
+
+def _cracha_blazer(img, X, Y, s):
+    """Camisa branca na gola do blazer e crachá no cordão."""
+    peca(img, lambda d: d.polygon([(X(-30), Y(-402)), (X(30), Y(-402)), (X(0), Y(-330))], fill=255), (250, 250, 250), ow=4)
+    d = ImageDraw.Draw(img)
+    d.line([(X(-26), Y(-398)), (X(-6), Y(-300))], fill=(230, 60, 60), width=int(5 * s))
+    d.line([(X(26), Y(-398)), (X(6), Y(-300))], fill=(230, 60, 60), width=int(5 * s))
+    peca(img, lambda dd: dd.rounded_rectangle([X(-22), Y(-305), X(22), Y(-262)], int(6 * s), fill=255), (250, 250, 250), ow=4)
+
+
+def _cafe(img, X, Y, s):
+    """Copo de café para viagem (a Mari vive no café)."""
+    peca(img, lambda d: d.polygon([(X(-30), Y(-350)), (X(30), Y(-350)), (X(24), Y(-268)), (X(-24), Y(-268))], fill=255), (250, 248, 240))
+    peca(img, lambda d: d.rounded_rectangle([X(-36), Y(-364), X(36), Y(-346)], int(6 * s), fill=255), (110, 70, 50))
+    peca(img, lambda d: d.rectangle([X(-27), Y(-325), X(27), Y(-295)], fill=255), (190, 140, 100), ow=3)
+
+
+def _uniforme_tito(img, X, Y, s):
+    peca(img, lambda d: d.rounded_rectangle([X(-40), Y(-375), X(40), Y(-340)], int(8 * s), fill=255), (255, 214, 60), ow=4)
+    ImageDraw.Draw(img).text((X(0), Y(-357)), "GIBI", font=ImageFont.truetype(FONT_GP, int(24 * s)), fill=INK, anchor="mm")
+
+
+def _pacote(img, X, Y, s):
+    """Caixa de entrega com fita."""
+    peca(img, lambda d: d.rectangle([X(-70), Y(-350), X(70), Y(-250)], fill=255), (206, 160, 100))
+    d = ImageDraw.Draw(img)
+    d.line([(X(0), Y(-350)), (X(0), Y(-250))], fill=(160, 120, 70), width=int(10 * s))
+    d.text((X(-42), Y(-320)), "!", font=ImageFont.truetype(FONT_GP, int(30 * s)), fill=(220, 50, 50), anchor="mm")
+
+
+def _jaleco(img, X, Y, s):
+    """Jaleco branco com o pijama cirúrgico verde-água por baixo e um dentinho bordado."""
+    peca(img, lambda d: d.polygon([(X(-30), Y(-402)), (X(30), Y(-402)), (X(0), Y(-340))], fill=255), (90, 190, 180), ow=4)
+    d = ImageDraw.Draw(img)
+    d.line([(X(0), Y(-340)), (X(0), Y(-232))], fill=INK, width=int(4 * s))
+    d.rectangle([X(22), Y(-330), X(56), Y(-300)], outline=INK, width=int(4 * s))
+    peca(img, lambda dd: dd.rounded_rectangle([X(-56), Y(-330), X(-28), Y(-300)], int(8 * s), fill=255), (255, 255, 255), ow=3)
+
+
+ORLANDO = dict(pele=(232, 186, 150), camisa=(214, 190, 140), calca=(120, 90, 60), baixo="calca", sapato=(90, 60, 40),
+               cabelo="careca", cor_cabelo=(245, 245, 240), cor_sobr=(230, 230, 225), sobrancelha=0,
+               detalhes_cabeca=[_bigode, _oculos_redondos], detalhes_tronco=[_cardiga],
+               pose=("segura", "segura"), objeto=_vaso_lurdes)
+MARI = dict(pele=(246, 214, 190), camisa=(60, 70, 120), calca=(120, 120, 130), baixo="saia", sapato=INK,
+            cabelo="liso", cor_cabelo=(50, 36, 30), cor_sobr=(50, 36, 30), sobrancelha=10, boca="o",
+            detalhes_tronco=[_cracha_blazer], pose=("segura", "baixo"), objeto=_cafe)
+TITO = dict(pele=(120, 80, 56), camisa=(60, 170, 90), calca=(50, 60, 90), baixo="calca", sapato=(250, 250, 250),
+            cabelo="bone", cor_cabelo=(240, 80, 40), cor_sobr=(30, 22, 20), boca="aberta",
+            pose=("segura", "segura"), objeto=_pacote)
+CLARA = dict(pele=(240, 200, 170), camisa=(252, 252, 250), calca=(90, 190, 180), baixo="calca", sapato=(250, 250, 250),
+             cabelo="rabo", cor_cabelo=(200, 80, 40), cor_sobr=(170, 60, 30), olhar=1, sobrancelha=8,
+             detalhes_tronco=[_jaleco], pose=("cintura", "baixo"))
