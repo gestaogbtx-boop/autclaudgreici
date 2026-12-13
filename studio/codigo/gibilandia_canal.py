@@ -18,7 +18,7 @@ YEL = (255, 214, 64)
 FONT_IT = "/usr/share/fonts/opentype/inter/Inter-BlackItalic.otf"
 FONT = "/usr/share/fonts/opentype/inter/Inter-Black.otf"
 
-def halftone(img, period=14):
+def halftone(img, period=14, forca=0.35, satur=1.35):
     """Retícula de pontos e cores vivas (o mesmo acabamento do estilo quadrinhos), em qualquer tamanho."""
     a = np.array(img.convert("RGB"), np.float32) / 255
     h, w = a.shape[:2]
@@ -29,9 +29,9 @@ def halftone(img, period=14):
     scr = (np.cos(u * 2 * math.pi / period) * np.cos(v * 2 * math.pi / period) + 1) / 2
     lum = a.mean(axis=2)
     dots = (scr < (0.9 - lum) * 0.8).astype(np.float32)[..., None]
-    a = a * (1 - dots * 0.35)
+    a = a * (1 - dots * forca)
     m = a.mean(axis=2, keepdims=True)
-    a = m + (a - m) * 1.35
+    a = m + (a - m) * satur
     return Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8)).convert("RGBA")
 
 def burst(size, cx, cy, r_out, r_in, n, c1, c2):
