@@ -28,7 +28,8 @@ def T(*xy):
 def piece(img, fn, col, sh=S):
     rp.piece(img, fn, col, shadow=sh)
 
-def dona_gibi(fundo=True):
+def dona_gibi(fundo=True, boca="sorriso"):
+    """boca: 'sorriso' (fechada, de lado), 'meia' ou 'aberta' (para a boca mexer quando ela fala)."""
     img = Image.new("RGBA", (W, H))
     if fundo:
         # parede da casa e tijolinhos aparentes
@@ -95,8 +96,16 @@ def dona_gibi(fundo=True):
     piece(img, lambda d: (d.line(P(410, 240, 392, 380), fill=255, width=4), d.line(P(672, 240, 690, 380), fill=255, width=4)), (230, 190, 70), None)
     # nariz, boca de sorrisinho de lado com batom e a pinta
     piece(img, lambda d: d.arc(P(515, 290, 565, 345), 20, 160, fill=255, width=7), (196, 136, 118), None)
-    piece(img, lambda d: d.chord(P(500, 360, 610, 425), 0, 180, fill=255), (204, 36, 64), SM)
-    piece(img, lambda d: d.chord(P(522, 365, 596, 398), 0, 180, fill=255), (252, 250, 244), None)
+    if boca == "sorriso":
+        piece(img, lambda d: d.chord(P(500, 360, 610, 425), 0, 180, fill=255), (204, 36, 64), SM)
+        piece(img, lambda d: d.chord(P(522, 365, 596, 398), 0, 180, fill=255), (252, 250, 244), None)
+    else:
+        y1 = 440 if boca == "aberta" else 412
+        piece(img, lambda d: d.ellipse(P(505, 352, 605, y1), fill=255), (204, 36, 64), SM)
+        piece(img, lambda d: d.ellipse(P(519, 364, 591, y1 - 12), fill=255), (110, 28, 40), None)
+        piece(img, lambda d: d.chord(P(519, 362, 591, 392), 180, 360, fill=255), (252, 250, 244), None)
+        if boca == "aberta":
+            piece(img, lambda d: d.chord(P(530, 398, 580, 428), 0, 180, fill=255), (236, 110, 120), None)
     piece(img, lambda d: d.ellipse(P(620, 380, 634, 394), fill=255), (90, 50, 40), None)
 
     # parapeito com almofada (a almofada da janela!)

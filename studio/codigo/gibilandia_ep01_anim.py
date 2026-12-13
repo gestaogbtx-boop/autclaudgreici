@@ -63,6 +63,29 @@ T_FALA_BIA = T_FALA_LEO + dur(V_LEO, 1.1) + 0.2
 T_C = max(T_B + 3.5, T_FALA_BIA + dur(V_BIA, 1.4) + 0.7)
 
 
+def envelope(v, t0):
+    """Volume da fala v (que começa em t0) em cada quadro do vídeo, para mexer a boca."""
+    if v is None:
+        return lambda t: 0.0
+    passo = SR // FPS
+    pico = max(1e-3, float(np.abs(v).max()))
+    niveis = [float(np.sqrt(np.mean(v[i:i + passo] ** 2))) / pico for i in range(0, len(v), passo)]
+
+    def nivel(t):
+        k = int((t - t0 - 0.08) * FPS)
+        return niveis[k] if 0 <= k < len(niveis) else 0.0
+    return nivel
+
+
+def boca(nivel, t):
+    """Escolhe a boca pelo volume; troca no máximo 12 vezes por segundo, como desenho animado."""
+    t = math.floor(t * 12) / 12
+    n = nivel(t)
+    if n < 0.06:
+        return "fechada"
+    return "aberta" if n > 0.22 else "meia"
+
+
 def ease_out(t):
     t = min(max(t, 0.0), 1.0)
     return 1 - (1 - t) ** 3
@@ -124,12 +147,23 @@ def onomatopeia(texto, sc):
 def quadros():
     # plano A
     fundo, dona, pos, frente = ep.cena1_camadas()
+    donas = {"fechada": dona, "meia": ep.dona_janela("meia"), "aberta": ep.dona_janela("aberta")}
+    fala_dona = envelope(V_DONA, T_FALA_DONA)
+    fala_leo = envelope(V_LEO, T_FALA_LEO)
+    fala_bia = envelope(V_BIA, T_FALA_BIA)
     bal1 = camada_balao(ep.BALAO1)
     # plano B
     rua = Image.new("RGBA", (W, H))
     ep.cena_rua(rua, com_caminhao=False)
     # plano C
-    c2 = ep.cena2(baloes=False)
+    # cena 2 em cada combinação de boca (só um fala por vez)
+    BOCA_PESSOA = {"fechada": "sorriso", "meia": "o", "aberta": "aberta"}
+    c2 = {}
+
+    def cena2_com(bl, bb):
+        if (bl, bb) not in c2:
+            c2[(bl, bb)] = ep.cena2(baloes=False, boca_leo=BOCA_PESSOA[bl], boca_bia=BOCA_PESSOA[bb])
+        return c2[(bl, bb)]
     bal2 = [camada_balao(b) for b in ep.BALOES2]
 
     n = int(T_C * FPS)
@@ -138,7 +172,7 @@ def quadros():
         if t < T_A:
             img = fundo.copy()
             bob = int(round(4 * math.sin(t * 2 * math.pi * 0.9)))
-            img.alpha_composite(dona, (pos[0], pos[1] + bob))
+            img.alpha_composite(donas[boca(fala_dona, t)], (pos[0], pos[1] + bob))
             img.alpha_composite(frente)
             img = ep.acabamento(img)
             cola_escalado(img, bal1, pop(t - T_FALA_DONA), ep.BALAO1[3])
@@ -146,7 +180,7 @@ def quadros():
         elif t < T_B:
             tb = t - T_A
             chegada = ease_out(tb / 1.9)
-            x = 2000 + (560 - 2000) * chegada
+            x = 2000 + (680 - 2000) * chegada
             andou = 2000 - x
             giro = -andou / 105
             if tb < 1.9:
@@ -163,7 +197,7 @@ def quadros():
                 img.alpha_composite(o, (1330 - o.width // 2 + tremor, 230 - o.height // 2))
         else:
             tc = t - T_B
-            img = c2.copy()
+            img = cena2_com(boca(fala_leo, t), boca(fala_bia, t)).copy()
             cola_escalado(img, bal2[0], pop(t - T_FALA_LEO), ep.BALOES2[0][3])
             cola_escalado(img, bal2[1], pop(t - T_FALA_BIA), ep.BALOES2[1][3])
         yield img.convert("RGB")

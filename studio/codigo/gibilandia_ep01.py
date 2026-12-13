@@ -16,15 +16,14 @@ CHAO = 930
 TEAL, SAIA = (64, 168, 168), (142, 112, 196)
 FONT_B = "/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf"
 
-_DONA = None
+_DONA = {}
 
 
-def dona_img():
-    global _DONA
-    if _DONA is None:
+def dona_img(boca="sorriso"):
+    if boca not in _DONA:
         import dona_gibi as dg
-        _DONA = dg.dona_gibi(fundo=False)
-    return _DONA
+        _DONA[boca] = dg.dona_gibi(fundo=False, boca=boca)
+    return _DONA[boca]
 
 
 def cabeca_dona(img, hc, s):
@@ -142,12 +141,22 @@ def letreiro_caminhao(larg):
 _LETREIRO = {}
 
 
-def caminhao(img, x, larg_bau=760, caixas=True, giro=0.0, dy=0):
+def pilha_caixas(img, x):
+    """Caixas de mudança empilhadas na calçada (base na linha dos pés), com sombra."""
+    d = ImageDraw.Draw(img)
+    chao = CHAO + 14
+    d.ellipse([x - 20, chao - 12, x + 340, chao + 8], fill=(150, 146, 138))
+    for bx, by in ((x, chao - 140), (x + 160, chao - 140), (x + 80, chao - 280)):
+        d.rectangle([bx, by, bx + 150, by + 140], fill=(206, 160, 100), outline=INK, width=6)
+        d.line([(bx + 75, by), (bx + 75, by + 140)], fill=(160, 120, 70), width=10)
+
+
+def caminhao(img, x, larg_bau=660, caixas=False, giro=0.0, dy=0):
     """Caminhão em escala: o baú é mais alto que os personagens.
     giro: ângulo das rodas (radianos); dy: balanço da carroceria."""
     import math
     d = ImageDraw.Draw(img)
-    base = CHAO + 30
+    base = CHAO + 120  # rodas no asfalto (o caminhão fica na rua, na frente da calçada)
     bx1 = x + larg_bau
     yb = base + dy
     d.rounded_rectangle([x, yb - 700, bx1, yb - 120], 18, fill=(240, 240, 236), outline=INK, width=8)
@@ -166,17 +175,10 @@ def caminhao(img, x, larg_bau=760, caixas=True, giro=0.0, dy=0):
             a = giro + k * 2 * math.pi / 3
             d.line([(wx, cy), (wx + 40 * math.cos(a), cy + 40 * math.sin(a))], fill=(90, 90, 100), width=7)
         d.ellipse([wx - 10, cy - 10, wx + 10, cy + 10], fill=(90, 90, 100))
-    if caixas:
-        # caixas empilhadas na calçada, NA FRENTE do caminhão: a base fica mais embaixo que a das
-        # rodas (que estão mais para trás), senão parece que as caixas flutuam
-        chao = CHAO + 38
-        d.ellipse([x - 30, chao - 12, x + 330, chao + 8], fill=(150, 146, 138))  # sombra no chão
-        for bx, by in ((x - 10, chao - 140), (x + 150, chao - 140), (x + 70, chao - 280)):
-            d.rectangle([bx, by, bx + 150, by + 140], fill=(206, 160, 100), outline=INK, width=6)
-            d.line([(bx + 75, by), (bx + 75, by + 140)], fill=(160, 120, 70), width=10)
 
 
-def cena_rua(img, com_caminhao=True, caminhao_x=560):
+def cena_rua(img, com_caminhao=True, caminhao_x=640, caixas_x=None, personagens=None):
+    """personagens: função desenhada na calçada ANTES do caminhão (que está na rua, mais perto da câmera)."""
     ceu(img)
     d = ImageDraw.Draw(img)
     d = ImageDraw.Draw(img)
@@ -197,6 +199,10 @@ def cena_rua(img, com_caminhao=True, caminhao_x=560):
     peca(img, lambda m: m.ellipse([1735, 250, 1845, 330], fill=255), (255, 255, 255))
     ImageDraw.Draw(img).text((1790, 290), "12", font=ImageFont.truetype(FONT_B, 48), fill=INK, anchor="mm")
     rua(img)
+    if caixas_x is not None:
+        pilha_caixas(img, caixas_x)
+    if personagens:
+        personagens(img)
     if com_caminhao:
         caminhao(img, caminhao_x)
 
@@ -235,6 +241,13 @@ def acabamento(img):
 
 # ---------------- cenas ----------------
 
+def dona_janela(boca="sorriso"):
+    """Dona Gibi recortada e no tamanho da cena da janela (boca: sorriso, meia ou aberta)."""
+    dona = dona_img(boca).crop((60, 440, 1020, 1790))
+    k = 0.70
+    return dona.resize((int(dona.width * k), int(dona.height * k)), Image.LANCZOS)
+
+
 BALAO1 = ("VOCÊ NÃO SABE O QUE ACONTECEU ONTEM NA RUA DAS FLORES...", 1640, 260, (1260, 430), 420, 40)
 
 
@@ -252,9 +265,7 @@ def cena1_camadas():
     # cortinas
     for sx, x in ((1, jx0), (-1, jx1)):
         peca(img, lambda m, x=x, sx=sx: m.polygon([(x, jy0), (x + sx * 230, jy0), (x + sx * 120, jy0 + 420), (x + sx * 200, jy1 - 140), (x, jy1 - 140)], fill=255), (242, 120, 160))
-    dona = dona_img().crop((60, 440, 1020, 1790))
-    k = 0.70
-    dona = dona.resize((int(dona.width * k), int(dona.height * k)), Image.LANCZOS)
+    dona = dona_janela()
     pos = (960 - dona.width // 2, jy1 - dona.height + 40)
     img = frente = Image.new("RGBA", (W, H))
     d = ImageDraw.Draw(img)
@@ -281,27 +292,31 @@ def cena1():
     return img
 
 
-BALOES2 = [("OLHA ESSA LUZ, BIA! OLHA ESSA RUA! VOU FOTOGRAFAR TUDO!", 560, 170, (420, 450), 440, 38),
-           ("VOCÊ VAI É CARREGAR CAIXA. FORAM 47 CAIXAS. EU CONTEI.", 1330, 170, (1540, 420), 420, 38)]
+BALOES2 = [("OLHA ESSA LUZ, BIA! OLHA ESSA RUA! VOU FOTOGRAFAR TUDO!", 480, 170, (230, 440), 440, 38),
+           ("VOCÊ VAI É CARREGAR CAIXA. FORAM 47 CAIXAS. EU CONTEI.", 1430, 170, (1770, 420), 420, 38)]
 
 
-def cena2(baloes=True):
-    """Rua das Flores: o caminhão para na casa 12; Léo fotografa, Bia segura a caixa do Pipoca."""
+def _caixa_pipoca(im, X, Y, s):
+    peca(im, lambda m: m.rounded_rectangle([X(-80), Y(-340), X(80), Y(-220)], int(16 * s), fill=255), (110, 170, 230))
+    dd = ImageDraw.Draw(im)
+    for x in range(-50, 60, 22):
+        dd.line([(X(x), Y(-320)), (X(x), Y(-240))], fill=INK, width=int(5 * s))
+    dd.ellipse([X(-30), Y(-300), X(-10), Y(-282)], fill=(255, 210, 60))  # olho do Pipoca pela grade
+    dd.ellipse([X(10), Y(-300), X(30), Y(-282)], fill=(255, 210, 60))
+
+
+def cena2(baloes=True, boca_leo="sorriso", boca_bia="sorriso"):
+    """Rua das Flores: o caminhão para na casa 12 (na rua); Léo fotografa, Bia segura a caixa do Pipoca."""
     img = Image.new("RGBA", (W, H))
-    cena_rua(img)
-    leo = dict(gp.LEO, pose=("camera", "camera"), olhar=1)
-    leo["detalhes_frente"] = [lambda im, X, Y, s: peca(im, lambda m: m.rounded_rectangle([X(-50), Y(-560), X(50), Y(-490)], int(10 * s), fill=255), (60, 60, 70))]
-    pessoa(img, 400, CHAO + 10, 0.62, leo)
 
-    def caixa(im, X, Y, s):
-        peca(im, lambda m: m.rounded_rectangle([X(-80), Y(-340), X(80), Y(-220)], int(16 * s), fill=255), (110, 170, 230))
-        dd = ImageDraw.Draw(im)
-        for x in range(-50, 60, 22):
-            dd.line([(X(x), Y(-320)), (X(x), Y(-240))], fill=INK, width=int(5 * s))
-        dd.ellipse([X(-30), Y(-300), X(-10), Y(-282)], fill=(255, 210, 60))  # olho do Pipoca pela grade
-        dd.ellipse([X(10), Y(-300), X(30), Y(-282)], fill=(255, 210, 60))
-    bia = dict(gp.BIA, pose=("segura", "segura"), objeto=caixa, olhar=-1, boca="aberta")
-    pessoa(img, 1560, CHAO + 10, 0.62, bia)
+    def gente(im):
+        leo = dict(gp.LEO, pose=("camera", "camera"), olhar=1, boca=boca_leo)
+        # câmera na altura dos olhos, deixando a boca à mostra
+        leo["detalhes_frente"] = [lambda im2, X, Y, s: peca(im2, lambda m: m.rounded_rectangle([X(-50), Y(-592), X(50), Y(-518)], int(10 * s), fill=255), (60, 60, 70))]
+        pessoa(im, 200, CHAO + 10, 0.62, leo)
+        bia = dict(gp.BIA, pose=("segura", "segura"), objeto=_caixa_pipoca, olhar=-1, boca=boca_bia)
+        pessoa(im, 1790, CHAO + 10, 0.62, bia)
+    cena_rua(img, caminhao_x=680, caixas_x=330, personagens=gente)
     img = acabamento(img)
     if baloes:
         for t, cx, cy, pt, lg, sz in BALOES2:
@@ -312,10 +327,12 @@ def cena2(baloes=True):
 def cena3():
     """A Dona Gibi atravessa a rua com o bolo de cenoura."""
     img = Image.new("RGBA", (W, H))
-    cena_rua(img, caminhao_x=1150)
-    pessoa(img, 300, CHAO + 10, 0.64, dona(objeto=_bolo))
-    pessoa(img, 760, CHAO + 10, 0.62, dict(gp.LEO, olhar=-1, boca="o"))
-    pessoa(img, 1060, CHAO + 10, 0.62, dict(gp.BIA, pose=("baixo", "cintura"), olhar=-1))
+
+    def gente(im):
+        pessoa(im, 300, CHAO + 10, 0.64, dona(objeto=_bolo))
+        pessoa(im, 760, CHAO + 10, 0.62, dict(gp.LEO, olhar=-1, boca="o"))
+        pessoa(im, 1060, CHAO + 10, 0.62, dict(gp.BIA, pose=("baixo", "cintura"), olhar=-1))
+    cena_rua(img, caminhao_x=1240, caixas_x=1290, personagens=gente)
     img = acabamento(img)
     balao(img, "OIIIII! BEM-VINDOS! EU SOU A GIBI. MORO BEM ALI. NA JANELA.", 720, 160, (360, 400), larg=430, size=38)
     return img
