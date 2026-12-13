@@ -28,7 +28,7 @@ def T(*xy):
 def piece(img, fn, col, sh=S):
     rp.piece(img, fn, col, shadow=sh)
 
-def dona_gibi(fundo=True, boca="sorriso"):
+def dona_gibi(fundo=True, boca="sorriso", janela=True):
     """boca: 'sorriso' (fechada, de lado), 'meia' ou 'aberta' (para a boca mexer quando ela fala)."""
     img = Image.new("RGBA", (W, H))
     if fundo:
@@ -108,11 +108,12 @@ def dona_gibi(fundo=True, boca="sorriso"):
             piece(img, lambda d: d.chord(P(530, 398, 580, 428), 0, 180, fill=255), (236, 110, 120), None)
     piece(img, lambda d: d.ellipse(P(620, 380, 634, 394), fill=255), (90, 50, 40), None)
 
-    # parapeito com almofada (a almofada da janela!)
-    piece(img, lambda d: d.rounded_rectangle(P(170, 960, 910, 1070), 40, fill=255), (220, 64, 80))
-    piece(img, lambda d: [d.ellipse(P(x - 10, y - 10, x + 10, y + 10), fill=255) for x in range(220, 880, 60) for y in (995, 1035)], (250, 200, 90), None)
-    piece(img, lambda d: d.rectangle(P(0, 1100, W, 1400), fill=255), (250, 214, 140), None)
-    piece(img, lambda d: d.rectangle(P(90, 1060, 990, 1150), fill=255), (250, 248, 240))
+    # parapeito com almofada (a almofada da janela!); sem janela, fica só a Dona
+    if janela:
+      piece(img, lambda d: d.rounded_rectangle(P(170, 960, 910, 1070), 40, fill=255), (220, 64, 80))
+      piece(img, lambda d: [d.ellipse(P(x - 10, y - 10, x + 10, y + 10), fill=255) for x in range(220, 880, 60) for y in (995, 1035)], (250, 200, 90), None)
+      piece(img, lambda d: d.rectangle(P(0, 1100, W, 1400), fill=255), (250, 214, 140), None)
+      piece(img, lambda d: d.rectangle(P(90, 1060, 990, 1150), fill=255), (250, 248, 240))
     SKIN = (240, 196, 165)
     # braços apoiados na almofada: antebraços deitados, mãos no meio
     piece(img, lambda d: rp.thick(d, T(340, 720, 292, 955, 410, 960), 92), (64, 168, 168))
@@ -130,6 +131,8 @@ def dona_gibi(fundo=True, boca="sorriso"):
                           d.ellipse(P(420, 860, 466, 906), fill=255)), SKIN)
     piece(img, lambda d: [d.arc(P(x - 20, 740, x + 20, 830), 90, 270, fill=255, width=6) for x in (475, 515)], (250, 250, 250), None)
     # vasinho de violetas no canto do parapeito
+    if not janela:
+        return img
     piece(img, lambda d: d.polygon(P(790, 1000, 900, 1000, 885, 1065, 805, 1065), fill=255), (196, 110, 70))
     piece(img, lambda d: [d.ellipse(P(x - 30, y - 30, x + 30, y + 30), fill=255) for x, y in [(815, 975), (875, 975), (845, 945)]], (80, 150, 70))
     piece(img, lambda d: [d.ellipse(P(x - 14, y - 14, x + 14, y + 14), fill=255) for x, y in [(812, 960), (868, 968), (845, 932), (880, 945)]], (150, 90, 200), SM)

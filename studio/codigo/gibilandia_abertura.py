@@ -50,19 +50,28 @@ def city_recortado(size=130):
     return out
 
 
-def selo_episodio(numero, titulo, size=96):
-    """Selo do episódio: explosão de quadrinho (amarelo e vermelho), letras Bangers, borda branca de adesivo."""
+def selo_episodio(numero, titulo, size=96, cores=((230, 40, 50), (255, 214, 40), (250, 150, 30), (255, 240, 120)), linha=0.93, topo="EPISÓDIO {n}", sobra=False):
+    """Selo do episódio: explosão de quadrinho (amarelo e vermelho), letras Bangers com contorno preto,
+    borda branca de adesivo. Título comprido quebra em duas linhas."""
     f1, f2 = gt.F("bangers", int(size * 0.55)), gt.F("bangers", size)
-    l1, l2 = f"EPISÓDIO {numero}", titulo.upper()
+    l1 = topo.format(n=numero)
+    pal = titulo.upper().split()
+    linhas = [" ".join(pal)]
+    if len(linhas[0]) > 14:  # divide no ponto que deixa as duas linhas mais parecidas
+        k = min(range(1, len(pal)), key=lambda i: abs(len(" ".join(pal[:i])) - len(" ".join(pal[i:]))))
+        linhas = [" ".join(pal[:k]), " ".join(pal[k:])]
     tmp = ImageDraw.Draw(Image.new("RGB", (10, 10)))
-    w = max(tmp.textlength(l1, font=f1), tmp.textlength(l2, font=f2))
-    rx, ry = w / 2 + size * 0.75, size * 1.25
+    w = max([tmp.textlength(l1, font=f1)] + [tmp.textlength(l, font=f2) for l in linhas])
+    alt = size * 0.82 + size * linha * len(linhas)
+    if sobra:  # fundo bem maior que o texto, com sobra dos lados (tela final)
+        rx, ry = w / 2 * 1.5 + size * 0.6, alt / 2 * 1.5 + size * 0.6
+    else:  # abertura: do tamanho aprovado
+        rx, ry = w / 2 + size * 0.8, alt / 2 + size * 0.75
     pad = 60
     im = Image.new("RGBA", (int(2 * rx + 2 * pad), int(2 * ry + 2 * pad)))
     c = (im.width / 2, im.height / 2)
-    pts = [(c[0] + math.cos(i / 36 * 2 * math.pi) * rx * (1 if i % 2 == 0 else 0.84),
-            c[1] + math.sin(i / 36 * 2 * math.pi) * ry * (1 if i % 2 == 0 else 0.78)) for i in range(36)]
-    # borda branca de adesivo e sombra
+    pts = [(c[0] + math.cos(i / 36 * 2 * math.pi) * rx * (1 if i % 2 == 0 else 0.86),
+            c[1] + math.sin(i / 36 * 2 * math.pi) * ry * (1 if i % 2 == 0 else 0.80)) for i in range(36)]
     m = Image.new("L", im.size)
     ImageDraw.Draw(m).polygon(pts, fill=255)
     borda = m.filter(ImageFilter.MaxFilter(29))
@@ -73,19 +82,21 @@ def selo_episodio(numero, titulo, size=96):
     branco.putalpha(borda)
     im.alpha_composite(branco)
     d = ImageDraw.Draw(im)
-    d.polygon(pts, fill=(230, 40, 50), outline=INK, width=7)
-    # miolo amarelo e linhas de impacto, como mangá
-    pts2 = [(c[0] + (x - c[0]) * 0.8, c[1] + (y - c[1]) * 0.76) for x, y in pts]
-    d.polygon(pts2, fill=(255, 214, 40))
+    d.polygon(pts, fill=cores[0], outline=INK, width=7)
+    pts2 = [(c[0] + (x - c[0]) * 0.82, c[1] + (y - c[1]) * 0.80) for x, y in pts]
+    d.polygon(pts2, fill=cores[1])
     for i in range(24):
         a = i / 24 * 2 * math.pi
-        d.line([(c[0] + math.cos(a) * rx * 0.62, c[1] + math.sin(a) * ry * 0.62),
-                (c[0] + math.cos(a) * rx * 0.76, c[1] + math.sin(a) * ry * 0.72)], fill=(250, 150, 30), width=6)
-    y1, y2 = c[1] - size * 0.48, c[1] + size * 0.22
-    for txt, f, y, cor in ((l1, f1, y1, (255, 255, 255)), (l2, f2, y2, (255, 255, 255))):
+        d.line([(c[0] + math.cos(a) * rx * 0.66, c[1] + math.sin(a) * ry * 0.66),
+                (c[0] + math.cos(a) * rx * 0.78, c[1] + math.sin(a) * ry * 0.76)], fill=cores[2], width=6)
+    y = c[1] - alt / 2 + size * 0.3
+    itens = [(l1, f1, cores[3], size * 0.82)] + [(l, f2, (255, 255, 255), size * linha) for l in linhas]
+    for txt, f, cor, h in itens:
+        yc = y + h / 2 - size * 0.05
         sw = max(5, f.size // 12)
-        d.text((c[0] + 5, y + 6), txt, font=f, fill=INK, anchor="mm", stroke_width=sw, stroke_fill=INK)
-        d.text((c[0], y), txt, font=f, fill=cor if txt == l2 else (255, 240, 120), anchor="mm", stroke_width=sw, stroke_fill=INK)
+        d.text((c[0] + 5, yc + 6), txt, font=f, fill=INK, anchor="mm", stroke_width=sw, stroke_fill=INK)
+        d.text((c[0], yc), txt, font=f, fill=cor, anchor="mm", stroke_width=sw, stroke_fill=INK)
+        y += h
     return im.rotate(-5, resample=Image.BICUBIC, expand=True)
 
 
@@ -209,14 +220,15 @@ def abertura(numero, titulo):
             quica = int(round(4 * math.sin(t * 2 * math.pi * 3)))
             img.alpha_composite(car, (int(xc - ax), int(ep.CHAO + 140 - ay + quica)))
         img = ep.acabamento(img)
+        # selo antes das letras: o acento do Â fica por cima dele
+        tremor = int(8 * math.sin(t * 70) * math.exp(-(t - T_SELO) * 8)) if t > T_SELO else 0
+        cola_pop(img, selo, t - T_SELO, 960 + tremor, 175)
         for i, pl in enumerate(pecas_l):
             cola_pop(img, pl, t - tempos[i], *pos_l[i])
         x = 1440 - sum(pl.width - 4 for pl in city) / 2
         for k, pl in enumerate(city):
             cola_pop(img, pl, t - T_CITY - 0.12 * k, x + pl.width / 2, 560 + (k % 2) * 16)
             x += pl.width - 4
-        tremor = int(8 * math.sin(t * 70) * math.exp(-(t - T_SELO) * 8)) if t > T_SELO else 0
-        cola_pop(img, selo, t - T_SELO, 960 + tremor, 175)
         return img
     return f, DUR
 

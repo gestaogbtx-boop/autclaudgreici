@@ -30,6 +30,7 @@ import gibilandia_ep01_anim as an  # noqa: E402
 import gibilandia_ep01_vozes as vz  # noqa: E402
 import gibilandia_fundos as gf  # noqa: E402
 import gibilandia_personagens as gp  # noqa: E402
+import gibilandia_textos as gt  # noqa: E402
 import gibilandia_trailer as tr  # noqa: E402
 import gibilandia_trailer_anim as ta  # noqa: E402
 from gibilandia_personagens import INK, peca, pessoa  # noqa: E402
@@ -300,7 +301,7 @@ class Plano:
             if atual and atual[2] == a.quem:
                 b = boca_de(atual[0], t - atual[1])
             spr, (ox, oy) = a.sprite(b)
-            dy = int(round(3 * math.sin(t * 2 * math.pi * 0.8 + a.x * 0.01))) if a.respira else 0
+            dy = 0  # regra da dona: personagem parado não balança
             img.paste(spr, (int(ox + dxy[0]), int(oy + dxy[1] + dy)), spr)
         for e in self.extras_antes:
             e(img, t)
@@ -776,7 +777,7 @@ def episodio():
     def trio(corte="slide", pre=0.35, leo_b=None):
         return Plano(rua_tour, [
             Ator("dona", ficha_dona(objeto=caixa("FRÁGIL", larg=56, alt=100)), 260, s=0.64),
-            Ator("leo", ficha(gp.LEO, pose=("segura", "segura"), objeto=caixa(), olhar=1), 600),
+            Ator("leo", ficha(gp.LEO, olhar=1), 600),  # só a câmera (a dona: "caixa e câmera, tira a caixa")
             Ator("bia", ficha(gp.BIA, pose=("segura", "segura"), objeto=caixa(), olhar=-1), 900)], corte=corte, pre=pre)
 
     def orlando_jardim(corte="seco"):
@@ -935,10 +936,11 @@ def cartao_morador(quem):
 
 
 def tela_final():
-    donas = {b: ta.dona_busto(BOCA_DONA[b], 0.62) for b in ("fechada",)}
+    donas = {b: ta.dona_busto(BOCA_DONA[b], 0.62, janela=False) for b in ("fechada",)}
     prox = gc.lettering("PRÓXIMO CAPÍTULO:", 70, stroke=8, shadow=8, angle=3)
-    conv = gc.adesivo("O ESCÂNDALO", 96, angle=-4)
-    conv2 = gc.adesivo("DO SR. VALDEMAR", 80, angle=-4)
+    # título do próximo capítulo no selo da abertura, em roxo e rosa (a abertura é vermelha e amarela)
+    selo = ga.selo_episodio(2, "O escândalo do Sr. Valdemar", 84,
+                            cores=((120, 60, 200), (255, 110, 180), (236, 70, 150), (255, 230, 120)), sobra=True)
     botao = gc.botao_inscrever(70)
     inscrito = ta.botao_inscrito(70)
     t1, t2 = 2.6, 3.6
@@ -946,11 +948,10 @@ def tela_final():
     def f(t, d):
         img = ta.burst(960, 540, 36, (116, 184, 236), (150, 206, 246), t * 0.10)
         dn = donas["fechada"]
-        img.alpha_composite(dn, (330 - dn.width // 2, H - dn.height + 20 + ta.bob(t)))
+        img.alpha_composite(dn, (330 - dn.width // 2, H - dn.height + 20))
         img = ep.acabamento(img)
-        cola_pop(img, prox, t - 0.15, 1220, 220)
-        cola_pop(img, conv, t - 0.5, 1220, 380)
-        cola_pop(img, conv2, t - 0.7, 1240, 505)
+        cola_pop(img, prox, t - 0.15, 1220, 170)
+        cola_pop(img, selo, t - 0.5, 1220, 470)
         s = an.pop(t - 0.9)
         aperto = any(0 <= t - tc < 0.18 for tc in (t1, t2))
         b = inscrito if t >= t1 else botao
@@ -959,10 +960,10 @@ def tela_final():
             bb = b.resize((max(1, int(b.width * sc)), max(1, int(b.height * sc))), Image.BICUBIC)
             if t2 <= t < t2 + 0.8:
                 bb = bb.rotate(8 * math.sin((t - t2) * 30) * math.exp(-(t - t2) * 3), resample=Image.BICUBIC, expand=True)
-            tr.cola(img, bb, 1220, 740)
+            tr.cola(img, bb, 1220, 800)
         if 1.6 < t < t2 + 0.6:
             k = ease((t - 1.6) / 0.6)
-            ta.mao_cursor(img, 1900 + (1170 - 1900) * k, 1100 + (820 - 1100) * k, aperto)
+            ta.mao_cursor(img, 1900 + (1170 - 1900) * k, 1100 + (880 - 1100) * k, aperto)
         return img
     return f
 

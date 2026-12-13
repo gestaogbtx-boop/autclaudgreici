@@ -93,13 +93,14 @@ def manga_claro(cx, cy, semente):
     return img
 
 
-def dona_busto(boca, k):
-    im = ep.dona_img(boca).crop((0, 440, 1080, 1700))
+def dona_busto(boca, k, janela=True):
+    im = ep.dona_img(boca, janela).crop((0, 440, 1080, 1700))
     return im.resize((int(im.width * k), int(im.height * k)), Image.LANCZOS)
 
 
 def bob(t, amp=4, f=0.9):
-    return int(round(amp * math.sin(t * 2 * math.pi * f)))
+    """Desligado: regra da dona, personagem parado não balança."""
+    return 0
 
 
 # ---------------- quadros ----------------
