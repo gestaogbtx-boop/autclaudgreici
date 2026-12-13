@@ -25,10 +25,12 @@ def titulo(img, linhas, cx=1390, y0=None, size=None, etiqueta=None, cor_etq=(232
     """Nome da playlist dentro do quadro (tarja) em cima e, logo embaixo, GIBILÂNDIA CITY como sempre."""
     import gibilandia_abertura as ga
     etq = ct.tarja(" ".join(linhas), 175, cor=cor_etq, angulo=4)
+    h0 = etq.height
     if etq.width > 960:
         k = 960 / etq.width
         etq = etq.resize((int(etq.width * k), int(etq.height * k)), Image.LANCZOS)
-    cola(img, etq, cx, 395)
+    # quadro menor (nome comprido) desce para ficar colado no nome, como os outros
+    cola(img, etq, cx, 395 + (h0 - etq.height) / 2)
     nome = gc.lettering("GIBILÂNDIA", 158, stroke=15, shadow=15, angle=4)
     cola(img, nome, cx, 620)
     city = ga.city_recortado(84)
@@ -189,7 +191,7 @@ def standup():
 
     def mic(img):
         cola(img, gf.adesivo_microfone(260, 14), 820, 330)
-    return simples(["GIBIZEIRA"], ((60, 170, 120), (110, 205, 160)),
+    return simples(["GIBIZEIRA STAND-UP"], ((60, 170, 120), (110, 205, 160)),
                    [(480, CH + 60, 1.3, {k: v for k, v in dict(gp.TITO, pose=("acena", "baixo")).items() if k != "objeto"})], extra=mic, size=165, estilo="listras")
 
 
@@ -244,7 +246,7 @@ def misterios_gib():
 
 def gibizeira():
     """Gibizeira: a Dona Gibi de corpo inteiro, acenando, com o Pipoca."""
-    return simples(["GIBIZEIRA"], ((255, 120, 170), (255, 170, 200)),
+    return simples(["GIBIZEIRA STAND-UP"], ((255, 120, 170), (255, 170, 200)),
                    [(470, CH + 60, 1.25, ep.dona(pose=("cintura", "acena")))],
                    extra=lambda img: gp.pipoca(img, 860, 1040, 1.3, olhando=-1), cor_etq=(255, 150, 30), estilo="listras")
 
