@@ -39,3 +39,7 @@ Ideia da dona (13/12/2026): a Dona Gibi recebe o casal novo e conta a fofoca de 
 - Cada episódio termina com um gancho que faz voltar para o próximo.
 - O arco apresenta todos os moradores de um jeito natural.
 - Rende Shorts: cada fofoca da Dona Gibi, cada piada do Tito e cada presente da festa vira um Short.
+
+## Ideias da dona (13/12/2026)
+- **Seu Orlando chorando a Lurdes:** depois que o Pipoca quebra o vaso, o Seu Orlando fica choramingando pela roseira e tem que replantar a Lurdes. Combina com o ep. 2 (o Léo devolve as plantas amassadas) e com o ep. 3 (ele chega à festa com mudas novas).
+- **O mistério do Seu Valdemar:** a Dona Gibi contou no ep. 1 que o antigo morador da casa 12 sumiu no meio da noite (luz acesa, novela ligada, feijão no fogo) e disse que sabe para onde ele foi. Vira um fio que atravessa os episódios (a caixa antiga achada no sótão no ep. 2 pode ser dele).
