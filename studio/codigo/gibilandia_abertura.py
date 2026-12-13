@@ -179,7 +179,7 @@ def cola_pop(img, peca_img, t, cx, cy):
     img.paste(p, (int(cx - p.width / 2), int(cy - p.height / 2)), p)
 
 
-def abertura(numero, titulo, selo=None):
+def abertura(numero, titulo, selo=None, pos_selo=None):
     """Devolve f(t, dur) que desenha a abertura, e a duração. A música é a vinheta() (som "vinheta")."""
     vel = 230
     pano = panorama(W + int(vel * DUR) + 200)
@@ -195,6 +195,10 @@ def abertura(numero, titulo, selo=None):
     tempos = [T_LETRA0 + i * COLCHEIA for i in range(len(letras))]
     city = city_recortado()
     selo = selo if selo is not None else selo_episodio(numero, titulo, size=104)
+    if pos_selo is None:
+        pos_selo = (960, 175)
+    elif pos_selo == "g":  # no começo do G, em cima do telhado da primeira casa (pedido da dona)
+        pos_selo = (pos_l[0][0] - 60 + selo.width / 2, pos_l[0][1] - 95 - selo.height / 2)
     # o carro passa por cada letra na hora dela (pontos da trajetória na tela)
     pts = [(0.0, -520.0), (T_LETRA0 - 0.05, pos_l[0][0])] + [(tempos[i] + 0.01, pos_l[i][0]) for i in range(1, len(letras))] + [(T_CITY + 0.2, 2400.0)]
 
@@ -222,7 +226,7 @@ def abertura(numero, titulo, selo=None):
         img = ep.acabamento(img)
         # selo antes das letras: o acento do Â fica por cima dele
         tremor = int(8 * math.sin(t * 70) * math.exp(-(t - T_SELO) * 8)) if t > T_SELO else 0
-        cola_pop(img, selo, t - T_SELO, 960 + tremor, 175)
+        cola_pop(img, selo, t - T_SELO, pos_selo[0] + tremor, pos_selo[1])
         for i, pl in enumerate(pecas_l):
             cola_pop(img, pl, t - tempos[i], *pos_l[i])
         x = 1440 - sum(pl.width - 4 for pl in city) / 2
