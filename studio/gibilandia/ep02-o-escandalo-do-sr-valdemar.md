@@ -37,19 +37,16 @@ Rascunho para aprovação da dona, 13/12/2026.
 *SOM: porta batendo. O Léo fica sozinho com o Pipoca.*
 **LÉO:** Ele aceitou, né?
 
-**CENA 2B. Janela da Dona Gibi.**
-*O Léo atravessa a rua com o Pipoca e para embaixo da janela.*
+**CENA 2B. A rua: o Léo na calçada, a Dona Gibi na janela.**
+*O Léo, ainda com o Pipoca no colo, olha para cima e vê a Dona Gibi na janela, do outro lado da rua.*
 **LÉO:** Dona Gibi! Oi, a senhora tá aí? Tudo bem?
 **DONA GIBI:** Tudo, e contigo, Léo?
-**DONA GIBI:** Não liga pro Orlando. Ele chora pela Lurdes desde o dia que plantou.
-**LÉO:** Dona Gibi... e o Seu Valdemar? A senhora ficou de contar.
-**DONA GIBI:** *(olha para um lado, para o outro, e chega perto)* O Valdemar...
-*(para no meio)*
-**DONA GIBI:** Não. Aqui não. Essa rua tem ouvido.
+**LÉO:** Quando a senhora vai contar do Seu Valdemar?
 
 *🔎 FRED 1: bem nessa hora, no canto de cima da tela, uma cabeça ruiva de cabelo enrolado aparece de ponta-cabeça, pendurada no telhado da Dona Gibi, ouvindo. Some num piscar.*
 
-**DONA GIBI:** Já marquei com a Bia, hein? Hoje à noite, na sua casa. Uma fofoca quentinha!
+**DONA GIBI:** Já marquei com a Bia. Hoje à noite, na sua casa. Depois a gente se fala.
+*A Dona Gibi sai da janela e fecha a cortina. O Léo vai para casa com o Pipoca.*
 
 ✂️ **SHORT 1: "Trinta anos, Lurdes!"**
 

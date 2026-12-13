@@ -203,14 +203,11 @@ def roteiro_som():
     add(("pausa", 0.9))
     add(fala("Dona Gibi! Oi, a senhora"))
     add(fala("Tudo, e contigo, Léo?"))
-    add(fala("Não liga pro Orlando"))
-    add(fala("Dona Gibi... e o Seu Valdemar"))
-    add(fala("O Valdemar..."))
-    add(("pausa", 0.6))
-    add(fala("Não. Aqui não"))
+    add(fala("Quando a senhora vai contar"))
     add("vush")  # o Fred aparece de ponta-cabeça e some
     add(("pausa", 0.3))
     add(fala("Já marquei com a Bia"))
+    add("cortina")  # ela sai da janela
     add(("pausa", 1.0))
     # PARTE 2
     add(fala("E então, Dona Gibi?"))
