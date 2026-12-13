@@ -33,7 +33,6 @@ def ceu_e_cidade():
         for dx, dy, r in [(-80, 20, 70), (0, -10, 90), (85, 20, 70)]:
             d.ellipse([cx + (dx - r) * s, cy + (dy - r) * s, cx + (dx + r) * s, cy + (dy + r) * s], fill=(252, 252, 248), outline=INK, width=6)
         d.rectangle([cx - 130 * s, cy + 10 * s, cx + 130 * s, cy + 70 * s], fill=(252, 252, 248))
-        d.line([(cx - 150 * s, cy + 90 * s), (cx + 155 * s, cy + 90 * s)], fill=INK, width=6)
     cores = [(246, 120, 100), (120, 196, 140), (170, 140, 220), (240, 150, 190), (110, 170, 230), (250, 200, 90)]
     x, k = 330, 0
     while x < BW:
@@ -53,26 +52,16 @@ def ceu_e_cidade():
 
 
 def casa(img, dona):
+    """Prédio amarelo de telhado vermelho na esquerda (onde a Dona Gibi mora)."""
     d = ImageDraw.Draw(img)
-    hx, hy, hw = 30, 560, 330
-    d.rectangle([hx, hy, hx + hw, CHAO], fill=(250, 200, 90), outline=INK, width=8)
-    d.polygon([(hx - 25, hy), (hx + hw / 2, hy - 130), (hx + hw + 25, hy)], fill=(222, 56, 50), outline=INK, width=8)
-    win = (hx + 50, hy + 60, hx + hw - 50, hy + 300)
-    d.rectangle(win, fill=(92, 74, 104), outline=INK, width=8)
-    d.line([((win[0] + win[2]) / 2, win[1]), ((win[0] + win[2]) / 2, win[3])], fill=(250, 248, 240), width=10)
-    d.line([(win[0], (win[1] + win[3]) / 2), (win[2], (win[1] + win[3]) / 2)], fill=(250, 248, 240), width=10)
-    cw = (win[2] - win[0]) * 0.32
-    d.polygon([(win[0], win[1]), (win[0] + cw, win[1]), (win[0] + cw * 0.35, win[3]), (win[0], win[3])], fill=(242, 120, 160), outline=INK)
-    d.polygon([(win[2], win[1]), (win[2] - cw, win[1]), (win[2] - cw * 0.35, win[3]), (win[2], win[3])], fill=(242, 120, 160), outline=INK)
-    d.rectangle(win, outline=(250, 248, 240), width=12)
-    d.rectangle(win, outline=INK, width=5)
-    # toldinho vermelho com bico
-    ty = win[3] + 6
-    d.rectangle([win[0] - 20, ty, win[2] + 20, ty + 26], fill=(214, 50, 50), outline=INK, width=5)
-    for x in range(win[0] - 20, win[2] + 20, 30):
-        d.pieslice([x, ty + 10, x + 30, ty + 40], 0, 180, fill=(214, 50, 50), outline=INK, width=4)
-    d.rectangle([hx + 110, CHAO - 210, hx + 220, CHAO], fill=(150, 90, 50), outline=INK, width=7)
-    d.ellipse([hx + 195, CHAO - 115, hx + 207, CHAO - 103], fill=(250, 210, 90))
+    hx, hy, hw = 40, 600, 300
+    d.rectangle([hx, hy, hx + hw, CHAO], fill=(250, 204, 70), outline=INK, width=8)
+    d.polygon([(hx - 20, hy), (hx + hw / 2, hy - 120), (hx + hw + 20, hy)], fill=(222, 50, 46), outline=INK, width=8)
+    for yy in range(hy + 50, CHAO - 260, 105):
+        for xx in (hx + 55, hx + hw - 55 - 62):
+            d.rectangle([xx, yy, xx + 62, yy + 62], fill=(90, 160, 220), outline=INK, width=6)
+    d.rectangle([hx + 95, CHAO - 200, hx + 205, CHAO], fill=(150, 90, 50), outline=INK, width=7)
+    d.line([(hx + 150, CHAO - 200), (hx + 150, CHAO)], fill=INK, width=5)
 
 
 def membro(d, pts, larg, cor):
@@ -109,17 +98,15 @@ def dona_inteira(img, dona):
     cint = 965
     # pernas e sapatos
     for lx in (585 - 70, 665 - 70):
-        d.rectangle([lx, 1080, lx + 34, CHAO - 26], fill=SKIN, outline=INK, width=6)
+        d.rectangle([lx, 1140, lx + 34, CHAO - 26], fill=SKIN, outline=INK, width=6)
         d.ellipse([lx - 22, CHAO - 40, lx + 46, CHAO - 2], fill=INK)
     # saia rodada
-    d.polygon([(l + 22, cint), (r - 22, cint), (r + 6, 1110), (l - 6, 1110)], fill=SAIA, outline=INK, width=7)
-    d.line([(l + 60, cint + 20), (l + 40, 1100)], fill=(112, 86, 160), width=5)
-    d.line([(r - 60, cint + 20), (r - 40, 1100)], fill=(112, 86, 160), width=5)
+    d.polygon([(l + 28, cint), (r - 28, cint), (r - 12, 1160), (l + 12, 1160)], fill=SAIA, outline=INK, width=7)
     # casaquinho verde-água com flores
-    d.polygon([(l, topo), (r, topo), (r - 18, cint + 12), (l + 18, cint + 12)], fill=TEAL, outline=INK, width=7)
+    d.polygon([(l, topo), (r, topo), (r - 4, cint + 62), (l + 4, cint + 62)], fill=TEAL, outline=INK, width=7)
     mid = (l + r) / 2
     # blusa branca por baixo do casaquinho aberto
-    d.polygon([(mid - 34, topo + 4), (mid + 34, topo + 4), (mid + 26, cint + 8), (mid - 26, cint + 8)], fill=(250, 246, 236), outline=INK, width=5)
+    d.polygon([(mid - 34, topo + 4), (mid + 34, topo + 4), (mid + 26, cint + 60), (mid - 26, cint + 60)], fill=(250, 246, 236), outline=INK, width=5)
     for k in range(3):
         y = topo + 70 + k * 45
         d.ellipse([mid - 6, y - 6, mid + 6, y + 6], fill=(200, 190, 175), outline=INK, width=2)
@@ -216,13 +203,13 @@ def banner(dona):
     casa(img, dona)
     dona_inteira(img, dona)
     img = gc.halftone(img, period=12, forca=0.12, satur=1.15)  # textura leve, como a referência
-    t = titulo("GIBILÂNDIA", 124, angle=3)
-    tx, ty = 1250, 650
+    t = titulo("GIBILÂNDIA", 140, angle=3)
+    tx, ty = 1235, 640
     img.alpha_composite(t, (tx - t.width // 2, ty - t.height // 2))
     e = etiqueta("CITY", 74, angle=4)
-    img.alpha_composite(e, (tx + 270 - e.width // 2, ty + 160 - e.height // 2))
+    img.alpha_composite(e, (tx + 300 - e.width // 2, ty + 165 - e.height // 2))
     b = botao(36)
-    img.alpha_composite(b, (1870 - b.width // 2, 655 - b.height // 2))
+    img.alpha_composite(b, (1880 - b.width // 2, 640 - b.height // 2))
     return img
 
 
