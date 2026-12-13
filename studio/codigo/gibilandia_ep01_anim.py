@@ -103,7 +103,7 @@ def quadros():
             img.alpha_composite(frente)
             img = ep.acabamento(img)
             cola_escalado(img, bal1, pop(t - 0.5), ep.BALAO1[3])
-            img = zoom(img, 1 + 0.05 * ease_out(t / T_A), (960, 520))
+            img = zoom(img, 1 + 0.05 * ease_out(t / T_A), (1010, 540))
         elif t < T_B:
             tb = t - T_A
             chegada = ease_out(tb / 2.4)
@@ -121,7 +121,7 @@ def quadros():
             if tbuz > 0:
                 o = onomatopeia("BI-BIII!", max(0.05, pop(tbuz)))
                 tremor = int(6 * math.sin(tbuz * 60)) if tbuz < 0.8 else 0
-                img.alpha_composite(o, (1500 - o.width // 2 + tremor, 300 - o.height // 2))
+                img.alpha_composite(o, (1330 - o.width // 2 + tremor, 230 - o.height // 2))
         else:
             tc = t - T_B
             img = c2.copy()
