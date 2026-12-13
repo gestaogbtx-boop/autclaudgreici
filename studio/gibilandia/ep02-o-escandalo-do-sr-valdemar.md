@@ -80,7 +80,7 @@ Rascunho para aprovação da dona, 13/12/2026.
 **FRED:** E aí, vizinhos! Desculpa o horário.
 **FRED:** Vocês por acaso viram... um tal de Seu Valdemar?
 *O Léo e a Bia olham para a Dona Gibi. A Dona Gibi enfia um pedaço enorme de bolo na boca.*
-**DONA GIBI:** *(de boca cheia)* Mmmhm-mm. Nunca ouvi falar.
+**DONA GIBI:** *(de boca cheia)* Não, nunca ouvi falar.
 **FRED:** *(sorriso)* Engraçado... todo mundo nessa rua nunca ouviu falar.
 *(ele entrega um cartãozinho dourado para o Léo)*
 **FRED:** Se ele aparecer, me liga. Eu sou o Fred. Eu sempre encontro quem me deve.

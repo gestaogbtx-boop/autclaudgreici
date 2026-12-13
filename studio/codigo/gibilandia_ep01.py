@@ -19,11 +19,11 @@ FONT_B = "/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf"
 _DONA = {}
 
 
-def dona_img(boca="sorriso", janela=True):
-    if (boca, janela) not in _DONA:
+def dona_img(boca="sorriso", janela=True, olhar=1):
+    if (boca, janela, olhar) not in _DONA:
         import dona_gibi as dg
-        _DONA[(boca, janela)] = dg.dona_gibi(fundo=False, boca=boca, janela=janela)
-    return _DONA[(boca, janela)]
+        _DONA[(boca, janela, olhar)] = dg.dona_gibi(fundo=False, boca=boca, janela=janela, olhar=olhar)
+    return _DONA[(boca, janela, olhar)]
 
 
 def cabeca_dona(img, hc, s):

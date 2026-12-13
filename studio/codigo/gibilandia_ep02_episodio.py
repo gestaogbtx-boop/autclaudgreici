@@ -133,6 +133,23 @@ def ficha_fred(**kw):
     return f
 
 
+def ficha_dona_esq(pose=("segura", "segura"), objeto=None):
+    """A Dona olhando para a esquerda (na sala, para o Léo e a Bia no sofá)."""
+    def cab(boca):
+        def f(img, hc, s):
+            k = 0.58 * s
+            crop = ep.dona_img(boca, olhar=-1).crop((180, 440, 900, 1205))
+            crop = crop.resize((int(crop.width * k), int(crop.height * k)), Image.LANCZOS)
+            img.alpha_composite(crop, (int(hc[0] - (540 - 180) * k), int(hc[1] + 118 * s - (1180 - 440) * k)))
+        return f
+
+    def f(b):
+        d = ep.dona(pose, objeto)
+        d["cabeca_img"] = cab(BOCA_DONA[b])
+        return d
+    return f
+
+
 def sentada(fn):
     return lambda b: dict(fn(b), sentado=True)
 
@@ -839,7 +856,7 @@ def episodio():
         sd, cd = sentado_em(POLT_CX, POLT_K)
         sl, cl = sentado_em(LUGAR_LEO, SOFA_K)
         sb, cb = sentado_em(LUGAR_BIA, SOFA_K)
-        return [Ator("dona", sentada(ficha_dona()), POLT_CX, chao=cd, s=sd, mov=mov_pula),
+        return [Ator("dona", sentada(ficha_dona_esq()), POLT_CX, chao=cd, s=sd, mov=mov_pula),
                 Ator("leo", ficha(sem(gp.LEO, "detalhes_frente"), olhar=1.4, sentado=True, pose=("segura", "segura")), LUGAR_LEO, chao=cl, s=sl, mov=mov_pula),
                 Ator("bia", ficha(gp.BIA, olhar=1.4, sentado=True, pose=("segura", "segura")), LUGAR_BIA, chao=cb, s=sb, mov=mov_pula)]
     jx0, jy0, jx1, jy1 = JAN_SALA
@@ -927,7 +944,7 @@ def episodio():
     # a Dona com a boca cheia de bolo
     # close na Dona, de boca cheia: ela pegou o bolo da mesinha
     atores_b = sala_atores()
-    dona_bolo = Ator("dona", sentada(ficha_dona(objeto=ep._bolo)), POLT_CX, chao=atores_b[0].chao, s=atores_b[0].s)
+    dona_bolo = Ator("dona", sentada(ficha_dona_esq(objeto=ep._bolo)), POLT_CX, chao=atores_b[0].chao, s=atores_b[0].s)
     atores_b[0] = dona_bolo
     p = Plano(fundo_sala_noite, atores_b, corte="seco", pre=0.5)
     nhac = onomatopeia("NHAC!", 50, cor=(255, 200, 80), angulo=8)

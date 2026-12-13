@@ -28,7 +28,7 @@ def T(*xy):
 def piece(img, fn, col, sh=S):
     rp.piece(img, fn, col, shadow=sh)
 
-def dona_gibi(fundo=True, boca="sorriso", janela=True):
+def dona_gibi(fundo=True, boca="sorriso", janela=True, olhar=1):
     """boca: 'sorriso' (fechada, de lado), 'meia' ou 'aberta' (para a boca mexer quando ela fala)."""
     img = Image.new("RGBA", (W, H))
     if fundo:
@@ -75,8 +75,10 @@ def dona_gibi(fundo=True, boca="sorriso", janela=True):
                           [(395, 255, 375, 245), (395, 272, 377, 278), (685, 255, 705, 245), (685, 272, 703, 278)]], (150, 90, 80), None)
     # olhos (um olhar de canto, desconfiado)
     piece(img, lambda d: (d.ellipse(P(440, 230, 505, 285), fill=255), d.ellipse(P(575, 230, 640, 285), fill=255)), (255, 255, 255), SM)
-    piece(img, lambda d: (d.ellipse(P(470, 240, 503, 278), fill=255), d.ellipse(P(605, 240, 638, 278), fill=255)), (70, 44, 36), None)
-    piece(img, lambda d: (d.ellipse(P(484, 248, 494, 258), fill=255), d.ellipse(P(619, 248, 629, 258), fill=255)), (255, 255, 255), None)
+    # olhar=1: de canto para a direita (o normal dela); olhar=-1: para a esquerda
+    ox = 0 if olhar > 0 else -28
+    piece(img, lambda d: (d.ellipse(P(470 + ox, 240, 503 + ox, 278), fill=255), d.ellipse(P(605 + ox, 240, 638 + ox, 278), fill=255)), (70, 44, 36), None)
+    piece(img, lambda d: (d.ellipse(P(484 + ox, 248, 494 + ox, 258), fill=255), d.ellipse(P(619 + ox, 248, 629 + ox, 258), fill=255)), (255, 255, 255), None)
     # pálpebras meio fechadas (cara de "hmmm")
     piece(img, lambda d: (d.chord(P(436, 222, 509, 262), 180, 360, fill=255), d.chord(P(571, 222, 644, 262), 180, 360, fill=255)), (226, 176, 150), None)
     # sobrancelhas: uma levantada
