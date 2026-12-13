@@ -310,7 +310,7 @@ def main():
         if os.path.exists(cam):
             recorta(nome, lista)
     for f in todas:
-        if f[2] == "pipoca":
+        if f[2] == "pipoca" and "--miado-codigo" in sys.argv:  # o miado agora é gravado com voz (miado-4 aprovado pela dona); o de código fica só como opção
             y, sr = miado()
             with wave.open(os.path.join(FALAS_DIR, f"f{f[0]:02d}.wav"), "wb") as w:
                 w.setnchannels(1)

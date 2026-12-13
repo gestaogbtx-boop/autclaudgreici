@@ -67,7 +67,7 @@ def voz(n):
         if len(on):
             x = x[max(0, on[0] - int(0.03 * SR)): on[-1] + int(0.1 * SR)]
         x = encurta_pausas(x)
-        _VOZ[n] = 0.85 * x / max(1e-3, np.abs(x).max())
+        _VOZ[n] = (0.55 if quem == "pipoca" else 0.85) * x / max(1e-3, np.abs(x).max())  # miado mais baixinho
     return _VOZ[n]
 
 
