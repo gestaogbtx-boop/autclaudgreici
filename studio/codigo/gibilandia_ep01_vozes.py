@@ -44,7 +44,7 @@ JEITO = {
     "orlando": "um senhor brasileiro de 72 anos, voz grave, ranzinza e resmungão",
     "mari": "uma moça brasileira de 25 anos, ansiosa, falando rápido e aflita",
     "tito": "um entregador brasileiro malandro e engraçado, no ritmo de stand-up",
-    "clara": "uma dentista brasileira que só fala sussurrando, bem baixinho e calma",
+    "clara": "uma dentista brasileira que só fala sussurrando, calma e suave, mas um sussurro AUDÍVEL e claro, bem perto do microfone, com todas as palavras",
 }
 
 # Lotes: um pedido cada. Duplas usam o modo de duas vozes do Gemini.
@@ -86,7 +86,7 @@ def lote_de(f, todas):
     return None  # pipoca
 
 
-def pedido(nome, membros, lista):
+def pedido(nome, membros, lista, modelos=None):
     if len(membros) == 1:
         q = membros[0]
         txt = (f"Leia em voz alta TODO o texto a seguir, do começo ao fim, sem pular nenhuma linha, como {JEITO[q]}, "
@@ -106,7 +106,7 @@ def pedido(nome, membros, lista):
     cab = {"Content-Type": "application/json"}
     if os.environ.get("GEMINI_API_KEY"):  # no computador; na nuvem o proxy coloca a chave
         cab["x-goog-api-key"] = os.environ["GEMINI_API_KEY"]
-    for modelo in MODELOS:
+    for modelo in (modelos or MODELOS):
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent"
         req = urllib.request.Request(url, data=json.dumps(corpo).encode(), method="POST", headers=cab)
         for _ in range(3):  # às vezes volta sem áudio: tenta de novo
@@ -132,6 +132,38 @@ def pedido(nome, membros, lista):
             print("ok", nome, modelo, f"{len(pcm) / 48000:.1f} s")
             return True
     return False
+
+
+def pede_tempos(nome, lista, modelo="gemini-3.5-flash-lite"):
+    """Pergunta ao Gemini (modelo de texto, que ouve áudio) onde começa e termina cada fala do lote.
+    Guarda em lotes/<nome>.tempos.json para não perguntar de novo."""
+    import subprocess
+    cam = os.path.join(LOTES, nome + ".tempos.json")
+    if os.path.exists(cam):
+        return json.load(open(cam))
+    mp3 = os.path.join(LOTES, nome + ".tmp.mp3")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", os.path.join(LOTES, nome + ".wav"), "-b:a", "64k", mp3], check=True)
+    b = base64.b64encode(open(mp3, "rb").read()).decode()
+    os.remove(mp3)
+    linhas = "\n".join(f"{k + 1}. {f[4]}" for k, f in enumerate(lista))
+    p = ("Este áudio é uma pessoa lendo, em ordem, as falas numeradas abaixo, com pausas entre elas. "
+         "Para cada fala, diga o segundo exato (com décimos) em que ela COMEÇA e em que TERMINA no áudio. "
+         'Responda só com JSON: [{"n":1,"inicio":0.0,"fim":2.3}, ...]\n\n' + linhas)
+    corpo = {"contents": [{"parts": [{"inlineData": {"mimeType": "audio/mp3", "data": b}}, {"text": p}]}],
+             "generationConfig": {"responseMimeType": "application/json"}}
+    req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent",
+                                 data=json.dumps(corpo).encode(), headers={"Content-Type": "application/json"}, method="POST")
+    for _ in range(6):
+        try:
+            with urllib.request.urlopen(req, timeout=180) as r:
+                t = json.loads(json.load(r)["candidates"][0]["content"]["parts"][0]["text"])
+            if len(t) == len(lista):
+                json.dump(t, open(cam, "w"))
+                return t
+        except Exception as e:  # noqa: BLE001
+            print(f"{nome}: tentando de novo ({e})")
+        time.sleep(10)
+    return None
 
 
 def escolhe_cortes(sil, lista, total):
@@ -172,6 +204,7 @@ def recorta(nome, lista):
     with wave.open(os.path.join(LOTES, nome + ".wav")) as w:
         sr = w.getframerate()
         x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
+    x = x / max(1e-6, np.abs(x).max()) * 0.9  # volume normalizado (o sussurro da Clara é baixinho)
     jan = int(0.02 * sr)
     rms = np.array([np.sqrt(np.mean(x[i:i + jan] ** 2)) for i in range(0, len(x) - jan, jan)])
     fala = rms > 0.01
@@ -187,13 +220,27 @@ def recorta(nome, lista):
         else:
             i += 1
     n = len(lista)
+    todas_sil = [(a, b) for a, b in sil if b - a >= 6]  # pausas de 0,12 s ou mais
     sil = [(a, b) for a, b in sil if b - a >= 12]  # pausas de 0,24 s ou mais
     if len(sil) < n - 1:
         print(f"{nome}: achei só {len(sil) + 1} trechos para {n} falas")
         return False
-    cortes = escolhe_cortes(sil, lista, len(fala))
+    tempos = pede_tempos(nome, lista)
+    if tempos:
+        cortes = []
+        for k in range(n - 1):
+            alvo = (tempos[k]["fim"] + tempos[k + 1]["inicio"]) / 2 / 0.02  # em janelas de 20 ms
+            perto = [sv for sv in todas_sil if sv not in cortes]
+            cortes.append(min(perto, key=lambda sv: abs((sv[0] + sv[1]) / 2 - alvo)))
+        cortes.sort()
+    else:
+        cortes = escolhe_cortes(sil, lista, len(fala))
     menor = min((b - a) * 0.02 for a, b in cortes) if cortes else 0
     lim = [0] + [(a + b) // 2 * jan for a, b in cortes] + [len(x)]
+    if tempos and tempos[0]["inicio"] > 1.0:  # o modelo leu as instruções antes das falas: corta fora
+        alvo = tempos[0]["inicio"] / 0.02
+        a, b = min(todas_sil, key=lambda sv: abs(sv[1] - alvo))
+        lim[0] = (a + b) // 2 * jan
     for k, f in enumerate(lista):
         y = x[lim[k]:lim[k + 1]]
         on = np.where(np.abs(y) > 0.02)[0]
@@ -223,6 +270,16 @@ def miado():
 
 def main():
     todas = falas()
+    if "--regravar" in sys.argv:  # --regravar tito clara: refaz esses lotes nos modelos mais novos
+        for nome in sys.argv[sys.argv.index("--regravar") + 1:]:
+            membros = dict(GRUPOS)[nome]
+            lista = [f for f in todas if lote_de(f, todas) == nome]
+            for ext in (".wav", ".tempos.json"):
+                if os.path.exists(os.path.join(LOTES, nome + ext)):
+                    os.remove(os.path.join(LOTES, nome + ext))
+            pedido(nome, membros, lista, ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts", "gemini-3.1-flash-tts-preview"])
+            recorta(nome, lista)
+        return
     if "--listar" in sys.argv:
         for f in todas:
             print(f[0], f[1], f[2], "|", f[4], "|", lote_de(f, todas))
