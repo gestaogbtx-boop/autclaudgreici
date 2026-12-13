@@ -179,7 +179,17 @@ def cola_pop(img, peca_img, t, cx, cy):
     img.paste(p, (int(cx - p.width / 2), int(cy - p.height / 2)), p)
 
 
-def abertura(numero, titulo, selo=None, pos_selo=None):
+MODELOS_SELO = ("placa", "etiqueta")  # os dois modelos aprovados pela dona (13/12/2026)
+
+
+def selo_modelo(modelo, numero, titulo):
+    """Selo do episódio num dos modelos aprovados: "placa" (placa de rua verde) ou "etiqueta" (etiqueta rosa)."""
+    import gibilandia_selo_opcoes as so  # aqui dentro para não dar import circular
+    fn = {"placa": so.placa_rua, "etiqueta": so.etiqueta}[modelo]
+    return so.ajusta(fn(numero, titulo))
+
+
+def abertura(numero, titulo, selo=None, pos_selo=None, modelo=None):
     """Devolve f(t, dur) que desenha a abertura, e a duração. A música é a vinheta() (som "vinheta")."""
     vel = 230
     pano = panorama(W + int(vel * DUR) + 200)
@@ -194,6 +204,9 @@ def abertura(numero, titulo, selo=None, pos_selo=None):
         x0 += pl.width - junta
     tempos = [T_LETRA0 + i * COLCHEIA for i in range(len(letras))]
     city = city_recortado()
+    if selo is None and modelo is not None:
+        selo = selo_modelo(modelo, numero, titulo)
+        pos_selo = pos_selo or "g"  # os modelos ficam no começo do G, em cima do telhado da primeira casa
     selo = selo if selo is not None else selo_episodio(numero, titulo, size=104)
     if pos_selo is None:
         pos_selo = (960, 175)

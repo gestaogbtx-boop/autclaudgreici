@@ -510,7 +510,7 @@ def plano_bau(n):
 def abertura():
     """Abertura fixa do canal (gibilandia_abertura.py), com o selo deste episódio e a vinheta musical.
     A trilha do episódio fica muda enquanto a vinheta toca."""
-    f, d = ga.abertura(1, "A casa 12")
+    f, d = ga.abertura(1, "A casa 12", modelo="placa")  # Ep. 1 = placa de rua (escolha da dona)
     return PlanoFuncao(f, d, sons=[(0.0, "vinheta")], musica=0.0)
 
 
