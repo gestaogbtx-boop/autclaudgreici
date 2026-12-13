@@ -14,7 +14,7 @@ FPS, SECS = 12, 5
 rng = np.random.default_rng(3)
 STYLE = os.environ.get("ESTILO", "papel")
 PAPER = STYLE == "papel"
-OUTLINE = {"quadrinhos": (5, (16, 16, 16)), "anime": (3, (70, 40, 35))}.get(STYLE)
+OUTLINE = {"quadrinhos": (3, (16, 16, 16)), "anime": (3, (70, 40, 35))}.get(STYLE)
 
 # Textura de papel: grão fino + fibras
 def paper_tex(w, h, strength=0.07):
