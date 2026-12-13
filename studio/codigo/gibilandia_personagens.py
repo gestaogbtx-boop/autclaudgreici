@@ -236,6 +236,9 @@ def pessoa(img, cx, chao, s, f):
         elif pose == "segura":
             pts = [o, (o[0] + sx * 18 * s, Y(-300)), (X(sx * 52), Y(-290))]
             maos.append((pts[-1][0], pts[-1][1], -sx * 80, -sx))
+        elif pose == "estende":  # braço esticado para o lado (entregar ou pegar alguma coisa)
+            pts = [o, (o[0] + sx * 90 * s, Y(-365)), (o[0] + sx * 175 * s, Y(-350))]
+            maos.append((pts[-1][0] + sx * 12 * s, pts[-1][1], sx * 90, sx))
         elif pose == "camera":  # as duas mãos no rosto, segurando a câmera
             pts = [o, (o[0] + sx * 50 * s, Y(-400)), (X(sx * 46), Y(-520))]
             maos.append((pts[-1][0], pts[-1][1], -sx * 20, -sx))

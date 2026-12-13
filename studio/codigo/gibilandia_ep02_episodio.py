@@ -417,6 +417,16 @@ def fechando_porta(t0, durac=0.35):
 # ---------------- tela dividida (Mari, Tito, Clara) ----------------
 
 PAINEL = W // 3
+# caixas de correio do lado da porta de cada um (o convite chega nelas)
+CAIXA = {33: (PAINEL // 2 + 230, 690), 34: (PAINEL + PAINEL // 2 + 230, 690), 35: (2 * PAINEL + 440, 610)}
+
+
+def caixa_correio(img, cx, topo, chao, cor):
+    """Caixa de correio num poste, com a bandeirinha vermelha levantada (tem carta!)."""
+    peca(img, lambda m: m.rectangle([cx - 10, topo + 60, cx + 10, chao], fill=255), (120, 84, 56), ow=4)
+    peca(img, lambda m: m.polygon([(cx + 52, topo + 6), (cx + 58, topo - 54), (cx + 92, topo - 42), (cx + 62, topo - 30), (cx + 62, topo + 6)], fill=255), (220, 50, 50), ow=4)
+    peca(img, lambda m: m.rounded_rectangle([cx - 70, topo, cx + 70, topo + 70], 26, fill=255), cor, ow=5)
+    ImageDraw.Draw(img).line([(cx - 40, topo + 12), (cx + 40, topo + 12)], fill=INK, width=6)  # a abertura
 
 
 def placa_casa(img, cx, cy, txt):
@@ -441,6 +451,7 @@ def painel_mari(img, x0):
     d = ImageDraw.Draw(img)
     d.rectangle([x0, 930, x0 + PAINEL, H], fill=(190, 186, 196))
     d.line([(x0, 930), (x0 + PAINEL, 930)], fill=INK, width=5)
+    caixa_correio(img, CAIXA[33][0], CAIXA[33][1], 940, (90, 110, 200))
 
 
 def painel_tito(img, x0):
@@ -462,6 +473,7 @@ def painel_tito(img, x0):
     d = ImageDraw.Draw(img)
     d.rectangle([x0, 930, x0 + PAINEL, H], fill=(190, 186, 196))
     d.line([(x0, 930), (x0 + PAINEL, 930)], fill=INK, width=5)
+    caixa_correio(img, CAIXA[34][0], CAIXA[34][1], 940, (60, 160, 90))
 
 
 def painel_clara(img, x0):
@@ -482,6 +494,7 @@ def painel_clara(img, x0):
         d.line([(fx, 900), (fx, 870)], fill=(60, 140, 60), width=5)
         d.ellipse([fx - 12, 856, fx + 12, 880], fill=(250, 250, 250), outline=INK, width=3)
         d.ellipse([fx - 4, 864, fx + 4, 872], fill=(255, 214, 60))
+    caixa_correio(img, CAIXA[35][0], CAIXA[35][1], 920, (240, 150, 70))
 
 
 def cerca_clara(img):
@@ -884,7 +897,7 @@ def episodio():
         img.alpha_composite(L)
         d = ImageDraw.Draw(img)  # os caixilhos da janela por cima (ele está do lado de fora do vidro)
         d.line([(jxc, jy0), (jxc, jy1)], fill=INK, width=6)
-        d.line([(jx0, (jy0 + jy1) / 2), (jx1, (jy0 + jy1) / 2)], fill=INK, width=6)
+        d.line([(jx0 + 40, (jy0 + jy1) / 2), (jx1 - 40, (jy0 + jy1) / 2)], fill=INK, width=6)  # só no vidro, atrás das cortinas
     p.extras_antes.insert(1, fred2)
     p.pausa(2.0)
     t_toc = p.marca("toc")
@@ -942,27 +955,43 @@ def episodio():
     t32 = p.fala(32, balao=bal_f)
     cart = cartao_dourado(110)
 
+    # o Fred estica o braço com o cartão, o Léo estica o dele e pega
+    fs, ls = fred.s, leo_p.s
+    mao_f = (fred.x - (66 + 187) * fs, fred.chao - 350 * fs)
+    mao_l = (leo_p.x + (66 + 187) * ls, leo_p.chao - 350 * ls)
+    t_ent = t32 + dur(32) * 0.45
+    fred_e = Ator("fred", ficha_fred(pose=("estende", "baixo")), 960, chao=1010, s=0.92)
+    leo_e = Ator("leo", ficha(sem(gp.LEO, "detalhes_frente"), olhar=1, pose=("baixo", "estende")), leo_p.x, chao=leo_p.chao, s=ls)
+    fred_e.mov = lambda t: (0, 0) if t_ent <= t < t_ent + 1.5 else None
+    leo_e.mov = lambda t: (0, 0) if t_ent + 0.6 <= t < t_ent + 1.5 else None
+
     def cartao(img, t):
-        if t < t32:
+        if t < t_ent:
             return
-        k = ease(min(1.0, (t - t32) / 0.8))
-        x = 1040 + (430 - 1040) * k
-        y = 720 + (760 - 720) * k - 120 * math.sin(math.pi * k)
+        if t < t_ent + 0.9:  # na mão do Fred
+            x, y = mao_f
+        elif t < t_ent + 1.5:  # passa para a mão do Léo
+            k = ease(min(1.0, (t - t_ent - 0.9) / 0.3))
+            x, y = mao_f[0] + (mao_l[0] - mao_f[0]) * k, mao_f[1] + (mao_l[1] - mao_f[1]) * k
+        else:  # o Léo fica segurando junto do peito
+            x, y = 430, 760
         img.alpha_composite(cart, (int(x - cart.width / 2), int(y - cart.height / 2)))
     p.extras_antes.append(cartao)
     p.pausa(0.3)
     t_sai = p.marca("sai")
-    fred.mov = lambda t: (0, 0) if t < t_sai else ((260 * ease(min(1, (t - t_sai) / 0.5)), -30 * ease(min(1, (t - t_sai) / 0.5))) if t < t_sai + 0.5 else None)
+    fred.mov = lambda t: None if t_ent <= t < t_ent + 1.5 else ((0, 0) if t < t_sai else ((260 * ease(min(1, (t - t_sai) / 0.5)), -30 * ease(min(1, (t - t_sai) / 0.5))) if t < t_sai + 0.5 else None))
     p.pausa(0.5)
     t_fecha = p.marca("fecha")
     # a porta fecha por cima do vão (depois do Fred e antes do Léo e da Bia: eles ficam na frente)
     fecha = fechando_porta(t_fecha)
-    p.atores = [fred]
+    p.atores = [fred, fred_e]
     frente_lb = [leo_p, bia_p]
 
     def frente(img, t):
         fecha(img, t)
         for a in frente_lb:
+            if a is leo_p and t_ent + 0.6 <= t < t_ent + 1.5:
+                a = leo_e  # o Léo com o braço esticado, pegando o cartão
             spr, (ox, oy) = a.sprite("fechada")
             img.paste(spr, (int(ox), int(oy)), spr)
     p.extras_antes.insert(0, frente)
@@ -996,11 +1025,13 @@ def episodio():
 
     def envelopes(img, t):
         for n, (tn, a) in falas_env.items():
-            if t < tn - 0.2:  # no capacho, na frente da porta
+            if t < tn - 0.2:  # saindo da caixa de correio, ao lado da porta
                 s = an.pop(t - 0.2)
                 if s > 0.02:
-                    e = env.resize((max(1, int(env.width * s)), max(1, int(env.height * s))), Image.BICUBIC)
-                    img.alpha_composite(e, (int(a.x + 150 - e.width / 2), int(a.chao - e.height + 10)))
+                    e = env.resize((max(1, int(env.width * 0.8 * s)), max(1, int(env.height * 0.8 * s))), Image.BICUBIC)
+                    bx, by = CAIXA[n]
+                    img.alpha_composite(e, (int(bx - e.width / 2), int(by + 14 - e.height * 0.75)))
+                    ImageDraw.Draw(img).line([(bx - 40, by + 12), (bx + 40, by + 12)], fill=INK, width=6)
             else:  # aberto, na mão
                 hx_, hy_ = a.x, a.chao - 300 * a.s
                 img.alpha_composite(env_ab, (int(hx_ - env_ab.width / 2), int(hy_ - env_ab.height / 2)))
