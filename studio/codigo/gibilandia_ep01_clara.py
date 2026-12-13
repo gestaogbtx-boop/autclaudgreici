@@ -1,0 +1,53 @@
+"""Regrava as falas da Dra. Clara (ep. 1) do jeito aprovado no ASMR da dentista (voz_asmr.py):
+voz Aoede, modelo gemini-2.5-flash-preview-tts, uma fala por pedido, sussurrando.
+
+Uso: python3 gibilandia_ep01_clara.py   -> vozes/falas/f45.wav e f47.wav (44,1 kHz, mono)
+Na nuvem o proxy coloca a chave; no computador, GEMINI_API_KEY.
+"""
+import base64, json, os, subprocess, time, urllib.error, urllib.request, wave
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+FALAS = os.path.join(AQUI, "..", "gibilandia", "ep01", "vozes", "falas")
+MODELO = "gemini-2.5-flash-preview-tts"
+ESTILO = "Sussurre em português do Brasil, bem baixinho e devagar, calma e carinhosa: "
+CLARA = {45: "Bom dia... sejam bem-vindos...",
+         47: "Se precisarem de dentista... é só bater. Bem de leve."}
+
+
+def falar(texto):
+    corpo = {"contents": [{"parts": [{"text": ESTILO + texto}]}],
+             "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {
+                 "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": "Aoede"}}}}}
+    cab = {"Content-Type": "application/json"}
+    if os.environ.get("GEMINI_API_KEY"):
+        cab["x-goog-api-key"] = os.environ["GEMINI_API_KEY"]
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{MODELO}:generateContent"
+    for _ in range(6):  # às vezes o Gemini devolve vazio: repete
+        req = urllib.request.Request(url, data=json.dumps(corpo).encode(), method="POST", headers=cab)
+        try:
+            with urllib.request.urlopen(req, timeout=300) as r:
+                resp = json.load(r)
+            return base64.b64decode(resp["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
+        except urllib.error.HTTPError as e:
+            raise SystemExit(f"erro {e.code}: {e.read().decode()[:200]}")
+        except (KeyError, IndexError):
+            time.sleep(3)
+    raise SystemExit("o Gemini não devolveu áudio para: " + texto)
+
+
+def main():
+    for n, texto in CLARA.items():
+        pcm = falar(texto)
+        tmp = os.path.join(FALAS, f"f{n:02d}.tmp.wav")
+        with wave.open(tmp, "wb") as w:
+            w.setnchannels(1); w.setsampwidth(2); w.setframerate(24000); w.writeframes(pcm)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tmp, "-af",
+                        "silenceremove=start_periods=1:start_threshold=-45dB,areverse,"
+                        "silenceremove=start_periods=1:start_threshold=-45dB,areverse",
+                        "-ar", "44100", "-ac", "1", os.path.join(FALAS, f"f{n:02d}.wav")], check=True)
+        os.remove(tmp)
+        print(f"f{n}: {len(pcm) / 48000:.1f} s  {texto}", flush=True)
+
+
+if __name__ == "__main__":
+    main()
