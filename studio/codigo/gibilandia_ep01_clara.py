@@ -12,15 +12,19 @@ MODELO = "gemini-2.5-flash-preview-tts"
 ESTILO = "Sussurre em português do Brasil, bem baixinho e devagar, calma e carinhosa: "
 # O modelo engolia o "Bem de leve." no fim da f47 (duas vezes): ele é gravado à parte e colado
 # depois de uma pausa de 0,4 s. Lista = pedaços de uma fala só.
-CLARA = {45: ["Bom dia... sejam bem-vindos..."],
+CLARA = {45: ["Olá, vizinhos novos... sejam bem-vindos..."],
          47: ["Se precisarem de dentista... é só bater.", "Bem de leve..."]}
 PAUSA = 0.4
+# Quem fala cada uma (a Bia sussurra de volta, sem querer, com a voz dela) e o jeito
+VOZ = {45: "Aoede", 47: "Aoede", 46: "Leda"}
+JEITO = {46: "Sussurre em português do Brasil, imitando sem querer a vizinha que sussurra, meio sem graça: "}
+CLARA[46] = ["Olá..."]
 
 
-def falar(texto):
-    corpo = {"contents": [{"parts": [{"text": ESTILO + texto}]}],
+def falar(texto, voz="Aoede", estilo=ESTILO):
+    corpo = {"contents": [{"parts": [{"text": estilo + texto}]}],
              "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {
-                 "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": "Aoede"}}}}}
+                 "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voz}}}}}
     cab = {"Content-Type": "application/json"}
     if os.environ.get("GEMINI_API_KEY"):
         cab["x-goog-api-key"] = os.environ["GEMINI_API_KEY"]
@@ -44,7 +48,7 @@ def main():
     for n, texto in CLARA.items():
         if n not in so:
             continue
-        pcm = b"".join(falar(t) + (b"\0\0" * int(24000 * PAUSA) if i < len(texto) - 1 else b"")
+        pcm = b"".join(falar(t, VOZ[n], JEITO.get(n, ESTILO)) + (b"\0\0" * int(24000 * PAUSA) if i < len(texto) - 1 else b"")
                        for i, t in enumerate(texto))
         tmp = os.path.join(FALAS, f"f{n:02d}.tmp.wav")
         with wave.open(tmp, "wb") as w:

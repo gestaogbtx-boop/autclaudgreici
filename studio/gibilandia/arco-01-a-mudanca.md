@@ -17,13 +17,14 @@ Ideia da dona (13/12/2026): a Dona Gibi recebe o casal novo e conta a fofoca de 
 
 ## Episódios (vídeos longos de 8 a 12 minutos; cada um rende também 3 ou 4 Shorts)
 
-### Ep. 1: "O caminhão de mudança"
+### Ep. 1: "A casa 12"
 - A Dona Gibi, na janela, vê um caminhão parar na casa 12, vazia desde "aquele escândalo que ninguém comenta (mas eu comento)".
 - Ela desce com um bolo e recebe o Léo e a Bia.
 - Enquanto ajuda a carregar as caixas, apresenta cada vizinho que passa, contando uma fofoca de cada um: o Seu Orlando, a Mari, o Tito e a Dra. Clara.
 - **Gancho:** o Pipoca foge da caixa e pula direto no jardim do Seu Orlando...
 
-### Ep. 2: "O convite"
+### Ep. 2: "O escândalo do Sr. Valdemar"
+*(Título trocado pela dona em 13/12/2026; antes era "O convite". O roteiro ainda vai ser reescrito em volta do mistério do Seu Valdemar e do Seu Orlando replantando a Lurdes.)*
 - O Léo devolve as plantas amassadas pelo Pipoca, e o Seu Orlando bate a porta na cara dele.
 - O casal decide dar uma festa de boas-vindas e entrega convites de porta em porta. Cada vizinho reage de um jeito: a Mari entra em pânico com a ideia de ir; o Tito já quer fazer show; a Dra. Clara aceita sussurrando.
 - A Dona Gibi espalha a notícia, e a cidade inteira fica sabendo antes do almoço.

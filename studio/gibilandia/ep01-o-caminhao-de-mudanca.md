@@ -1,4 +1,4 @@
-# Gibilândia City, episódio 1: "O caminhão de mudança"
+# Gibilândia City, episódio 1: "A casa 12"
 
 Arco 1, "A mudança". Vídeo longo horizontal (16:9), cerca de 9 minutos. Rende 4 Shorts (marcados com ✂️).
 Rascunho para aprovação da dona, 13/12/2026.
@@ -120,8 +120,8 @@ Rascunho para aprovação da dona, 13/12/2026.
 **CENA 7. Dra. Clara.**
 *Uma mulher de jaleco passa devagar, quase sem som, com um copo de chá.*
 
-**DRA. CLARA:** *(sussurrando)* Bom dia... sejam bem-vindos...
-**BIA:** *(sussurrando de volta, sem querer)* Bom dia...
+**DRA. CLARA:** *(sussurrando)* Olá, vizinhos novos... sejam bem-vindos...
+**BIA:** *(sussurrando de volta, sem querer)* Olá...
 **DRA. CLARA:** Se precisarem de dentista... é só bater. Bem de leve.
 *(continua andando, em silêncio)*
 **LÉO:** Por que ela fala tão baixinho?
@@ -170,7 +170,7 @@ Rascunho para aprovação da dona, 13/12/2026.
 *(pausa)*
 **DONA GIBI:** Amanhã eu te conto. Volta aqui, hein?
 
-*TELA FINAL: "PRÓXIMO CAPÍTULO: O CONVITE" + botão INSCREVA-SE + a Dona Gibi acenando.*
+*TELA FINAL: "PRÓXIMO CAPÍTULO: O ESCÂNDALO DO SR. VALDEMAR" + botão INSCREVA-SE + a Dona Gibi acenando.*
 
 ---
 
