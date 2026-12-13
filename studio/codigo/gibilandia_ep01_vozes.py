@@ -35,7 +35,7 @@ NOMES = {"DONA GIBI": "dona", "LÉO": "leo", "BIA": "bia", "SEU ORLANDO": "orlan
          "TITO": "tito", "DRA. CLARA": "clara", "PIPOCA": "pipoca", "LÉO E BIA": "leo"}
 
 VOZ = {"dona": "Gacrux", "leo": "Puck", "bia": "Leda", "orlando": "Algenib", "mari": "Laomedeia",
-       "tito": "Fenrir", "clara": "Enceladus"}
+       "tito": "Fenrir", "clara": "Aoede"}  # a mesma voz do ASMR da dentista (aprovada pela dona)
 
 JEITO = {
     "dona": "uma senhora brasileira fofoqueira e simpática, voz normal e bem audível (NÃO sussurre), animada, teatral e cheia de malícia",
@@ -277,7 +277,7 @@ def main():
             for ext in (".wav", ".tempos.json"):
                 if os.path.exists(os.path.join(LOTES, nome + ext)):
                     os.remove(os.path.join(LOTES, nome + ext))
-            pedido(nome, membros, lista, ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts", "gemini-3.1-flash-tts-preview"])
+            pedido(nome, membros, lista, MODELOS if nome == "clara" else ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts", "gemini-3.1-flash-tts-preview"])
             recorta(nome, lista)
         return
     if "--listar" in sys.argv:
