@@ -704,6 +704,11 @@ def episodio():
     P = []
     olha_dir, olha_esq = 1, -1
 
+    # ===== a capa no primeiro segundo: o YouTube pega a miniatura certa daqui =====
+    import gibilandia_capa_ep as gce
+    capa_img = gce.capa(1, "A casa 12").convert("RGBA")
+    P.append(PlanoFuncao(lambda t, d: capa_img.copy(), 1.0, corte="seco", musica=0))
+
     # ===== CENA 1: janela da Dona Gibi =====
     fundo1, _, pos1, frente1 = ep.cena1_camadas()
     donas_j = {b: ep.dona_janela(BOCA_DONA[b]) for b in ("fechada", "meia", "aberta")}

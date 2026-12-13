@@ -21,20 +21,74 @@ def cola(img, peca, cx, cy):
     img.alpha_composite(peca, (int(cx - peca.width / 2), int(cy - peca.height / 2)))
 
 
-def titulo(img, linhas, cx, y0, size=150, etiqueta="GIBILÂNDIA CITY", cor_etq=(232, 40, 90)):
-    """Etiqueta do canal em cima e o nome da playlist em letreiro de gibi, uma linha embaixo da outra."""
-    pecas = [gc.lettering(l, size, stroke=15, shadow=15, angle=4) for l in linhas]
-    etq = ct.tarja(etiqueta, 56, cor=cor_etq, angulo=4)
-    y = y0
-    cola(img, etq, cx - pecas[0].width / 2 + 60 + etq.width / 2, y)
-    y += etq.height / 2 - 20
-    for p in pecas:
-        cola(img, p, cx, y + p.height / 2 - 40)
-        y += p.height - 95
+def titulo(img, linhas, cx=1390, y0=None, size=None, etiqueta=None, cor_etq=(232, 40, 90)):
+    """Nome da playlist dentro do quadro (tarja) em cima e o nome do canal GIBILÂNDIA CITY como sempre embaixo."""
+    import gibilandia_abertura as ga
+    etq = ct.tarja(" ".join(linhas), 175, cor=cor_etq, angulo=4)
+    if etq.width > 960:
+        k = 960 / etq.width
+        etq = etq.resize((int(etq.width * k), int(etq.height * k)), Image.LANCZOS)
+    cola(img, etq, cx, 395)
+    nome = gc.lettering("GIBILÂNDIA", 158, stroke=15, shadow=15, angle=4)
+    cola(img, nome, cx, 620)
+    city = ga.city_recortado(84)
+    junta = 24
+    x = cx + 230 - sum(p.width - junta for p in city) / 2
+    for i, p in enumerate(city):
+        cola(img, p, x + p.width / 2, 750 + (i % 2) * 10)
+        x += p.width - junta
 
 
-def fundo(c1, c2, cx=520):
-    return ta.burst(cx, 620, 36, c1, c2, 0.0)
+def _mistura(c, d, k):
+    return tuple(int(c[i] * (1 - k) + d[i] * k) for i in range(3))
+
+
+def predios(img, c1, c2, semente=3):
+    """Fileira de prédios na base da capa, nas cores do fundo (mais escuros), com janelinhas acesas."""
+    import random
+    from PIL import ImageDraw
+    rnd = random.Random(semente)
+    d = ImageDraw.Draw(img)
+    ink = (22, 22, 26)
+    x = -30
+    while x < W:
+        w = rnd.randint(150, 260)
+        hmax = 400 if x < 1000 else 250  # do lado do nome os prédios ficam baixos
+        h = rnd.randint(170, hmax)
+        y = H - h
+        cor = _mistura(c1, ink, rnd.choice((0.25, 0.38, 0.5)))
+        d.rectangle([x, y, x + w, H + 10], fill=cor, outline=ink, width=6)
+        if rnd.random() < 0.35:
+            d.rectangle([x + w * 0.2, y - 45, x + w * 0.45, y], fill=cor, outline=ink, width=6)
+        for yy in range(y + 30, H - 40, 70):
+            for xx in range(x + 24, x + w - 40, 56):
+                acesa = rnd.random() < 0.45
+                d.rectangle([xx, yy, xx + 26, yy + 36], fill=(255, 225, 120) if acesa else _mistura(c2, ink, 0.15), outline=ink, width=3)
+        x += w - 6
+
+
+def fundo(c1, c2, cx=520, estilo="burst", semente=3):
+    """Fundo da capa: explosão, listras, bolinhas ou céu, sempre com prédios embaixo."""
+    import math
+    from PIL import ImageDraw
+    if estilo == "burst":
+        img = ta.burst(cx, 620, 36, c1, c2, 0.0)
+    else:
+        img = Image.new("RGBA", (W, H), c1)
+        d = ImageDraw.Draw(img)
+        if estilo == "listras":
+            for k in range(-H, W + H, 120):
+                d.polygon([(k, 0), (k + 60, 0), (k + 60 - H, H), (k - H, H)], fill=c2)
+        elif estilo == "bolinhas":
+            for j, y in enumerate(range(0, H + 80, 80)):
+                for x in range(-40 * (j % 2), W + 80, 80):
+                    d.ellipse([x - 18, y - 18, x + 18, y + 18], fill=c2)
+        elif estilo == "ceu":
+            for y in range(H):
+                d.line([(0, y), (W, y)], fill=_mistura(c1, c2, y / H))
+            d.ellipse([1560, 60, 1720, 220], fill=(255, 236, 160), outline=(22, 22, 26), width=6)
+    predios(img, c1, c2, semente)
+    return img
 
 
 def temporada():
@@ -45,8 +99,7 @@ def temporada():
     for x, f in ((260, dict(gp.LEO, pose=("baixo", "acena"))), (540, ep.dona(pose=("cintura", "acena"))), (820, dict(gp.BIA, pose=("cintura", "baixo")))):
         gp.pessoa(img, x, CH + 60, 1.05, f)
     img = ep.acabamento(img)
-    titulo(img, ["EPISÓDIOS"], 1440, 380, size=125)
-    cola(img, ct.tarja("COMPLETOS, EM ORDEM", 60, cor=(58, 111, 240), angulo=-3), 1440, 700)
+    titulo(img, ["EPISÓDIOS COMPLETOS"], 1440, cor_etq=(58, 111, 240))
     return img
 
 
@@ -100,9 +153,9 @@ def coracao(size=200, cor=(232, 40, 90)):
     return im.rotate(-10, resample=Image.BICUBIC, expand=True)
 
 
-def simples(nome, cor, personagens, etq="GIBILÂNDIA CITY", cor_etq=(232, 40, 90), extra=None, size=150):
+def simples(nome, cor, personagens, etq="GIBILÂNDIA CITY", cor_etq=(232, 40, 90), extra=None, size=150, estilo="burst"):
     """Capa genérica: explosão colorida, personagens à esquerda e o nome da playlist grande à direita."""
-    img = fundo(*cor)
+    img = fundo(*cor, estilo=estilo, semente=len(nome[0]))
     for x, chao, s, f in personagens:
         gp.pessoa(img, x, chao, s, f)
     if extra:
@@ -132,11 +185,11 @@ def standup():
     def mic(img):
         cola(img, gf.adesivo_microfone(260, 14), 880, 430)
     return simples(["STAND-UP"], ((60, 170, 120), (110, 205, 160)),
-                   [(480, CH + 60, 1.3, {k: v for k, v in dict(gp.TITO, pose=("acena", "baixo")).items() if k != "objeto"})], extra=mic, size=165)
+                   [(480, CH + 60, 1.3, {k: v for k, v in dict(gp.TITO, pose=("acena", "baixo")).items() if k != "objeto"})], extra=mic, size=165, estilo="listras")
 
 
 def misterios():
-    img = fundo((40, 40, 70), (70, 60, 110))
+    img = fundo((40, 40, 70), (70, 60, 110), estilo="ceu")
     sil = Image.new("RGBA", (W, H))
     gp.pessoa(sil, 480, CH, 1.05, dict(gp.ORLANDO))
     preto = Image.new("RGBA", (W, H), (18, 18, 28, 255))
@@ -151,7 +204,7 @@ def misterios():
 def amores():
     return simples(["AMORES"], ((240, 90, 140), (255, 140, 180)),
                    [(300, CH + 40, 1.15, dict(gp.LEO, pose=("baixo", "acena"))), (680, CH + 40, 1.15, dict(gp.BIA, pose=("cintura", "baixo")))],
-                   extra=lambda img: cola(img, coracao(220), 490, 250), cor_etq=(58, 111, 240), size=170)
+                   extra=lambda img: cola(img, coracao(220), 490, 250), cor_etq=(58, 111, 240), size=170, estilo="bolinhas")
 
 
 def confusoes():
@@ -164,15 +217,46 @@ def confusoes():
 def chegadas():
     return simples(["NOVOS", "MORADORES"], ((240, 120, 70), (255, 165, 110)),
                    [(280, CH + 40, 1.15, dict(gp.LEO, pose=("baixo", "acena"))), (680, CH + 40, 1.15, dict(gp.BIA, pose=("cintura", "baixo")))],
-                   extra=lambda img: gp.pipoca(img, 880, 1040, 1.3, olhando=-1), size=140)
+                   extra=lambda img: gp.pipoca(img, 880, 1040, 1.3, olhando=-1), size=140, estilo="ceu")
 
 
 def sussurros():
     return simples(["SUSSURROS"], ((70, 170, 170), (120, 205, 200)),
-                   [(500, CH + 60, 1.3, dict(gp.CLARA))], cor_etq=(150, 80, 200), size=150)
+                   [(500, CH + 60, 1.3, dict(gp.CLARA))], cor_etq=(150, 80, 200), size=150, estilo="ceu")
 
 
-CAPAS = [("episodios-completos", episodios), ("fofocas", fofocas_gen), ("stand-up", standup), ("misterios", misterios),
+def misterios_gib():
+    """Mistérios da Gibilândia: a Dona desconfiada no escuro, com interrogações."""
+    img = fundo((30, 50, 80), (55, 85, 125), estilo="listras")
+    dn = ta.dona_busto("fechada", 0.84, janela=False)
+    img.alpha_composite(dn, (480 - dn.width // 2, H - dn.height + 40))
+    cola(img, gc.lettering("?", 220, fill=(255, 214, 40), stroke=14, shadow=14, angle=-12), 150, 300)
+    cola(img, gc.lettering("?", 160, fill=(255, 214, 40), stroke=12, shadow=12, angle=10), 830, 230)
+    img = ep.acabamento(img)
+    titulo(img, ["MISTÉRIOS DA GIBILÂNDIA"], 1400, cor_etq=(150, 80, 200))
+    return img
+
+
+def gibizeira():
+    """Gibizeira: a Dona Gibi de corpo inteiro, acenando, com o Pipoca."""
+    return simples(["GIBIZEIRA"], ((255, 120, 170), (255, 170, 200)),
+                   [(470, CH + 60, 1.25, ep.dona(pose=("cintura", "acena")))],
+                   extra=lambda img: gp.pipoca(img, 860, 1040, 1.3, olhando=-1), cor_etq=(255, 150, 30), estilo="listras")
+
+
+def moradores():
+    """Moradores: a vizinhança toda, sem a Dona (cada um vai ter sua história)."""
+    img = fundo((110, 180, 230), (160, 210, 245), estilo="ceu")
+    for x, f in ((110, gp.ORLANDO), (370, gp.MARI), (630, gp.TITO)):
+        gp.pessoa(img, x, CH - 150, 0.9, {k: v for k, v in dict(f).items() if k != "objeto"})
+    for x, f in ((230, dict(gp.LEO, pose=("baixo", "acena"))), (500, dict(gp.CLARA)), (770, dict(gp.BIA, pose=("cintura", "baixo")))):
+        gp.pessoa(img, x, CH + 60, 1.05, f)
+    img = ep.acabamento(img)
+    titulo(img, ["MORADORES"], 1420, cor_etq=(232, 40, 90))
+    return img
+
+
+CAPAS = [("misterios-da-gibilandia", misterios_gib), ("gibizeira", gibizeira), ("moradores", moradores), ("fofocas", fofocas_gen), ("stand-up", standup), ("misterios", misterios),
          ("amores", amores), ("confusoes", confusoes), ("novos-moradores", chegadas), ("sussurros", sussurros)]
 
 
