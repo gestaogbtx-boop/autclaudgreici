@@ -61,8 +61,8 @@ FONTES_RECORTE = [
     "/usr/share/fonts/truetype/crosextra/Caladea-BoldItalic.ttf",
 ]
 # papel e cor da letra (revista, jornal, papel kraft, cartolina colorida)
-PAPEIS = [((250, 248, 238), INK), ((24, 24, 28), (255, 255, 255)), ((255, 214, 64), INK), ((236, 200, 150), (120, 40, 30)),
-          ((240, 110, 150), (255, 255, 255)), ((90, 190, 180), INK), ((250, 248, 238), (214, 36, 44)), ((70, 110, 200), (255, 255, 255))]
+PAPEIS = [((250, 248, 240), INK), ((24, 24, 28), (250, 248, 240)), ((232, 228, 216), INK), ((210, 206, 196), INK),
+          ((255, 255, 255), INK), ((40, 40, 44), (255, 255, 255))]  # só papel de jornal: branco, creme, cinza e preto
 
 
 def recorte(texto, size=110, seed=1, angulo=0):
@@ -147,7 +147,7 @@ def tchau(ficha, aceno):
     return f
 
 
-def cartao(ficha, nome, cor_nome, c1, c2, frase, extra=None, legenda=None):
+def cartao(ficha, nome, cor_nome, c1, c2, frase, extra=None, legenda=None, estilo="recorte"):
     """Quadro de apresentação de um morador: fundo de explosão, personagem grande e adesivo com o nome."""
     img = gc.burst((W, H), 620, 1080, 0, 0, 30, c1, c2)
     d = ImageDraw.Draw(img)
@@ -157,9 +157,10 @@ def cartao(ficha, nome, cor_nome, c1, c2, frase, extra=None, legenda=None):
     if extra:
         extra(img)
     img = ep.acabamento(img)
-    cola(img, recorte(nome, 120 if len(nome) < 9 else 100, seed=len(nome), angulo=4), 1440, 540)
+    import gibilandia_letras as gl
+    cola(img, gl.nome(estilo, nome, 120 if len(nome) < 9 else 100, 4), 1440, 540)
     if legenda:
-        cola(img, etiqueta(legenda), 1440, 720)
+        cola(img, gl.legenda(estilo, legenda), 1440, 720)
     recordatorio(img, frase, x=1000, y=60, larg=780)
     return img
 
@@ -185,9 +186,10 @@ def q2_rua():
     return img
 
 
-def q3_casal():
+def q3_casal(estilo="recorte"):
+    import gibilandia_letras as gl
     img = ep.cena2(baloes=False)
-    cola(img, recorte("LÉO & BIA", 72, seed=3, angulo=-3), 1000, 150)
+    cola(img, gl.nome(estilo, "LÉO & BIA", 72, -3), 1000, 150)
     recordatorio(img, FALAS[2], x=60, y=50, larg=560, size=36)
     return img
 
@@ -215,9 +217,9 @@ def _shhh(img):
     cola(img, gc.lettering("shhh...", 70, fill=(250, 250, 250), stroke=8, shadow=6, angle=8), 300, 330)
 
 
-def q4_orlando():
+def q4_orlando(estilo="recorte"):
     return cartao(gp.ORLANDO, "SEU ORLANDO", (60, 150, 70), (200, 236, 170), (170, 220, 140), FALAS[3],
-                  extra=_fala_rosa, legenda="O VÉIO DAS PLANTAS")
+                  extra=_fala_rosa, legenda="O VÉIO DAS PLANTAS", estilo=estilo)
 
 
 def q5_mari():
