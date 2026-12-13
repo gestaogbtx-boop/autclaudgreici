@@ -28,7 +28,7 @@ Olá! Você vai continuar o meu projeto "Studio de Estilos", que comecei numa se
 - **Este estúdio usa SOMENTE o estilo história em quadrinhos**, com contorno preto fino (3 px). Os outros estilos escolhidos (anime anos 90, recorte de papel e maquete) ficam para outros estúdios.
 - **Público jovem e adulto, nada infantil.** O objetivo é a monetização no YouTube. A meta é crescer como o MrBeast.
 - **Formato de referência**: canais como o Storybooth, com histórias reais contadas em primeira pessoa e animadas em 2D chapado. Vídeo de referência: https://www.youtube.com/watch?v=lNcUj82ldlM
-- **Nome do canal**: a ideia da dona é **MrsGibi**. Ela ainda vai conferir se o @ está livre no YouTube, no Instagram e no TikTok.
+- **Nome e formato do canal**: a ideia mais recente da dona é **Gibilândia**, uma cidade inteira em quadrinhos, com vários moradores e histórias que se cruzam (visitas, mudança, namoro, casamento, bairros, doença e tratamento, ansiedade, ASMR). As pessoas assistem para acompanhar a cidade, como numa novela. A **Dona Gibi** é moradora e o rosto da marca, e "Gibizeira" pode virar um quadro de humor estilo stand-up. O nome final do canal (Gibilândia ou Dona Gibi) e a lista de moradores ainda estão em aberto: veja a aba do caderno.
 - **Produção grátis**: tudo é desenhado e animado por código (Python, PIL, ffmpeg). Sem créditos pagos sem o "sim" da dona.
 - **Voz**: a mesma do Family Channel, Aoede (Gemini), no tom carinhoso. Para o ASMR, Aoede sussurrando.
 - **Nunca usar áudio, imagem ou vídeo de outros criadores.** Eles servem só como exemplo de estilo.
