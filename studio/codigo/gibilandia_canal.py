@@ -203,7 +203,7 @@ def banner(dona):
     img = halftone(img, period=16)
     # letreiro, carimbo CITY e botão de inscrever, no meio da área segura
     tx = 1610
-    t1 = lettering("GIBILÂNDIA", 122, stroke=13, shadow=13, angle=-3)
+    t1 = lettering("GIBILÂNDIA", 122, stroke=13, shadow=13, angle=4)
     img.alpha_composite(t1, (tx - t1.width // 2, 682 - t1.height // 2))
     st = adesivo("CITY", 64, branco=14, angle=-6)
     img.alpha_composite(st, (tx + 330 - st.width // 2, 772 - st.height // 2))
