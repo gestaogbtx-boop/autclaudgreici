@@ -44,3 +44,9 @@ Ideia da dona (13/12/2026): a Dona Gibi recebe o casal novo e conta a fofoca de 
 ## Ideias da dona (13/12/2026)
 - **Seu Orlando chorando a Lurdes:** depois que o Pipoca quebra o vaso, o Seu Orlando fica choramingando pela roseira e tem que replantar a Lurdes. Combina com o ep. 2 (o Léo devolve as plantas amassadas) e com o ep. 3 (ele chega à festa com mudas novas).
 - **O mistério do Seu Valdemar:** a Dona Gibi contou no ep. 1 que o antigo morador da casa 12 sumiu no meio da noite (luz acesa, novela ligada, feijão no fogo) e disse que sabe para onde ele foi. Vira um fio que atravessa os episódios (a caixa antiga achada no sótão no ep. 2 pode ser dele).
+
+## Segredos da história (decididos pela dona em 13/12/2026)
+- **Seu Valdemar:** deve dinheiro a um agiota e está escondido na própria vizinhança, disfarçado. A Dona Gibi **sabe** (disse no ep. 1 que sabe para onde ele foi). No ep. 2 ela conta ao casal que ele fugiu do agiota, mas **não conta onde**, para o agiota não descobrir. Piada recorrente: o Valdemar aparece espiando num cantinho da cena, até de ponta-cabeça, e some antes de alguém ver.
+- **Dra. Clara:** é uma serial killer **à la Dexter**: só "some" com gente ruim. Nada de morte nem sangue na tela, tudo sugerido (o sussurro de duplo sentido, a pá, o canteiro novo e fofinho, as luvas, o Pipoca que não chega perto da casa dela, e um corte de cena).
+- **Morador novo rico (próximo arco):** chega à cidade e compra a maior casa do bairro. Ganhou na loteria e esconde isso para ninguém pedir dinheiro; manda presentes anônimos para a rua, e a Dona Gibi desconfia de todo mundo. (A ideia da loteria saiu do Valdemar e foi para esse morador.)
+- **Ideia de encontro:** o agiota que procura o Valdemar é exatamente o tipo de "gente ruim" que a Clara faz sumir...
