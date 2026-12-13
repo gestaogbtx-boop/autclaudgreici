@@ -17,7 +17,8 @@ import gibilandia_canal as gc  # noqa: E402
 import gibilandia_ep01 as ep  # noqa: E402
 import gibilandia_ep01_anim as an  # noqa: E402
 import gibilandia_personagens as gp  # noqa: E402
-import gibilandia_trailer as tr  # noqa: E402
+import gibilandia_trailer as tr
+import gibilandia_textos as gt  # noqa: E402
 from gibilandia_personagens import INK, pessoa  # noqa: E402
 
 W, H, FPS, SR = 1920, 1080, 24, 44100
@@ -122,7 +123,7 @@ def q2(fala):
 
 def q3(fala):
     base = ep.cena2(baloes=False)
-    nome = camada(lambda L: tr.cola(L, tr.recorte("LÉO & BIA", 72, seed=3, angulo=-3), 1000, 150))
+    nome = camada(lambda L: tr.cola(L, gt.nome("papel", "LÉO & BIA", 84, (63, 124, 199), angulo=-3), 1000, 150))
     rec = recordatorio_camada(tr.FALAS[2], x=60, y=50, larg=560, size=36)
     eventos.append((0.5, "pop"))
 
@@ -134,15 +135,15 @@ def q3(fala):
     return f
 
 
-def cartao(ficha, nome, cor_nome, c1, c2, frase, extra=None, legenda=None, t_extra=1.0):
+def cartao(ficha, nome, cor_nome, c1, c2, frase, extra=None, legenda=None, t_extra=1.0, estilo="tarja", tema=None):
     # tchau: o antebraço balança pelo cotovelo; quadros prontos para alguns ângulos
     ACENOS = list(range(-24, 25, 6))
     pers = {ac: camada(lambda L, ac=ac: pessoa(L, 620, 1010, 1.32, tr.tchau(ficha, ac))) for ac in ACENOS}
     ext = camada(extra) if extra else None
     chao = camada(lambda L: (ImageDraw.Draw(L).rectangle([0, 1000, W, H], fill=(214, 210, 200)),
                              ImageDraw.Draw(L).line([(0, 1000), (W, 1000)], fill=INK, width=6)))
-    nm = camada(lambda L: tr.cola(L, tr.recorte(nome, 120 if len(nome) < 9 else 100, seed=len(nome), angulo=4), 1440, 540))
-    lg = camada(lambda L: tr.cola(L, tr.etiqueta(legenda), 1440, 720)) if legenda else None
+    nm = camada(lambda L: tr.cola(L, gt.nome(estilo, nome, 190 if len(nome) < 9 else 150, tema, angulo=4), 1440, 540))
+    lg = camada(lambda L: tr.cola(L, gt.legenda(legenda, cor_nome, 42, angulo=2), 1440, 740)) if legenda else None
     rec = recordatorio_camada(frase, x=1000, y=60, larg=780)
     eventos.extend([(0.05, "boing"), (0.45, "pop"), (0.75, "pop"), (t_extra, "pop")])
 
@@ -264,13 +265,13 @@ def monta():
     cenas, t0 = [], 0.0
     fichas = [
         lambda fl: cartao(gp.ORLANDO, "SEU ORLANDO", (60, 150, 70), (200, 236, 170), (170, 220, 140), tr.FALAS[3],
-                          extra=tr._fala_rosa, legenda="O VÉIO DAS PLANTAS", t_extra=0.9),
+                          extra=tr._fala_rosa, legenda="O VÉIO DAS PLANTAS", t_extra=0.9, estilo="imagem", tema="jardim"),
         lambda fl: cartao(gp.MARI, "MARI", (60, 70, 160), (196, 214, 250), (170, 192, 244), tr.FALAS[4],
-                          extra=tr._gotas_mari, legenda="ANSIOSA (E BEM PAGA)", t_extra=1.0),
+                          extra=tr._gotas_mari, legenda="ANSIOSA (E BEM PAGA)", t_extra=1.0, estilo="vhs"),
         lambda fl: cartao(gp.TITO, "TITO", (240, 100, 30), (255, 214, 120), (255, 190, 90), tr.FALAS[5],
-                          extra=tr._microfone_tito, legenda="ENTREGADOR E COMEDIANTE", t_extra=2.0),
+                          extra=tr._microfone_tito, legenda="ENTREGADOR E COMEDIANTE", t_extra=2.0, estilo="pow", tema=(240, 100, 30)),
         lambda fl: cartao(gp.CLARA, "DRA. CLARA", (40, 160, 150), (190, 236, 228), (160, 220, 212), tr.FALAS[6],
-                          extra=tr._shhh, legenda="SÓ FALA SUSSURRANDO", t_extra=1.0),
+                          extra=tr._shhh, legenda="SÓ FALA SUSSURRANDO", t_extra=1.0, estilo="neon", tema=(40, 200, 190)),
     ]
     construtores = [q1, q2, q3] + fichas + [q8]
     for k, v in enumerate(vozes):
