@@ -105,7 +105,7 @@ def capa_v2(numero, titulo, cor=COR_EP2, botao=True):
 
 
 
-def capa_v2_meio(numero, titulo, cor=COR_EP2):
+def capa_v2_meio(numero, titulo, cor=COR_EP2, selo="etiqueta"):
     """Capa para IG/TikTok: continua HORIZONTAL (1920x1080), mas o desenho fica só na faixa do meio
     (a largura de um vídeo em pé, 9:16): texto em cima e a Dona Gibi inteira embaixo; nas laterais, só o fundo.
     Sem botão (regra das capas verticais)."""
@@ -116,7 +116,7 @@ def capa_v2_meio(numero, titulo, cor=COR_EP2):
     def cola(p, cx, cy):
         col.alpha_composite(p, (int(cx - p.width / 2), int(cy - p.height / 2)))
     nome = cv.cabe(gc.lettering("GIBILÂNDIA", 158, stroke=15, shadow=15, angle=4), 980)
-    e = cv.cabe(so.etiqueta(numero, titulo), 1040)
+    e = cv.cabe(so.etiqueta(numero, titulo) if selo == "etiqueta" else so.placa_rua(numero, titulo), 1040)
     y_e = 190 + e.height / 2  # mais para baixo: o feed corta o alto da capa (dona, 14/12)
     cola(e, CW / 2, y_e)
     y_nome = y_e + e.height / 2 + nome.height / 2 - 70
