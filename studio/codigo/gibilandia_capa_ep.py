@@ -117,7 +117,7 @@ def capa_v2_meio(numero, titulo, cor=COR_EP2):
         col.alpha_composite(p, (int(cx - p.width / 2), int(cy - p.height / 2)))
     nome = cv.cabe(gc.lettering("GIBILÂNDIA", 158, stroke=15, shadow=15, angle=4), 980)
     e = cv.cabe(so.etiqueta(numero, titulo), 1040)
-    y_e = 40 + e.height / 2
+    y_e = 190 + e.height / 2  # mais para baixo: o feed corta o alto da capa (dona, 14/12)
     cola(e, CW / 2, y_e)
     y_nome = y_e + e.height / 2 + nome.height / 2 - 70
     cola(nome, CW / 2, y_nome)
@@ -129,10 +129,10 @@ def capa_v2_meio(numero, titulo, cor=COR_EP2):
         cola(q, x + q.width / 2, yc + (i % 2) * 10)
         x += q.width - junta
     topo = int(yc + city[0].height / 2 + 40)
-    dn = dona_episodio(CH - 30 - topo)
+    dn = dona_episodio((CH - topo) / 0.88)  # da saia para cima: as pernas saem pelo pé da capa (dona, 14/12)
     if dn.width > CW:
         dn = cv.cabe(dn, CW)
-    col.alpha_composite(dn, (CW // 2 - dn.width // 2, CH - 30 - dn.height))
+    col.alpha_composite(dn, (CW // 2 - dn.width // 2, topo))
     k = H / CH
     col = col.resize((int(CW * k), H), Image.LANCZOS)
     img = ta.burst(W / 2, H * 0.62, 36, *cor, 0.0)
