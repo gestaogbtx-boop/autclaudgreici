@@ -72,9 +72,12 @@ def rosto(img, cx, cy, s, f):
         x = cx + sx * ex
         px = x + olhar * 6 * s
         if f.get("olho") == "fino":  # olho amendoado e estreito (Seu Bené)
-            d.ellipse([x - 18 * s, ey - 9 * s, x + 18 * s, ey + 9 * s], fill=(255, 255, 255), outline=INK, width=max(3, int(4 * s)))
-            d.ellipse([px - 7 * s, ey - 7 * s, px + 7 * s, ey + 7 * s], fill=INK)
-            d.line([(x - 20 * s, ey - 10 * s), (x + 20 * s, ey - 10 * s)], fill=INK, width=max(3, int(5 * s)))
+            ini, fim = (x - sx * 20 * s, ey + 4 * s), (x + sx * 22 * s, ey - 9 * s)  # canto de fora mais alto
+            cima = [ini, (x - sx * 4 * s, ey - 9 * s), (x + sx * 10 * s, ey - 12 * s), fim]
+            baixo = [fim, (x + sx * 8 * s, ey + 4 * s), (x - sx * 8 * s, ey + 8 * s), ini]
+            d.polygon(cima + baixo[1:-1], fill=(255, 255, 255), outline=INK, width=max(3, int(4 * s)))
+            d.ellipse([px - 6 * s, ey - 7 * s, px + 6 * s, ey + 5 * s], fill=INK)
+            d.line(cima, fill=INK, width=max(3, int(6 * s)), joint="curve")
         else:
             d.ellipse([x - 16 * s, ey - 19 * s, x + 16 * s, ey + 19 * s], fill=(255, 255, 255), outline=INK, width=max(3, int(4 * s)))
             d.ellipse([px - 9 * s, ey - 9 * s, px + 9 * s, ey + 11 * s], fill=INK)
@@ -720,7 +723,8 @@ ZULEIDE = dict(pele=(214, 160, 120), camisa=(120, 170, 220), calca=(120, 170, 22
                cabelo="coque", cor_cabelo=(240, 240, 244), cor_sobr=(220, 220, 225), sobrancelha=10,
                detalhes_cabeca=[_oculos_corrente], detalhes_tronco=[_vestido_florido], pose=("cintura", "baixo"),
                detalhes_frente=[_bolsa_vo])
-BENE = dict(pele=(240, 210, 176), olho="fino", camisa=(240, 236, 226), calca=(90, 80, 70), baixo="calca", sapato=(90, 60, 40),
+BENE = dict(pele=(240, 196, 165), olho="fino",  # mesma pele da Dona Gibi
+            camisa=(240, 236, 226), calca=(90, 80, 70), baixo="calca", sapato=(90, 60, 40),
             cabelo="chapeu", cor_cabelo=(232, 196, 100), cor_sobr=(235, 235, 230),
             detalhes_cabeca=[_bigodinho_branco], detalhes_tronco=[_xadrez_suspensorio], pose=("baixo", "segura"),
             detalhes_frente=[_cadeira_praia])
