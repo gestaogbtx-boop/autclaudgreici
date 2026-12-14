@@ -104,6 +104,42 @@ def capa_v2(numero, titulo, cor=COR_EP2, botao=True):
     return img
 
 
+
+def capa_v2_meio(numero, titulo, cor=COR_EP2):
+    """Capa para IG/TikTok: continua HORIZONTAL (1920x1080), mas o desenho fica só na faixa do meio
+    (a largura de um vídeo em pé, 9:16): texto em cima e a Dona Gibi inteira embaixo; nas laterais, só o fundo.
+    Sem botão (regra das capas verticais)."""
+    import gibilandia_capas_verticais as cv
+    CW, CH = 1080, 1920  # a coluna desenhada em pé e depois reduzida para a altura da capa
+    col = Image.new("RGBA", (CW, CH))
+
+    def cola(p, cx, cy):
+        col.alpha_composite(p, (int(cx - p.width / 2), int(cy - p.height / 2)))
+    nome = cv.cabe(gc.lettering("GIBILÂNDIA", 158, stroke=15, shadow=15, angle=4), 980)
+    e = cv.cabe(so.etiqueta(numero, titulo), 1040)
+    y_e = 40 + e.height / 2
+    cola(e, CW / 2, y_e)
+    y_nome = y_e + e.height / 2 + nome.height / 2 - 70
+    cola(nome, CW / 2, y_nome)
+    city = ga.city_recortado(84)
+    junta = 24
+    x = CW / 2 + 180 - sum(q.width - junta for q in city) / 2
+    yc = y_nome + 0.68 * 158
+    for i, q in enumerate(city):
+        cola(q, x + q.width / 2, yc + (i % 2) * 10)
+        x += q.width - junta
+    topo = int(yc + city[0].height / 2 + 40)
+    dn = dona_episodio(CH - 30 - topo)
+    if dn.width > CW:
+        dn = cv.cabe(dn, CW)
+    col.alpha_composite(dn, (CW // 2 - dn.width // 2, CH - 30 - dn.height))
+    k = H / CH
+    col = col.resize((int(CW * k), H), Image.LANCZOS)
+    img = ta.burst(W / 2, H * 0.62, 36, *cor, 0.0)
+    img.alpha_composite(col, ((W - col.width) // 2, 0))
+    return ep.acabamento(img)
+
+
 def capa_v2_vertical(numero, titulo, cor=COR_EP2):
     """Vertical 1080x1920 (IG/TikTok): a capa horizontal no meio, sem botão, e o mesmo fundo de raios
     continuando em cima e embaixo (os raios saem do mesmo ponto, então não aparece emenda)."""
