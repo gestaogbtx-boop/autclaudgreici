@@ -12,11 +12,12 @@ import numpy as np  # noqa: E402
 import recorte_papel as rp  # noqa: E402
 import dona_gibi as dg  # noqa: E402
 from PIL import Image, ImageDraw, ImageFont  # noqa: E402
+from fonte_local import fonte  # noqa: E402
 
 INK = (16, 16, 16)
 YEL = (255, 214, 64)
-FONT_IT = "/usr/share/fonts/opentype/inter/Inter-BlackItalic.otf"
-FONT = "/usr/share/fonts/opentype/inter/Inter-Black.otf"
+FONT_IT = fonte("/usr/share/fonts/opentype/inter/Inter-BlackItalic.otf")
+FONT = fonte("/usr/share/fonts/opentype/inter/Inter-Black.otf")
 
 def halftone(img, period=14, forca=0.35, satur=1.35):
     """Retícula de pontos e cores vivas (o mesmo acabamento do estilo quadrinhos), em qualquer tamanho."""

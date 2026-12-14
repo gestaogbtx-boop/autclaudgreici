@@ -10,11 +10,12 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np  # noqa: E402
 from PIL import Image, ImageDraw, ImageFilter, ImageFont  # noqa: E402
+from fonte_local import fonte  # noqa: E402
 
 INK = (22, 22, 26)
-F_BLACK_IT = "/usr/share/fonts/opentype/inter/Inter-BlackItalic.otf"
-F_BLACK = "/usr/share/fonts/opentype/inter/Inter-Black.otf"
-F_SERIF = "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"
+F_BLACK_IT = fonte("/usr/share/fonts/opentype/inter/Inter-BlackItalic.otf")
+F_BLACK = fonte("/usr/share/fonts/opentype/inter/Inter-Black.otf")
+F_SERIF = fonte("/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf")
 
 
 def _mascara(texto, f, pad):

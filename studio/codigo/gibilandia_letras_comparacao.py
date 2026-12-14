@@ -9,10 +9,11 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image, ImageDraw, ImageFont  # noqa: E402
 import gibilandia_letras as gl  # noqa: E402
 import gibilandia_trailer as tr  # noqa: E402
+from fonte_local import fonte  # noqa: E402
 
 w, h = 960, 540
 folha = Image.new("RGB", (w * 2 + 30, (h + 70) * 4 + 10), (30, 30, 34))
-f = ImageFont.truetype("/usr/share/fonts/opentype/inter/Inter-Black.otf", 40)
+f = ImageFont.truetype(fonte("/usr/share/fonts/opentype/inter/Inter-Black.otf"), 40)
 d = ImageDraw.Draw(folha)
 for i, est in enumerate(gl.ESTILOS):
     y = 10 + i * (h + 70)

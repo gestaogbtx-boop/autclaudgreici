@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np  # noqa: E402
 from PIL import Image, ImageDraw, ImageFilter, ImageFont  # noqa: E402
 import gibilandia_canal as gc  # noqa: E402
+from fonte_local import fonte  # noqa: E402
 
 INK = gc.INK
 BW, BH = 2560, 1440
@@ -21,7 +22,7 @@ SAFE = (507, 508, 2053, 931)
 HOR = 1235  # onde começa o piso xadrez
 SKIN = (240, 196, 165)
 TEAL, PINK, CREAM, YEL, CORAL = (52, 160, 160), (236, 92, 128), (250, 238, 212), (250, 206, 70), (240, 120, 96)
-SERIF = "/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf"
+SERIF = fonte("/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf")
 
 
 def nuvem(img, cx, cy, s):

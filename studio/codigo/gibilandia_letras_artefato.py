@@ -4,6 +4,7 @@ Saida: studio/gibilandia/trailer/prints/textos-estilos-artefato.png
 """
 import math, random, os
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageChops
+from fonte_local import fonte  # noqa: E402
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 RAIZ = os.path.dirname(AQUI)
@@ -16,12 +17,12 @@ W, H = 640, 360
 
 def F(nome, s):
     caminhos = {
-        "inter": "/usr/share/fonts/opentype/inter/Inter-Black.otf",
-        "inter_it": "/usr/share/fonts/opentype/inter/Inter-BlackItalic.otf",
-        "inter_md": "/usr/share/fonts/opentype/inter/Inter-Medium.otf",
-        "inter_lt": "/usr/share/fonts/opentype/inter/Inter-Light.otf",
-        "mono": "/usr/share/fonts/truetype/jetbrains-mono/JetBrainsMono-Bold.ttf",
-        "serif": "/usr/share/fonts/truetype/crosextra/Caladea-Regular.ttf",
+        "inter": fonte("/usr/share/fonts/opentype/inter/Inter-Black.otf"),
+        "inter_it": fonte("/usr/share/fonts/opentype/inter/Inter-BlackItalic.otf"),
+        "inter_md": fonte("/usr/share/fonts/opentype/inter/Inter-Medium.otf"),
+        "inter_lt": fonte("/usr/share/fonts/opentype/inter/Inter-Light.otf"),
+        "mono": fonte("/usr/share/fonts/truetype/jetbrains-mono/JetBrainsMono-Bold.ttf"),
+        "serif": fonte("/usr/share/fonts/truetype/crosextra/Caladea-Regular.ttf"),
     }
     return ImageFont.truetype(caminhos.get(nome) or os.path.join(FT, nome + ".woff"), s)
 

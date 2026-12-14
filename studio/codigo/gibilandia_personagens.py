@@ -5,7 +5,8 @@ Cada pessoa é desenhada por `pessoa(img, cx, chao, s, ficha)`, com os pés em (
 e altura de cerca de 690*s pixels.
 """
 import math
-FONT_GP = "/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf"
+from fonte_local import fonte  # noqa: E402
+FONT_GP = fonte("/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf")
 import os
 import sys
 

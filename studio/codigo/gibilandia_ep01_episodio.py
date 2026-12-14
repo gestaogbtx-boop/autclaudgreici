@@ -35,6 +35,7 @@ import gibilandia_textos as gt  # noqa: E402
 import gibilandia_trailer as tr  # noqa: E402
 import gibilandia_trailer_anim as ta  # noqa: E402
 from gibilandia_personagens import INK, peca, pessoa  # noqa: E402
+from fonte_local import fonte  # noqa: E402
 
 W, H, FPS, SR = 1920, 1080, 24, 44100
 CHAO = ep.CHAO + 10
@@ -42,7 +43,7 @@ VEL_VOZ = 1.3  # falas 30% mais rápidas, sem mudar o tom (a dona pediu mais rá
 GAP = 0.15  # respiro entre uma fala e a seguinte
 SLIDE = 0.22
 PAUSA_MAX = 0.4  # pausa dentro de uma fala nunca passa disso (a Mari tinha 2,5 s parada no "Tchau... prazer")
-FONT_B = "/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf"
+FONT_B = fonte("/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf")
 FALAS = {f[0]: f for f in vz.falas()}  # n -> (n, cena, quem, texto_tela, texto_falado)
 
 

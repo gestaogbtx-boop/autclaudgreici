@@ -12,11 +12,12 @@ os.environ["ESTILO"] = "quadrinhos"
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import recorte_papel as rp  # noqa: E402
 from PIL import Image, ImageDraw, ImageFont, ImageFilter  # noqa: E402
+from fonte_local import fonte  # noqa: E402
 
 W, H, FPS = rp.W, rp.H, 12
 GROUND = 1770
-FONT = "/usr/share/fonts/opentype/inter/Inter-Black.otf"
-FONT_IT = "/usr/share/fonts/opentype/inter/Inter-BlackItalic.otf"
+FONT = fonte("/usr/share/fonts/opentype/inter/Inter-Black.otf")
+FONT_IT = fonte("/usr/share/fonts/opentype/inter/Inter-BlackItalic.otf")
 INK = (16, 16, 16)
 YEL = (255, 226, 80)
 

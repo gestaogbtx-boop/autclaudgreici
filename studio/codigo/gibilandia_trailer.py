@@ -11,6 +11,7 @@ import gibilandia_canal as gc  # noqa: E402
 import gibilandia_personagens as gp  # noqa: E402
 import gibilandia_ep01 as ep  # noqa: E402
 from gibilandia_personagens import INK, peca, pessoa  # noqa: E402
+from fonte_local import fonte  # noqa: E402
 
 W, H = 1920, 1080
 FONT_B = ep.FONT_B
@@ -52,13 +53,13 @@ def recordatorio(img, texto, x=60, y=50, larg=900, size=40):
 
 
 FONTES_RECORTE = [
-    "/usr/share/fonts/opentype/inter/Inter-Black.otf",
-    "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf",
-    "/usr/share/fonts/truetype/crosextra/Caladea-Bold.ttf",
-    "/usr/share/fonts/truetype/freefont/FreeSerifBold.ttf",
-    "/usr/share/fonts/truetype/crosextra/Carlito-Bold.ttf",
-    "/usr/share/fonts/truetype/freefont/FreeSansBold.ttf",
-    "/usr/share/fonts/truetype/crosextra/Caladea-BoldItalic.ttf",
+    fonte("/usr/share/fonts/opentype/inter/Inter-Black.otf"),
+    fonte("/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"),
+    fonte("/usr/share/fonts/truetype/crosextra/Caladea-Bold.ttf"),
+    fonte("/usr/share/fonts/truetype/freefont/FreeSerifBold.ttf"),
+    fonte("/usr/share/fonts/truetype/crosextra/Carlito-Bold.ttf"),
+    fonte("/usr/share/fonts/truetype/freefont/FreeSansBold.ttf"),
+    fonte("/usr/share/fonts/truetype/crosextra/Caladea-BoldItalic.ttf"),
 ]
 # papel e cor da letra (revista, jornal, papel kraft, cartolina colorida)
 PAPEIS = [((250, 248, 240), INK), ((24, 24, 28), (250, 248, 240)), ((232, 228, 216), INK), ((210, 206, 196), INK),
@@ -119,7 +120,7 @@ def etiqueta(texto, size=40, angulo=-2):
     import random
     from PIL import ImageFilter
     rnd = random.Random(len(texto))
-    f = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", size)
+    f = ImageFont.truetype(fonte("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"), size)
     tw = f.getlength(texto)
     w, h = int(tw + size * 1.4), int(size * 1.9)
     M = 30

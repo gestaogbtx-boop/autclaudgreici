@@ -15,12 +15,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from PIL import Image, ImageDraw, ImageFilter, ImageFont  # noqa: E402
 import gibilandia_personagens as gp  # noqa: E402
 from gibilandia_personagens import INK, peca  # noqa: E402
+from fonte_local import fonte  # noqa: E402
 
 W, H = 1920, 1080
 CHAO = 1000
 VERDES = [(70, 160, 80), (50, 130, 70), (100, 180, 90), (40, 110, 60)]
 VASOS = [(200, 100, 60), (226, 130, 80), (240, 236, 226), (90, 150, 200), (236, 196, 80), (170, 90, 60)]
-FONT = "/usr/share/fonts/opentype/inter/Inter-Black.otf"
+FONT = fonte("/usr/share/fonts/opentype/inter/Inter-Black.otf")
 
 
 # ---------------- plantas e vasos ----------------

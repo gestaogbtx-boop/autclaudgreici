@@ -26,10 +26,11 @@ import gibilandia_trailer_anim as ta  # noqa: E402
 from gibilandia_personagens import INK, peca  # noqa: E402
 from gibilandia_ep01_episodio import (W, H, CHAO, Ator, Plano, PlanoFuncao, ficha, ficha_dona, BOCA_DONA,  # noqa: E402
                                       onomatopeia, cola_pop, ease, dur, boca_de)
+from fonte_local import fonte  # noqa: E402
 
 FONT_B = e1.FONT_B
-SERIF_I = "/usr/share/fonts/truetype/crosextra/Caladea-BoldItalic.ttf"
-SERIF = "/usr/share/fonts/truetype/crosextra/Caladea-Bold.ttf"
+SERIF_I = fonte("/usr/share/fonts/truetype/crosextra/Caladea-BoldItalic.ttf")
+SERIF = fonte("/usr/share/fonts/truetype/crosextra/Caladea-Bold.ttf")
 TITULO = "O escândalo do Sr. Valdemar"
 COR_CAPA = ((250, 206, 110), (255, 230, 160))  # Ep. 2: amarelo-ouro (o Ep. 1 foi rosa)
 OURO, OURO_ESC, CERA = (240, 196, 70), (196, 146, 40), (200, 40, 50)

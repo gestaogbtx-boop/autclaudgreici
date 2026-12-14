@@ -13,12 +13,13 @@ import os
 import random
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
+from fonte_local import fonte  # noqa: E402
 
 FT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "fontes")
 INK = (20, 20, 24)
 _SIS = {
-    "inter": "/usr/share/fonts/opentype/inter/Inter-Black.otf",
-    "inter_md": "/usr/share/fonts/opentype/inter/Inter-SemiBold.otf",
+    "inter": fonte("/usr/share/fonts/opentype/inter/Inter-Black.otf"),
+    "inter_md": fonte("/usr/share/fonts/opentype/inter/Inter-SemiBold.otf"),
 }
 
 

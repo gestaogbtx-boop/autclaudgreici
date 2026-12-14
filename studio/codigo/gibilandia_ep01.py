@@ -10,11 +10,12 @@ from PIL import Image, ImageDraw, ImageFont  # noqa: E402
 import gibilandia_canal as gc  # noqa: E402
 import gibilandia_personagens as gp  # noqa: E402
 from gibilandia_personagens import INK, peca, pessoa  # noqa: E402
+from fonte_local import fonte  # noqa: E402
 
 W, H = 1920, 1080
 CHAO = 930
 TEAL, SAIA = (64, 168, 168), (142, 112, 196)
-FONT_B = "/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf"
+FONT_B = fonte("/usr/share/fonts/opentype/inter/Inter-ExtraBold.otf")
 
 _DONA = {}
 
