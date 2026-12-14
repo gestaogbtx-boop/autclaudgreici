@@ -90,5 +90,7 @@ Rascunho de 14/12/2026.
 
 ---
 
-**TELA FINAL:** claquete "PRÓXIMO EPISÓDIO / EP. 4 / QUEM É O HOMEM DE ROUPÃO?" + botão INSCREVA-SE. A Dona fala para a câmera:
+**TELA FINAL:** claquete "PRÓXIMO EPISÓDIO / EP. 4 / A FESTA DO CONVITE MISTERIOSO" + botão INSCREVA-SE. A Dona fala para a câmera:
 **DONA GIBI:** Um homem de roupão e chinelo de pelúcia, que diz que é rico, no meu bairro, e eu não sei quem é? Isso não fica assim. Se inscreve e ativa as notificações pra não perder o próximo capítulo.
+
+**Próximo, Ep. 4: "A Festa do Convite Misterioso"** (ideia da dona). A vizinhança vai à festança do convite dourado do Ep. 2 e, lá, descobre que o rico misterioso de roupão do churrasco é o Richard.

@@ -146,7 +146,7 @@ def B(a, y=170, larg=560, dx=0):
 # ---------------- tela final ----------------
 
 def tela_final(n=40):
-    """Claquete do Ep. 4, botão de inscrever com a seta do mouse e a Dona olhando para a câmera (gancho + inscrição)."""
+    """Claquete do Ep. 4 (A Festa do Convite Misterioso), botão de inscrever com a seta do mouse e a Dona olhando para a câmera (gancho + inscrição)."""
     texto = e1.FALAS[n][4]
     T_CLAQ, T_VOZ = 1.0, 1.5
     d_voz = dur(n)
@@ -157,7 +157,7 @@ def tela_final(n=40):
         L = Image.new("RGBA", (1400, 1700))
         gp.pessoa(L, 700, 1650, 1.55, ficha_dona(olhar=0, pose=("baixo", "cintura"))(b))
         donas[b] = L.crop(L.getbbox())
-    corpo, bat, (hx, hy) = tto.claquete_partes(4, "QUEM É O HOMEM", "DE ROUPÃO?", w=640)
+    corpo, bat, (hx, hy) = tto.claquete_partes(4, "A FESTA DO", "CONVITE MISTERIOSO", w=640)
     CX, y0, BY = 1180, 300, 790
     Lb = max(bat.size) * 2
     base_bat = Image.new("RGBA", (Lb, Lb))
