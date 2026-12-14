@@ -78,7 +78,7 @@ def selo_etiqueta(numero, titulo, larg):
     return e.resize((int(e.width * k), int(e.height * k)), Image.LANCZOS)
 
 
-def capa_v2(numero, titulo, cor=COR_EP2):
+def capa_v2(numero, titulo, cor=COR_EP2, botao=True):
     img = ta.burst(500, 620, 36, *cor, 0.0)
     dn = dona_episodio(1300)
     img.alpha_composite(dn, (450 - dn.width // 2, 70), (0, 0, dn.width, min(dn.height, H - 70)))
@@ -99,5 +99,27 @@ def capa_v2(numero, titulo, cor=COR_EP2):
     for i, p in enumerate(city):
         cola(p, x + p.width / 2, ny + 130 + (i % 2) * 10)
         x += p.width - junta
-    cola(gc.botao_inscrever(48), 1600, ny + 260)
+    if botao:
+        cola(gc.botao_inscrever(48), 1600, ny + 260)
     return img
+
+
+def capa_v2_vertical(numero, titulo, cor=COR_EP2):
+    """Vertical 1080x1920 (IG/TikTok): a capa horizontal no meio, sem botão, e o mesmo fundo de raios
+    continuando em cima e embaixo (os raios saem do mesmo ponto, então não aparece emenda)."""
+    import math
+    from PIL import ImageDraw
+    VW, VH = 1080, 1920
+    k = VW / W
+    hz = capa_v2(numero, titulo, cor, botao=False).resize((VW, int(H * k)), Image.LANCZOS)
+    y0 = (VH - hz.height) // 2
+    cx, cy, n = 500 * k, y0 + 620 * k, 36
+    fundo = Image.new("RGBA", (VW, VH), cor[0])
+    d = ImageDraw.Draw(fundo)
+    for i in range(0, n, 2):
+        a0, a1 = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
+        d.polygon([(cx, cy), (cx + 4000 * math.cos(a0), cy + 4000 * math.sin(a0)),
+                   (cx + 4000 * math.cos(a1), cy + 4000 * math.sin(a1))], fill=cor[1])
+    fundo = ep.acabamento(fundo)
+    fundo.alpha_composite(hz, (0, y0))
+    return fundo
