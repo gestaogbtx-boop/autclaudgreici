@@ -97,6 +97,10 @@ def so_uma(nome, f):
     print(f"  f{f[0]:02d} {f[2]:8s} {len(y) / sr:5.1f} s  {f[3][:60]}")
 
 
+# Só os modelos 2.5: os 3.8 deixaram um chiado de "rádio trocando de estação" nas vozes (Ep. 3, dona, 14/12/2026)
+BONS = ["gemini-2.5-flash-preview-tts", "gemini-2.5-pro-preview-tts"]
+
+
 def grava(nomes=None, regravar=False):
     todas = falas()
     os.makedirs(vz.LOTES, exist_ok=True)
@@ -111,7 +115,7 @@ def grava(nomes=None, regravar=False):
                 if os.path.exists(os.path.join(vz.LOTES, nome + ext)):
                     os.remove(os.path.join(vz.LOTES, nome + ext))
         if not os.path.exists(cam):
-            if not vz.pedido(nome, membros, lista):
+            if not vz.pedido(nome, membros, lista, BONS):
                 print("parei: cota do dia acabou. Rode de novo amanhã, ele continua de onde parou.")
                 break
         if lista:  # mesmo com uma fala só, recorta: às vezes o modelo lê as instruções antes
@@ -126,7 +130,8 @@ GAP = 0.15
 
 
 def carrega(cam, vel=VEL):
-    r = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", cam, "-filter:a", f"atempo={vel}" if vel != 1 else "anull",
+    filtro = (f"atempo={vel}," if vel != 1 else "") + "highpass=f=70,afftdn=nr=12:nf=-45:tn=1,lowpass=f=9000"
+    r = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", cam, "-filter:a", filtro,
                         "-ar", str(SR), "-ac", "1", "-f", "f32le", "-"], capture_output=True, check=True)
     return np.frombuffer(r.stdout, np.float32).copy()
 
@@ -180,6 +185,42 @@ def sfx(tipo):
     return e1.efeito(tipo)
 
 
+def fade(x, ms=15):
+    """Entra e sai suave: corte seco no meio do chiado vira estalo (a dona ouviu 'rádio trocando de estação')."""
+    n = min(len(x) // 2, int(ms / 1000 * SR))
+    if n > 1:
+        x = x.copy()
+        r = np.linspace(0, 1, n, dtype=np.float32)
+        x[:n] *= r
+        x[-n:] *= r[::-1]
+    return x
+
+
+def encurta_suave(x, limite=0.4):
+    """Igual ao encurta_pausas do Ep. 1, mas cada corte é emendado com fade (sem estalo)."""
+    passo = SR // 100
+    nq = len(x) // passo
+    if nq < 3:
+        return x
+    rms = np.sqrt(np.mean(x[: nq * passo].reshape(nq, passo) ** 2, axis=1))
+    quieto = rms < 0.03 * max(1e-4, rms.max())
+    pedacos, i, ult = [], 0, 0
+    while i < nq:
+        if quieto[i]:
+            j = i
+            while j < nq and quieto[j]:
+                j += 1
+            if (j - i) * passo > limite * SR and i > 0 and j < nq:
+                meio = int(limite * SR / 2)
+                pedacos.append(fade(x[ult: i * passo + meio], 20))
+                ult = j * passo - meio
+            i = j
+        else:
+            i += 1
+    pedacos.append(fade(x[ult:], 20))
+    return np.concatenate(pedacos)
+
+
 def roteiro_som():
     """O episódio em ordem: falas (número), efeitos (texto) e pausas (segundos)."""
     F = {f[0]: f for f in falas()}
@@ -206,7 +247,7 @@ def roteiro_som():
     add(fala("Dona Gibi! A convidada"))
     add(fala("Trouxe farofa"))
     add(fala("A senhora é a primeira"))
-    add(fala("Primeira nada"))
+    add(fala("Bia, minha querida"))
     add(fala("Tá quase pegando"))
     add(fala("Mrau"))
     add(("pausa", 0.6))
@@ -243,18 +284,18 @@ def roteiro_som():
     add(fala("...Pode deixar comigo"))
     add(("pausa", 0.8))
     # PARTE 3: o homem de roupão
-    add("carro")
+    add("bate-porta")  # porta do carro chique (o motorzinho que sobe e desce chiava como rádio)
     add(("pausa", 0.3))
     add(fala("Saudações, vizinhos"))
     add(fala("O senhor quer um pratinho"))
     add(fala("Que gentileza"))
-    add("carro")
+    add("bate-porta")
     add(("pausa", 0.3))
     add(fala("Quem é esse"))
     add(fala("Eu... eu não sei"))
     add(fala("A senhora não sabe"))
     add(fala("Nem eu! Empate"))
-    add("vush")  # o Fred na fumaça
+    add("pop")  # o Fred na fumaça (o vush chiava)
     add(("pausa", 1.0))
     # TELA FINAL
     add("claquete")
@@ -274,6 +315,9 @@ def montar():
             partes.append(np.zeros(int(item[1] * SR), np.float32))
         elif isinstance(item, str):
             s = sfx(item).astype(np.float32)
+            if item == "carro":  # o motorzinho inteiro tinha 8 s de ronco: fica só a chegada, curtinha
+                s = s[: int(2.0 * SR)]
+            s = fade(s, 25)
             if item == "vinheta":
                 s = s / max(1e-3, np.abs(s).max()) * 0.8
             partes.append(s)
@@ -284,7 +328,7 @@ def montar():
             x = carrega(cam, 1 if quem == "pipoca" else VEL)
             on = np.flatnonzero(np.abs(x) > 0.02 * max(1e-3, np.abs(x).max()))
             x = x[max(0, on[0] - int(0.03 * SR)): on[-1] + int(0.1 * SR)]
-            x = e1.encurta_pausas(x)
+            x = fade(encurta_suave(x))
             x = (0.55 if quem == "pipoca" else 0.85) * x / max(1e-3, np.abs(x).max())
             par = [n for n, f in F.items() if n > item and f[3] == F[item][3] and f[2] != quem]
             if par:  # LÉO E BIA falando juntos

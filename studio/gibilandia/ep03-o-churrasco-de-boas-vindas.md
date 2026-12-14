@@ -26,7 +26,7 @@ Rascunho de 14/12/2026.
 **LÉO:** Dona Gibi! A convidada de honra chegou!
 **DONA GIBI:** Trouxe farofa. E trouxe os meus ouvidos.
 **BIA:** A senhora é a primeira a chegar. Fica à vontade.
-**DONA GIBI:** Primeira nada. Eu tô aqui desde as sete, vendo vocês tentarem acender esse carvão.
+**DONA GIBI:** Bia, minha querida, eu tô na janela desde as sete, vendo vocês tentando acender esse carvão.
 **LÉO:** *(tossindo)* Tá quase pegando!
 **PIPOCA:** Mrau.
 
