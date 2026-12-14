@@ -175,7 +175,7 @@ def sfx(tipo):
         ranger = 0.12 * np.sin(2 * np.pi * np.cumsum(f) / SR) * (t < 0.55) * np.sin(np.pi * np.clip(t / 0.55, 0, 1))
         tt = np.clip(t - 0.6, 0, None)
         bate = (t > 0.6) * (0.5 * np.sin(2 * np.pi * 220 * tt) + 0.3 * np.sin(2 * np.pi * 560 * tt)) * np.exp(-tt * 18)
-        return (ranger + 0.6 * bate).astype(np.float32)
+        return (0.6 * bate).astype(np.float32)  # o rangido parecia rádio trocando de estação: saiu
     import gibilandia_ep01_episodio as e1  # clique, ding, vinheta, sting, carro...
     return e1.efeito(tipo)
 
