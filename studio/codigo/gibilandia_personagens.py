@@ -84,6 +84,9 @@ def rosto(img, cx, cy, s, f):
             d.ellipse([px - 4 * s, ey - 6 * s, px + 1 * s, ey - 1 * s], fill=(255, 255, 255))
         # sobrancelha
         lev = f.get("sobrancelha", 0) if sx == 1 else 0
+        if f.get("olho") == "fino":  # sobrancelha reta e inclinada, subindo junto com o canto do olho
+            d.line([(x - sx * 22 * s, ey - 20 * s), (x + sx * 24 * s, ey - 34 * s)], fill=f.get("cor_sobr", INK), width=int(9 * s))
+            continue
         d.arc([x - 22 * s, ey - 52 * s - lev, x + 22 * s, ey - 22 * s - lev], 200, 340, fill=f.get("cor_sobr", INK), width=int(7 * s))
     if f.get("bochecha", False):  # padrão da dona: sem bolinha na bochecha
         for sx in (-1, 1):
@@ -725,7 +728,7 @@ ZULEIDE = dict(pele=(214, 160, 120), camisa=(120, 170, 220), calca=(120, 170, 22
                detalhes_frente=[_bolsa_vo])
 BENE = dict(pele=(240, 196, 165), olho="fino",  # mesma pele da Dona Gibi
             camisa=(240, 236, 226), calca=(90, 80, 70), baixo="calca", sapato=(90, 60, 40),
-            cabelo="chapeu", cor_cabelo=(232, 196, 100), cor_sobr=(235, 235, 230),
+            cabelo="chapeu", cor_cabelo=(232, 196, 100), cor_sobr=(150, 150, 156),
             detalhes_cabeca=[_bigodinho_branco], detalhes_tronco=[_xadrez_suspensorio], pose=("baixo", "segura"),
             detalhes_frente=[_cadeira_praia])
 KAIQUE = dict(pele=(140, 92, 62), camisa=(30, 30, 36), calca=(70, 110, 180), baixo="calca", sapato=(250, 250, 250),
