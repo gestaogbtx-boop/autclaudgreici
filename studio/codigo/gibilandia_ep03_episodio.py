@@ -10,6 +10,7 @@ import math
 import os
 import subprocess
 import sys
+from PIL import Image  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gibilandia_ep03_vozes as ev  # noqa: E402  (primeiro: aponta as falas para o Ep. 3)
@@ -365,7 +366,7 @@ def episodio():
     p.pausa(0.5)
     P.append(p)
 
-    # 5b: ninguém sabe quem é (e o Fred espiando na fumaça)
+    # 5b: ninguém sabe quem é (e o Fred espiando por cima do muro)
     lei = Ator("leila", ficha(dict(gp.LEILA, olhar=1)), 640, chao=CH, s=S)
     dona = Ator("dona", ficha_dona(olhar=-1, objeto=farofa), 950, chao=CH, s=S)
     leo = Ator("leo", ficha(dict(gp.LEO_BRASA, pose=("baixo", "baixo"), olhar=-1)), 1260, chao=CH, s=S)
@@ -379,7 +380,14 @@ def episodio():
     tf = p.marca("fred")
     p.som("pop", 0.1)
     fred = cabeca_fred(190)
-    p.extras_antes.append(lambda img, t: espia(img, fred, t, tf + 0.1, 270, 360, 120, fica=0.9))
+    MURO_TOPO = 452  # a cabeça sobe por trás do muro: só desenha o que fica acima dele
+
+    def fred_no_muro(img, t):
+        camada = Image.new("RGBA", img.size, (0, 0, 0, 0))
+        espia(camada, fred, t, tf + 0.1, 470, MURO_TOPO, MURO_TOPO - int(fred.height * 0.62), fica=0.9)
+        camada.paste((0, 0, 0, 0), (0, MURO_TOPO, img.width, img.height))
+        img.alpha_composite(camada)
+    p.extras_antes.append(fred_no_muro)
     p.pausa(1.6)
     P.append(p)
 

@@ -109,14 +109,21 @@ def pedido(nome, membros, lista, modelos=None):
     for modelo in (modelos or MODELOS):
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent"
         req = urllib.request.Request(url, data=json.dumps(corpo).encode(), method="POST", headers=cab)
-        for _ in range(3):  # às vezes volta sem áudio: tenta de novo
+        esperas = 0
+        for _ in range(8):  # às vezes volta sem áudio, ou pede pra esperar um minuto: tenta de novo
             try:
                 with urllib.request.urlopen(req, timeout=300) as r:
                     resp = json.load(r)
             except urllib.error.HTTPError as e:
-                msg = e.read().decode()[:200]
+                msg = e.read().decode()
                 if e.code == 429:
-                    print(f"{nome}: cota do {modelo} acabou")
+                    # 429 nem sempre é a cota do dia: muitas vezes é só o limite por minuto
+                    if "PerDay" not in msg and esperas < 5:
+                        esperas += 1
+                        print(f"{nome}: limite por minuto do {modelo}, esperando 65 s")
+                        time.sleep(65)
+                        continue
+                    print(f"{nome}: cota do {modelo} acabou ({msg[:300]})")
                     break
                 raise SystemExit(f"{nome}: erro {e.code}: {msg}")
             try:
