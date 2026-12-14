@@ -70,14 +70,19 @@ def rosto(img, cx, cy, s, f):
     olhar = f.get("olhar", 0)  # desloca a pupila para o lado
     for sx in (-1, 1):
         x = cx + sx * ex
-        d.ellipse([x - 16 * s, ey - 19 * s, x + 16 * s, ey + 19 * s], fill=(255, 255, 255), outline=INK, width=max(3, int(4 * s)))
         px = x + olhar * 6 * s
-        d.ellipse([px - 9 * s, ey - 9 * s, px + 9 * s, ey + 11 * s], fill=INK)
-        d.ellipse([px - 4 * s, ey - 6 * s, px + 1 * s, ey - 1 * s], fill=(255, 255, 255))
+        if f.get("olho") == "fino":  # olho amendoado e estreito (Seu Bené)
+            d.ellipse([x - 18 * s, ey - 9 * s, x + 18 * s, ey + 9 * s], fill=(255, 255, 255), outline=INK, width=max(3, int(4 * s)))
+            d.ellipse([px - 7 * s, ey - 7 * s, px + 7 * s, ey + 7 * s], fill=INK)
+            d.line([(x - 20 * s, ey - 10 * s), (x + 20 * s, ey - 10 * s)], fill=INK, width=max(3, int(5 * s)))
+        else:
+            d.ellipse([x - 16 * s, ey - 19 * s, x + 16 * s, ey + 19 * s], fill=(255, 255, 255), outline=INK, width=max(3, int(4 * s)))
+            d.ellipse([px - 9 * s, ey - 9 * s, px + 9 * s, ey + 11 * s], fill=INK)
+            d.ellipse([px - 4 * s, ey - 6 * s, px + 1 * s, ey - 1 * s], fill=(255, 255, 255))
         # sobrancelha
         lev = f.get("sobrancelha", 0) if sx == 1 else 0
         d.arc([x - 22 * s, ey - 52 * s - lev, x + 22 * s, ey - 22 * s - lev], 200, 340, fill=f.get("cor_sobr", INK), width=int(7 * s))
-    if f.get("bochecha", True):
+    if f.get("bochecha", False):  # padrão da dona: sem bolinha na bochecha
         for sx in (-1, 1):
             x = cx + sx * 62 * s
             d.ellipse([x - 17 * s, cy + 26 * s, x + 17 * s, cy + 44 * s], fill=(244, 150, 150))
@@ -715,7 +720,7 @@ ZULEIDE = dict(pele=(214, 160, 120), camisa=(120, 170, 220), calca=(120, 170, 22
                cabelo="coque", cor_cabelo=(240, 240, 244), cor_sobr=(220, 220, 225), sobrancelha=10,
                detalhes_cabeca=[_oculos_corrente], detalhes_tronco=[_vestido_florido], pose=("cintura", "baixo"),
                detalhes_frente=[_bolsa_vo])
-BENE = dict(pele=(110, 72, 50), camisa=(240, 236, 226), calca=(90, 80, 70), baixo="calca", sapato=(90, 60, 40),
+BENE = dict(pele=(240, 210, 176), olho="fino", camisa=(240, 236, 226), calca=(90, 80, 70), baixo="calca", sapato=(90, 60, 40),
             cabelo="chapeu", cor_cabelo=(232, 196, 100), cor_sobr=(235, 235, 230),
             detalhes_cabeca=[_bigodinho_branco], detalhes_tronco=[_xadrez_suspensorio], pose=("baixo", "segura"),
             detalhes_frente=[_cadeira_praia])

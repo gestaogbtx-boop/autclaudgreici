@@ -71,8 +71,7 @@ def dona_gibi(fundo=True, boca="sorriso", janela=True, olhar=1):
     # franja ondulada
     piece(img, lambda d: [d.ellipse(P(x - 70, y - 55, x + 70, y + 55), fill=255) for x, y in [(430, 110), (520, 80), (610, 95), (670, 140)]], (204, 196, 222))
 
-    # bochechas e rugas de riso
-    piece(img, lambda d: (d.ellipse(P(400, 330, 470, 380), fill=255), d.ellipse(P(610, 330, 680, 380), fill=255)), (246, 160, 150), None)
+    # rugas de riso (sem bolinha na bochecha: padrão da dona)
     piece(img, lambda d: [d.line(P(*l), fill=255, width=5) for l in
                           [(395, 255, 375, 245), (395, 272, 377, 278), (685, 255, 705, 245), (685, 272, 703, 278)]], (150, 90, 80), None)
     # olhos (um olhar de canto, desconfiado)
