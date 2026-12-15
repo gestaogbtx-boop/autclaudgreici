@@ -1,42 +1,39 @@
 COPIE TUDO ABAIXO E COLE NA SESSÃO DO CLAUDE CODE NO SEU COMPUTADOR
-(app Claude > aba Code > nova sessão, em qualquer pasta)
+(app Claude > aba Code > nova sessão, na pasta do projeto autclaudgreici)
 =====================================================================
 
-Preciso que você grave 11 falas de voz do meu desenho "Gibilândia City" (Ep. 3) usando o Gemini LIVE, aqui no meu computador, e mande de volta para o GitHub. Siga os passos:
+Preciso que você grave as vozes do Ep. 4 do meu desenho "Gibilândia City" ("A Festa do Convite Misterioso") usando o Gemini LIVE, aqui no meu computador, e mande de volta para o GitHub. Siga os passos:
 
-1. Pegue o projeto (se a pasta autclaudgreici ainda não existir aqui, clone; se existir, entre nela e atualize):
-   git clone https://github.com/gestaogbtx-boop/autclaudgreici.git
+1. Atualize o projeto:
    cd autclaudgreici
    git fetch origin claude/focused-thompson-qlkk7t
    git checkout claude/focused-thompson-qlkk7t
    git pull origin claude/focused-thompson-qlkk7t
 
-2. Confira se a chave do Gemini existe no ambiente (GEMINI_API_KEY ou GOOGLE_API_KEY). Use a mesma chave que os meus outros estúdios (Studio Family / Rabiscast) já usam neste computador. NÃO mostre a chave no chat.
+2. Use a mesma chave do Gemini que você usou no Ep. 3 (GEMINI_API_KEY ou GOOGLE_API_KEY). NÃO mostre a chave no chat.
+   Peça minha confirmação antes de instalar qualquer coisa nova.
 
-3. Peça minha confirmação antes de instalar qualquer coisa. Se faltar, o que precisa é:
-   pip install google-genai numpy
-   (o ffmpeg é opcional: só serve para montar a prévia em mp3)
-
-4. Entre na pasta do código e grave:
+3. Grave o episódio inteiro, com o mesmo modelo Live que eu aprovei no Ep. 3 (gemini-3.8-live, sem chiado):
    cd studio/codigo
-   python gibilandia_ep03_vozes_live.py bene kaique leila padre
+   python gibilandia_ep04_vozes_live.py todos
 
-   Ele grava as falas f10, f12, f14, f17, f19, f20, f22, f24, f30, f36 e f39 em
-   studio/gibilandia/ep03/vozes/falas/ e faz a prévia studio/gibilandia/ep03/previa-vozes-live.mp3
+   Ele grava as 48 falas em studio/gibilandia/ep04/vozes/falas/ (f01 a f48).
 
-   Se o modelo gemini-3.8-live der erro de "modelo não encontrado", liste os modelos Live disponíveis
-   para a minha chave e rode de novo com --modelo <nome certo>.
+4. Monte o áudio do episódio inteiro (precisa do ffmpeg; se não tiver, pule e me avise):
+   python gibilandia_ep04_vozes.py --montar
 
-5. Me deixe ouvir a prévia (abra o mp3). Pergunte se as vozes estão boas e SEM CHIADO.
-   - Se eu disser que tem chiado, tente outro modelo Live (ex.: o "Gemini 2.5 Flash Native Audio Dialog")
-     com --modelo e me mostre de novo.
+   Sai o arquivo studio/gibilandia/ep04/audio-ep04.mp3. Abra para eu ouvir.
 
-6. Quando eu aprovar, salve e mande para o GitHub:
+5. Pergunte se estão boas e SEM CHIADO. Se eu pedir para regravar alguém, rode só esse personagem, por exemplo:
+   python gibilandia_ep04_vozes_live.py priscila
+   e monte de novo (passo 4).
+
+6. Quando eu aprovar (ou se eu quiser ouvir na nuvem), salve e mande para o GitHub:
    cd ../..
-   git add studio/gibilandia/ep03/vozes/falas studio/gibilandia/ep03/previa-vozes-live.mp3
-   git commit -m "Ep. 3: Bené, Kaique, Leila e Padre regravados pelo Gemini Live"
+   git add studio/gibilandia/ep04
+   git commit -m "Ep. 4: vozes gravadas pelo Gemini Live"
    git push origin claude/focused-thompson-qlkk7t
 
-7. Me avise que terminou. Eu volto na conversa da nuvem e peço para montar e renderizar o episódio.
+7. Me avise que terminou.
 
 Regras: não troque nada além dessas falas; não apague arquivos; pergunte antes de instalar.
