@@ -186,8 +186,10 @@ def pessoa_sentada(img, cx, chao, s, f, desce=70):
     Y = lambda y: chao + y * s  # noqa: E731
     saia = f.get("baixo") == "saia"
     perna = f["pele"] if saia else f["calca"]
+    inteira = f.get("perna_inteira") and not saia  # joelho e canela numa peça só, sem risco no meio
     for sx in (-1, 1):  # canelas e sapatos
-        peca(img, lambda d, sx=sx: d.rounded_rectangle([X(sx * 36 - 22), Y(-120), X(sx * 36 + 22), Y(-24)], int(10 * s), fill=255), perna)
+        if not inteira:
+            peca(img, lambda d, sx=sx: d.rounded_rectangle([X(sx * 36 - 22), Y(-120), X(sx * 36 + 22), Y(-24)], int(10 * s), fill=255), perna)
         peca(img, lambda d, sx=sx: d.ellipse([X(sx * 36 - 36), Y(-32), X(sx * 36 + 36), Y(0)], fill=255), f.get("sapato", INK))
     # o corpo de cima, desenhado em pé numa tela à parte e baixado até o assento
     L = Image.new("RGBA", img.size)
@@ -198,8 +200,20 @@ def pessoa_sentada(img, cx, chao, s, f, desce=70):
     if saia:  # a saia cobre o colo e termina num joelho de cada lado
         peca(img, lambda d: d.rounded_rectangle([X(-82), Y(topo), X(82), Y(-118)], int(24 * s), fill=255), f["calca"])
         return
+    if inteira:  # cada perna é um contorno só: o joelho redondo afina até a canela e desce até o sapato
+        for sx in (-1, 1):
+            def perna_toda(d, sx=sx):
+                d.rounded_rectangle([X(sx * 38 - 36), Y(topo), X(sx * 38 + 36), Y(-96)], int(34 * s), fill=255)
+                d.polygon([(X(sx * 38 - 34), Y(-124)), (X(sx * 38 + 34), Y(-124)), (X(sx * 36 + 22), Y(-70)), (X(sx * 36 - 22), Y(-70))], fill=255)
+                d.rounded_rectangle([X(sx * 36 - 22), Y(-90), X(sx * 36 + 22), Y(-24)], int(10 * s), fill=255)
+            peca(img, perna_toda, f["calca"])
+        for sx in (-1, 1):  # os sapatos de novo, por cima da barra da calça
+            peca(img, lambda d, sx=sx: d.ellipse([X(sx * 36 - 36), Y(-32), X(sx * 36 + 36), Y(0)], fill=255), f.get("sapato", INK))
+        return
+    raio = f.get("raio_joelho", 30)  # 30: o joelho redondo dos episódios antigos; menor = coxa e joelho de calça
+    baixo = f.get("joelho_baixo", -108)
     for sx in (-1, 1):  # os dois joelhos, separados, vindo para a frente
-        peca(img, lambda d, sx=sx: d.rounded_rectangle([X(sx * 38 - 36), Y(topo), X(sx * 38 + 36), Y(-108)], int(30 * s), fill=255), f["calca"])
+        peca(img, lambda d, sx=sx: d.rounded_rectangle([X(sx * 38 - 36), Y(topo), X(sx * 38 + 36), Y(baixo)], int(raio * s), fill=255), f["calca"])
 
 
 def pessoa(img, cx, chao, s, f):
@@ -277,8 +291,8 @@ def pessoa(img, cx, chao, s, f):
         membro(img, pts, 40 * s, f.get("manga", roupa))
     if "objeto" in f:
         f["objeto"](img, X, Y, s)
-    for x, y, ang, dd in maos:
-        luvinha(img, x, y, ang, s, pele, dedao=dd)
+    for x, y, ang, dd in maos:  # de costas (f["costas"]): o polegar fica escondido na frente, só o dorso da mão
+        luvinha(img, x, y, ang, s, pele, dedao=0 if f.get("costas") else dd)
     for desenho in f.get("detalhes_frente", []):
         desenho(img, X, Y, s)
 
