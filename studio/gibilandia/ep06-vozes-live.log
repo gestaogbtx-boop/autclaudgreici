@@ -1,0 +1,57 @@
+Warning: there are non-data parts in the response: ['text', 'thought'], returning concatenated data result from data parts, check out the non data parts for full response from model.
+leila f05 OK (0.83) Dona Jidi, entra que tem novidade!
+leila f07 OK (1.0) A senhora não ia nem sentar.
+leila f09 OK (1.0) A Priscila veio fazer a unha ontem.
+leila f11 OK (1.0) Ela ia falando: antes do bilhete a gente nem e travou, ficou vermelha e pediu pra trocar o esmalte.
+leila f13 OK (0.91) Não sei, já joguei no grupo. 300 pessoas e ninguém sabe.
+leila f15 OK (1.0) Pra mandar bom dia com florzinha.
+pronto: leila
+valentina f16 OK (0.8) Enzo, a esponja é para esfregar, não para ficar olhando.
+valentina f18 OK (1.0) Pai, a esponja não tem botão de ligar.
+valentina f20 OK (1.0) Dona Gibi, a gente tá de castigo por causa da sua fita.
+pronto: valentina
+enzo f17 OK (1.0) Castigo.
+pronto: enzo
+richard_v1_debochado f19 OK (1.0) Liga, no braço.
+richard_v1_debochado f22 OK (0.86) Do na Gibi, mil perdões, eu compro outra fita, pra senhora.
+richard_v1_debochado f24 OK (1.0) Então eu conserto, fita adesiva na emenda e lápis no rolinho. Fica nova.
+richard_v1_debochado f25 OK (0.89) Fecha essa mangueira, menino. Água tá cara, é um balde para o carro inteiro.
+richard_v1_debochado f26 OK (0.95) Pano se torce assim, ó, até a última gota.
+richard_v1_debochado f28 OK (1.0) Eu vi num documentário.
+richard_v1_debochado f30 OK (1.0) de pano. Com licença.
+pronto: richard_v1_debochado
+leo f36 CONFERIR (0.75) É chimarrão, dona Giba.
+leo f39 OK (1.0) Noite de quê?
+leo f113 OK (1.0) é miojo de galinha caipira.
+pronto: leo
+tito f101 OK (0.94) Boa noite, Gibilândia! Desculpa o atraso, eu estava trabalhando e o cliente mora no bloco B.
+tito f102 OK (0.86) Bloco B de boa sorte para achar!
+tito f103 OK (1.0) Eu sou entregador. Toco o interfone. Quem é? Entregador. Tá entregando o quê?
+tito f104 OK (0.89) Eu lacei, minha senhora. Aí, eu chacoalho a caixa. Uma peça de carro.
+tito f105 OK (1.0) Mas eu não comprei peça de carro, e a senhora comprou o quê? Um filtro de ar.
+tito f106 OK (1.0) Então é o seu filtro de ar.
+tito f107 OK (1.0) Esses dias eu fui entregar num condomínio nas observações, casa amarela com portão marrom.
+tito f108 OK (1.0) Só que acontece que todas as casas eram amarelas com portão marrom.
+tito f109 OK (1.0) Aí o cliente manda: é a que tem um cachorro na frente. Senhor, o cachorro tá me seguindo desde a esquina.
+tito f110 OK (1.0) E a Casa 12? Sobreviveram à primeira semana com a Dona Gibi?
+tito f111 OK (1.0) Vocês já conheceram os moradores novos? Levanta a mão aí, casal.
+tito f112 OK (1.0) O Leo é pai de pet, toda semana eu entrego ração lá, ração premium, sabor salmão, sem glúten, e o Leo lá dentro jantando miojo.
+tito f114 OK (1.0) Ah, tá bom. Agora tá explicado. É de galinha caipira.
+tito f115 OK (0.94) Esses pais de pet andam tudo maltrapilho, mas o pet só anda de roupa de marca.
+tito f116 OK (0.97) Tá rindo, Bia? Você, veterinária! O Pipoca tem carteirinha de vacina, plano de saúde e nutricionista.
+tito f117 OK (1.0) E o Léo tá comendo miojo, tu acha certo isso?
+tito f118 OK (0.97) A Dona Gibi é o melhor rastreamento que existe. Eu posso me perder onde for. Se eu ligar para ela, ela sabe dizer exatamente onde a pessoa mora pra eu entregar.
+tito f119 OK (0.87) E ainda disso, a pessoa tá em casa ou não tá?
+tito f121 OK (1.0) E a Leila do salão, agora a escola inventou o dia do cabelo maluco.
+tito f122 OK (1.0) A escola inventa. A mãe trabalha o dia inteiro e não tem tempo. E sobra pra quem? Pra Leila.
+tito f123 CONFERIR (0.93) 6 da manhã já tem fila de mãe na porta do salão. Leila, pelo amor de Deus, a minha quer um polvo na cabeça e eu tenho reunião às 8.
+tito f124 OK (1.0) E não para por aí. Semana que vem vai ter o dia da tal mochila maluca.
+tito f125 OK (1.0) A Dona Vilma, a costureira mais requisitada da cidade, tá costurando dia e noite pra dar conta.
+tito f126 OK (0.91) Esses dias eu fui lá entregar mais linha para ela e ela estava costurando uma asa de dragão numa mochila de rodinha.
+tito f127 CONFERIR (0.83) E o vizinho novo da mansão, o homem dá 100 reais de gorjeta, 100!
+tito f128 OK (0.85) Semana passada eu entreguei um chiclete lá. Ontem eu passei só para dar boa noite, só para ganhar 100 pratas.
+tito f129 OK (1.0) Se continuar desse jeito, eu vou ficar rico só com a gorjeta dele.
+tito f130 OK (1.0) E você aí de casa, de quem eu falo no próximo show? Escreve nos comentários.
+tito f131 OK (1.0) Valeu, pessoal! Obrigado pela presença de todos e até sábado que vem!
+tito f132 OK (0.86) Deixa eu ir, tem uma corrida da madrugada para fazer.
+pronto: tito

@@ -1,0 +1,59 @@
+preparando peças...
+   0.00 s  PlanoFuncao    0.60 s  falas []
+   0.60 s  PlanoT         5.00 s  falas []
+   5.60 s  PlanoT         2.00 s  falas []
+   7.60 s  PlanoT        49.16 s  falas [101, 102, 103, 104, 105, 106, 107, 108, 109]
+  56.76 s  PlanoT        35.03 s  falas [110, 111, 112, 113, 114, 115, 116, 117]
+  91.79 s  PlanoT         9.37 s  falas [118, 119]
+ 101.16 s  PlanoT         2.46 s  falas [120]
+ 103.62 s  PlanoT         8.18 s  falas [121, 122]
+ 111.80 s  PlanoT         8.36 s  falas [123]
+ 120.16 s  PlanoT         8.65 s  falas [124, 125]
+ 128.81 s  PlanoT         6.57 s  falas [126]
+ 135.38 s  PlanoT        26.80 s  falas [133, 134, 135, 127, 128]
+ 162.18 s  PlanoT         4.34 s  falas [129]
+ 166.52 s  PlanoT        10.92 s  falas [130, 131, 132]
+ 177.44 s  PlanoT         3.83 s  falas []
+ 181.26 s  PlanoT         4.60 s  falas []
+ 185.86 s  PlanoT        10.64 s  falas [136, 137]
+duração total: 196.51 s (3.3 min); áudio: 179.66 s
+Traceback (most recent call last):
+  File "C:\automation-claude\autclaudgreici\studio\codigo\gibilandia_ep07_episodio.py", line 907, in <module>
+    main()
+    ~~~~^^
+  File "C:\automation-claude\autclaudgreici\studio\codigo\gibilandia_ep07_episodio.py", line 887, in main
+    pr.start()
+    ~~~~~~~~^^
+  File "C:\Python314\Lib\multiprocessing\process.py", line 121, in start
+    self._popen = self._Popen(self)
+                  ~~~~~~~~~~~^^^^^^
+  File "C:\Python314\Lib\multiprocessing\context.py", line 230, in _Popen
+    return _default_context.get_context().Process._Popen(process_obj)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "C:\Python314\Lib\multiprocessing\context.py", line 343, in _Popen
+    return Popen(process_obj)
+  File "C:\Python314\Lib\multiprocessing\popen_spawn_win32.py", line 97, in __init__
+    reduction.dump(process_obj, to_child)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\multiprocessing\reduction.py", line 60, in dump
+    ForkingPickler(file, protocol).dump(obj)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^
+_pickle.PicklingError: Can't pickle local object <function PlanoFuncao.__init__.<locals>.<lambda> at 0x000002046178C880>
+when serializing dict item '_fundo'
+when serializing gibilandia_ep01_episodio.PlanoFuncao state
+when serializing gibilandia_ep01_episodio.PlanoFuncao object
+when serializing tuple item 1
+when serializing list item 0
+when serializing tuple item 0
+when serializing dict item '_args'
+when serializing multiprocessing.context.Process state
+when serializing multiprocessing.context.Process object
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+    from multiprocessing.spawn import spawn_main; spawn_main(parent_pid=10880, pipe_handle=628)
+                                                  ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Python314\Lib\multiprocessing\spawn.py", line 108, in spawn_main
+    source_process = _winapi.OpenProcess(
+        _winapi.SYNCHRONIZE | _winapi.PROCESS_DUP_HANDLE,
+        False, parent_pid)
+OSError: [WinError 87] Parâmetro incorreto

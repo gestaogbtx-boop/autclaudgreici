@@ -1,0 +1,44 @@
+preparando peças...
+   0.00 s  PlanoFuncao    0.60 s  falas []
+   0.60 s  PlanoT         5.00 s  falas []
+   5.60 s  PlanoT         2.00 s  falas []
+   7.60 s  PlanoT        49.16 s  falas [101, 102, 103, 104, 105, 106, 107, 108, 109]
+  56.76 s  PlanoT        35.03 s  falas [110, 111, 112, 113, 114, 115, 116, 117]
+  91.79 s  PlanoT         9.37 s  falas [118, 119]
+ 101.16 s  PlanoT         2.46 s  falas [120]
+ 103.62 s  PlanoT         8.18 s  falas [121, 122]
+ 111.80 s  PlanoT         8.36 s  falas [123]
+ 120.16 s  PlanoT         8.65 s  falas [124, 125]
+ 128.81 s  PlanoT         6.57 s  falas [126]
+ 135.38 s  PlanoT        26.80 s  falas [133, 134, 135, 127, 128]
+ 162.18 s  PlanoT         4.34 s  falas [129]
+ 166.52 s  PlanoT        10.92 s  falas [130, 131, 132]
+ 177.44 s  PlanoT         3.83 s  falas []
+ 181.26 s  PlanoT         4.60 s  falas []
+ 185.86 s  PlanoT        10.64 s  falas [136, 137]
+duração total: 196.51 s (3.3 min); áudio: 179.66 s
+  pedaço ep07-youtube.parte0.mp4: 0/589
+  pedaço ep07-youtube.parte1.mp4: 0/590
+  pedaço ep07-youtube.parte2.mp4: 0/589
+  pedaço ep07-youtube.parte5.mp4: 0/590
+  pedaço ep07-youtube.parte6.mp4: 0/589
+  pedaço ep07-youtube.parte4.mp4: 0/589
+  pedaço ep07-youtube.parte7.mp4: 0/590
+  pedaço ep07-youtube.parte3.mp4: 0/590
+  pedaço ep07-youtube.parte3.mp4: 240/590
+  pedaço ep07-youtube.parte0.mp4: 240/589
+  pedaço ep07-youtube.parte6.mp4: 240/589
+  pedaço ep07-youtube.parte1.mp4: 240/590
+  pedaço ep07-youtube.parte5.mp4: 240/590
+  pedaço ep07-youtube.parte2.mp4: 240/589
+  pedaço ep07-youtube.parte1.mp4: 480/590
+  pedaço ep07-youtube.parte3.mp4: 480/590
+  pedaço ep07-youtube.parte2.mp4: 480/589
+  pedaço ep07-youtube.parte0.mp4: 480/589
+  pedaço ep07-youtube.parte4.mp4: 240/589
+  pedaço ep07-youtube.parte5.mp4: 480/590
+  pedaço ep07-youtube.parte4.mp4: 480/589
+  pedaço ep07-youtube.parte6.mp4: 480/589
+  pedaço ep07-youtube.parte7.mp4: 240/590
+  pedaço ep07-youtube.parte7.mp4: 480/590
+ok /studio/gibilandia/ep07/videos/ep07-youtube.mp4
