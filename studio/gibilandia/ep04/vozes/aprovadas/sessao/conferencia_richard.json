@@ -1,0 +1,62 @@
+{
+ "5": {
+  "avisos": [
+   "tom"
+  ],
+  "tom_hz": 126,
+  "amostra_hz": 163,
+  "segundos": 4.33
+ },
+ "10": {
+  "avisos": [],
+  "tom_hz": 132,
+  "amostra_hz": 163,
+  "segundos": 3.73
+ },
+ "12": {
+  "avisos": [
+   "duração",
+   "estalo"
+  ],
+  "tom_hz": 159,
+  "amostra_hz": 163,
+  "segundos": 13.59
+ },
+ "17": {
+  "avisos": [
+   "duração"
+  ],
+  "tom_hz": 144,
+  "amostra_hz": 163,
+  "segundos": 10.84
+ },
+ "24": {
+  "avisos": [
+   "tom",
+   "duração"
+  ],
+  "tom_hz": 121,
+  "amostra_hz": 163,
+  "segundos": 11.18
+ },
+ "27": {
+  "avisos": [
+   "duração"
+  ],
+  "tom_hz": 137,
+  "amostra_hz": 163,
+  "segundos": 6.5
+ },
+ "29": {
+  "avisos": [],
+  "tom_hz": 162,
+  "amostra_hz": 163,
+  "segundos": 4.16
+ },
+ "31": {
+  "avisos": [],
+  "tom_hz": 154,
+  "amostra_hz": 163,
+  "segundos": 3.98
+ }
+}

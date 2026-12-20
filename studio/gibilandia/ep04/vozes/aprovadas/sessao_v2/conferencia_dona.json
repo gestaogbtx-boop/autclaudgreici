@@ -1,0 +1,88 @@
+{
+ "1": {
+  "avisos": [
+   "tom",
+   "estalo"
+  ],
+  "tom_hz": 215,
+  "amostra_hz": 161,
+  "segundos": 6.59
+ },
+ "8": {
+  "avisos": [
+   "estalo"
+  ],
+  "tom_hz": 172,
+  "amostra_hz": 161,
+  "segundos": 2.96
+ },
+ "15": {
+  "avisos": [
+   "estalo"
+  ],
+  "tom_hz": 164,
+  "amostra_hz": 161,
+  "segundos": 4.48
+ },
+ "23": {
+  "avisos": [
+   "estalo"
+  ],
+  "tom_hz": 181,
+  "amostra_hz": 161,
+  "segundos": 2.32
+ },
+ "26": {
+  "avisos": [
+   "tom",
+   "estalo"
+  ],
+  "tom_hz": 220,
+  "amostra_hz": 161,
+  "segundos": 1.05
+ },
+ "32": {
+  "avisos": [
+   "tom",
+   "estalo"
+  ],
+  "tom_hz": 267,
+  "amostra_hz": 161,
+  "segundos": 4.16
+ },
+ "42": {
+  "avisos": [
+   "tom",
+   "estalo"
+  ],
+  "tom_hz": 224,
+  "amostra_hz": 161,
+  "segundos": 3.65
+ },
+ "43": {
+  "avisos": [
+   "estalo"
+  ],
+  "tom_hz": 182,
+  "amostra_hz": 161,
+  "segundos": 1.48
+ },
+ "44": {
+  "avisos": [
+   "tom",
+   "estalo"
+  ],
+  "tom_hz": 315,
+  "amostra_hz": 161,
+  "segundos": 1.92
+ },
+ "45": {
+  "avisos": [
+   "tom",
+   "estalo"
+  ],
+  "tom_hz": 209,
+  "amostra_hz": 161,
+  "segundos": 7.93
+ }
+}

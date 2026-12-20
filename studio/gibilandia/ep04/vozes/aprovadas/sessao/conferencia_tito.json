@@ -1,0 +1,44 @@
+{
+ "2": {
+  "avisos": [
+   "estalo"
+  ],
+  "tom_hz": 264,
+  "amostra_hz": 231,
+  "segundos": 3.92
+ },
+ "4": {
+  "avisos": [],
+  "tom_hz": 266,
+  "amostra_hz": 231,
+  "segundos": 2.36
+ },
+ "36": {
+  "avisos": [
+   "estalo"
+  ],
+  "tom_hz": 246,
+  "amostra_hz": 231,
+  "segundos": 1.64
+ },
+ "38": {
+  "avisos": [],
+  "tom_hz": 276,
+  "amostra_hz": 231,
+  "segundos": 1.86
+ },
+ "41": {
+  "avisos": [
+   "tom"
+  ],
+  "tom_hz": 278,
+  "amostra_hz": 231,
+  "segundos": 3.45
+ },
+ "48": {
+  "avisos": [],
+  "tom_hz": 273,
+  "amostra_hz": 231,
+  "segundos": 0.78
+ }
+}
